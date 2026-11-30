@@ -105,6 +105,17 @@ class GameEngine {
   }
 
   /**
+   * Checks whether reduced-motion preference disables animated flora sway.
+   * @returns {boolean} True when prefers-reduced-motion is active.
+   */
+  isMotionReduced() {
+    if (typeof isReducedMotionActive === "function") {
+      return isReducedMotionActive();
+    }
+    return false;
+  }
+
+  /**
    * Draws current frame and schedules next animation frame.
    * @returns {void}
    */
@@ -339,7 +350,7 @@ class GameEngine {
     this.ctx.translate(0, this.kickOffsetY);
     this.world.backgroundPackage.drawDeepLayers(this.ctx, camX, waterDrift);
     this.world.sunbeamLayer.drawWithCamera(this.ctx, camX, alpha);
-    this.world.backgroundPackage.drawFloorLayer(this.ctx, camX);
+    this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());
     this.drawForegroundWorld(char, camX, alpha);
     this.ctx.restore();
   }

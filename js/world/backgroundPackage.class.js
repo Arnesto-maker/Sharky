@@ -14,7 +14,7 @@ class BackgroundPackage {
     this.waterTiles = this.createWaterTiles();
     this.layer3Tiles = this.createTiledLayer("layer3", 0.2, this.getLayer3Paths());
     this.layer2Tiles = this.createTiledLayer("layer2", 0.45, this.getLayer2Paths());
-    this.floorTiles = this.createTiledLayer("floor", 1.0, this.getFloorPaths());
+    this.floorFlora = new FloorFloraLayer(canvas, worldWidth);
   }
 
   /**
@@ -36,17 +36,6 @@ class BackgroundPackage {
     return [
       "assets/background/layers/midground-1/light-1.png",
       "assets/background/layers/midground-1/light-2.png",
-    ];
-  }
-
-  /**
-   * Returns verified single-layer paths for background layer 1 and sand floor.
-   * @returns {Array<string>} Asset paths for layer 1 and floor.
-   */
-  getFloorPaths() {
-    return [
-      "assets/background/layers/floor/light-1.png",
-      "assets/background/layers/floor/light-2.png",
     ];
   }
 
@@ -132,13 +121,17 @@ class BackgroundPackage {
   }
 
   /**
-   * Renders layer 1 and floor tiles (1.00) in front of sunbeams.
+   * Renders the 4-layer v2 floor, flow-driven flora, and foreground occluders in front of sunbeams.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} cameraX - Active camera X offset.
+   * @param {FlowField|null} [flowField=null] - Active underwater flow field.
+   * @param {Array<Barrier>} [barriers=[]] - Active level barriers.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @param {boolean} [reducedMotion=false] - True when prefers-reduced-motion locks sway.
    * @returns {void}
    */
-  drawFloorLayer(ctx, cameraX) {
-    this.drawTileList(ctx, this.floorTiles, cameraX);
+  drawFloorLayer(ctx, cameraX, flowField = null, barriers = [], alpha = 1, reducedMotion = false) {
+    this.floorFlora.drawWithFlow(ctx, cameraX, flowField, barriers, alpha, reducedMotion);
   }
 
   /**
@@ -165,8 +158,8 @@ class BackgroundPackage {
       { asset: "assets/background/layers/midground-2/light-2.png", layer: "layer3", parallax: 0.2 },
       { asset: "assets/background/layers/midground-1/light-1.png", layer: "layer2", parallax: 0.45 },
       { asset: "assets/background/layers/midground-1/light-2.png", layer: "layer2", parallax: 0.45 },
-      { asset: "assets/background/layers/floor/light-1.png", layer: "layer1-floor", parallax: 1.0 },
-      { asset: "assets/background/layers/floor/light-2.png", layer: "layer1-floor", parallax: 1.0 },
+      { asset: "assets/background/layers/floor/sharky_floor_flora_assets_v2/split_original/engine_2048x1280/static_floor/light-1_floor_base.png", layer: "layer1-floor", parallax: 1.0 },
+      { asset: "assets/background/layers/floor/sharky_floor_flora_assets_v2/split_original/engine_2048x1280/static_floor/light-2_floor_base.png", layer: "layer1-floor", parallax: 1.0 },
     ];
   }
 }

@@ -2,52 +2,50 @@
 
 # 🦈 Sharky
 
-### Sonnendurchflutete 2D-Unterwasserwelt im Browser
+### A Sunlit Underwater World
 
 <img src="assets/sharkie/idle/1.png" alt="Sharky" width="170" />
 
 <br />
 
-![Status: Early Stage](https://img.shields.io/badge/Status-Early%20Stage-FFB703?style=for-the-badge)
-![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas-00B4D8?style=for-the-badge&logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-FB8500?style=for-the-badge&logo=javascript&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-Responsive-0077B6?style=for-the-badge&logo=css3&logoColor=white)
-![Auflösung: 2048x1280](https://img.shields.io/badge/Welt-2048%C3%971280-2EC4B6?style=for-the-badge)
+![Status: Early Preview](https://img.shields.io/badge/Status-Early%20Preview-FFB703?style=for-the-badge)
+![World: Sunlit Reef](https://img.shields.io/badge/World-Sunlit%20Reef-00B4D8?style=for-the-badge)
+![Playable in Browser](https://img.shields.io/badge/Playable-In%20Browser-2EC4B6?style=for-the-badge)
 
 </div>
 
 > [!NOTE]
-> **Frühes Entwicklungsstadium (Work in Progress):** Dieses Projekt befindet sich noch ganz am Anfang. Aktuell stehen die lebendige Unterwasser-Atmosphäre, weiche Lichtstimmung und das direkte Schwimmgefühl im Vordergrund.
+> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, the focus is on exploring a bright, living underwater reef, feeling the ocean currents, and swimming freely before sea creatures, encounters, and full game progression join the world.
 
 ---
 
-## 🌊 Willkommen unter Wasser
+## 🌊 About This Current Stage
 
-**Sharky** nimmt dich mit in eine helle, lebendige Unterwasserwelt voller tropischem Licht, schimmernder Wasseroberfläche und ruhigen Tiefen-Ebenen. Schon jetzt lässt sich das Riff frei durchschwimmen, während Strömungen, Sonnenstrahlen und kleine Partikel für eine spürbare Bewegung unter Wasser sorgen.
-
----
-
-## ✨ Was es im aktuellen Anfangsstadium schon zu entdecken gibt
-
-- ☀️ **Tanzende Sonnenstrahlen & Tiefen-Atmosphäre:** Eine mehrschichtige, helle Unterwasser-Kulisse mit weich wogenden Lichtstrahlen und fließender Wasseroberfläche.
-- 🌀 **Lebendige Meeresströmung:** Dynamische Strömungswechsel schieben sanft durchs Wasser – hinter großen Felsen und in Bodennähe entstehen ruhigere Windschatten-Zonen.
-- 🫧 **Schwebende Partikel & Umwelteffekte:** Kleine Schwebeteilchen treiben im Wasser; Bodenkontakt wirbelt goldenen Sand auf, die Wasseroberfläche schlägt Wellenringe und Felskontakte sowie Sprints erzeugen Blasenstöße.
-- 🦈 **Direktes Schwimmgefühl:** Reaktives Gleiten durch alle Richtungen mit flüssiger Bewegung, Dash-Impuls und spürbarem Abprallen an Unterwasser-Felsen.
-- 📱 **Flexibel auf Desktop & Mobilgeräten:** Läuft direkt im Browser und passt sich an verschiedene Bildschirmgrößen an – inklusive Querformat-Hinweis auf Smartphones.
+Dive into a warm, sunlit coral reef and guide **Sharky** through clear tropical waters. Even at this early stage, the ocean feels alive—sunbeams dance from above, ocean currents drift across the reef, colorful sea plants sway along the sandy seabed, and rock formations shape calm hiding spots beneath the waves.
 
 ---
 
-## 🎮 Steuerung
+## ✨ What You Can Experience Right Now
 
-| Eingabe | Aktion |
+- 🦈 **Fluid Swimming & Dashing:** Glide smoothly in every direction, dart forward with a quick dash, and weave through underwater rock arches and around reef boulders.
+- 🌿 **Swaying Sea Floor & Reef Flora:** Vibrant kelp, seagrass, sea fans, and anemones sway naturally with the water along the sandy ocean floor and beside coral rocks.
+- ☀️ **Sunlit Reef Atmosphere:** Warm rays of sunlight shimmer through the water alongside drifting sea particles, rising bubbles, puffs of sand near the seabed, and gentle ripples at the surface.
+- 🌊 **Shifting Ocean Currents:** Gentle underwater currents push and ebb through the reef, while calmer sheltered pockets form behind large rocks and close to the sea floor.
+- 📱 **Desktop & Touch Friendly:** Play smoothly on a computer screen or on tablets and phones in landscape view.
+
+---
+
+## 🎮 Controls
+
+| Input | Action |
 | :--- | :--- |
-| **`W` `A` `S` `D`** oder **`↑` `↓` `←` `→`** | Schwimmen in alle Richtungen |
-| **`Leertaste`** oder **`Shift`** | Kurzer Dash-Impuls nach vorn |
-| **`Maus`** / **`Touch`** *(gedrückt halten & ziehen)* | Stufenlose 360°-Steuerung |
+| **`W` `A` `S` `D`** or **`Arrow Keys`** | Swim in any direction |
+| **`Space`** or **`Shift`** | Quick forward dash |
+| **`Mouse`** / **`Touch`** *(hold & drag)* | Steer freely in any direction |
 
 ---
 
-## 🚀 Ausprobieren
+## 🚀 How to Play
 
-1. Repository klonen oder Projektordner lokal herunterladen.
-2. Die Datei `index.html` direkt im Browser öffnen *(oder über einen lokalen Dev-Server wie **Live Server** starten)*.
+1. Download or copy the project folder to your device.
+2. Open `index.html` in your web browser and start exploring the reef.

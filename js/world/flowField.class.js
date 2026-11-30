@@ -8,6 +8,7 @@ class FlowField {
   constructor() {
     const zeroMeanInit = -(1 / 0.35 + 0.45 / 0.6) / 1.45;
     this.timeSec = 0;
+    this.prevTimeSec = 0;
     this.maxAccelX = 960;
     this.maxAccelY = 420;
     this.floorBandTop = 780;
@@ -24,6 +25,7 @@ class FlowField {
    */
   saveRenderSnapshot() {
     this.prevWaterDriftX = this.waterDriftX;
+    this.prevTimeSec = this.timeSec;
   }
 
   /**
@@ -33,6 +35,15 @@ class FlowField {
    */
   getInterpolatedWaterDriftX(alpha = 1) {
     return this.prevWaterDriftX + (this.waterDriftX - this.prevWaterDriftX) * alpha;
+  }
+
+  /**
+   * Returns linearly interpolated simulation time in seconds for sub-frame flora pacing.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {number} Interpolated phase time in seconds.
+   */
+  getInterpolatedTimeSec(alpha = 1) {
+    return this.prevTimeSec + (this.timeSec - this.prevTimeSec) * alpha;
   }
 
   /**
