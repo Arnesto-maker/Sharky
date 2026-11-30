@@ -1,0 +1,109 @@
+/**
+ * Bell-pulsing jellyfish enemy extending Enemy with high flow drift (0.95).
+ */
+class JellyFish extends Enemy {
+  variant = "regular";
+  color = "purple";
+  patrolDirY = -1;
+  minY = 140;
+  maxY = 760;
+  leashSpanX = 420;
+  IMAGES_SWIM = [];
+
+  /**
+   * Initializes jellyfish variant, 0.95 drift profile, cascaded speed, and sprites.
+   * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
+   * @param {Object} config - Jellyfish variant, color, bounds, and spawn config.
+   */
+  constructor(canvas, config = {}) {
+    super(canvas, config);
+    this.width = 135;
+    this.height = 192;
+    this.variant = config.variant || "regular";
+    this.color = config.color || "purple";
+    this.applyPatrolConfig(config);
+    this.initJellyProfile();
+    this.initSprites();
+  }
+
+  /**
+   * Applies vertical patrol range and horizontal reef leash limits.
+   * @param {Object} config - Jellyfish configuration object.
+   * @returns {void}
+   */
+  applyPatrolConfig(config) {
+    this.minY = config.minY || 140;
+    this.maxY = config.maxY || 760;
+    this.leashSpanX = config.leashSpanX || 420;
+  }
+
+  /**
+   * Applies jellyfish 0.95 drift profile and variant-specific cascaded speed ratio.
+   * @returns {void}
+   */
+  initJellyProfile() {
+    this.applyCreatureProfile("jellyfish");
+    if (this.variant === "super-dangerous") {
+      this.setCascadedSpeed(0.22);
+    } else {
+      this.setCascadedSpeed(0.15);
+    }
+  }
+
+  /**
+   * Preloads the four swim frames for this jellyfish variant and color.
+   * @returns {void}
+   */
+  initSprites() {
+    const base = "assets/enemies/jelly-fish/" + this.variant + "/" + this.color + "/";
+    this.IMAGES_SWIM = this.loadSpriteRange(base, 1, 4);
+    this.loadImages(this.IMAGES_SWIM);
+    this.img = this.imageCache[this.IMAGES_SWIM[0]];
+  }
+
+  /**
+   * Keeps vertically symmetric jellyfish unmirrored regardless of drift velocity.
+   * @returns {void}
+   */
+  alignHeadingToVelocity() {
+    this.otherDirection = false;
+  }
+
+  /**
+   * Updates vertical bell patrol direction at configured upper and lower depths.
+   * @returns {void}
+   */
+  updatePatrolDirectionY() {
+    if (this.y <= this.minY) { this.patrolDirY = 1; }
+    if (this.y >= this.maxY) { this.patrolDirY = -1; }
+  }
+
+  /**
+   * Computes gentle horizontal leash restoring acceleration outside home reef band.
+   * @returns {number} Horizontal drive acceleration (px/s^2).
+   */
+  computeLeashAccelX() {
+    const dx = this.x - this.homeX;
+    if (dx > this.leashSpanX) { return -this.baseAccel * 0.6; }
+    if (dx < -this.leashSpanX) { return this.baseAccel * 0.6; }
+    return 0;
+  }
+
+  /**
+   * Advances bell-pulse vertical propulsion, flow drift, bounds, and swim animation.
+   * @param {FlowField} flowField - Active underwater flow field.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  updateEnemy(flowField, barriers, dtSec) {
+    this.cycleTime += dtSec;
+    this.updatePatrolDirectionY();
+    const pulse = 1 - Math.cos(this.cycleTime * Math.PI * 3);
+    const aCharY = this.patrolDirY * this.baseAccel * pulse;
+    const aCharX = this.computeLeashAccelX();
+    this.stepFlowPhysics(aCharX, aCharY, flowField, barriers, dtSec);
+    this.clampToWaterBounds();
+    this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 10);
+  }
+}

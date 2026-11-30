@@ -149,6 +149,7 @@ class GameEngine {
     this.world.flowField.saveRenderSnapshot();
     this.world.sunbeamLayer.saveRenderSnapshot();
     this.world.particleSystem.saveRenderSnapshot();
+    this.world.spawner.saveEnemySnapshots();
   }
 
   /**
@@ -166,6 +167,7 @@ class GameEngine {
     this.processDashFeedback(char);
     this.resolveBarrierCollisions(char);
     this.processEnvironmentFeedback(char);
+    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec);
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
     this.updateCameraKick(dtSec);
@@ -372,6 +374,7 @@ class GameEngine {
       }
     }
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
+    this.world.spawner.drawEnemies(this.ctx, camX, alpha);
     char.drawInterpolated(this.ctx, alpha);
     this.ctx.restore();
   }

@@ -9,29 +9,30 @@
 <br />
 
 ![Status: Early Preview](https://img.shields.io/badge/Status-Early%20Preview-FFB703?style=for-the-badge)
-![World: Sunlit Reef](https://img.shields.io/badge/World-Sunlit%20Reef-00B4D8?style=for-the-badge)
-![Playable in Browser](https://img.shields.io/badge/Playable-In%20Browser-2EC4B6?style=for-the-badge)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-FB8500?style=for-the-badge&logo=javascript&logoColor=white)
 
 </div>
 
 > [!NOTE]
-> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, the focus is on exploring a bright, living underwater reef, feeling the ocean currents, and swimming freely before sea creatures, encounters, and full game progression join the world.
+> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, you can swim freely through a living coral reef alongside drifting marine life. Encounters, collisions, scoring, and full game progression are coming in upcoming updates.
 
 ---
 
-## 🌊 About This Current Stage
+## 🌊 Current Stage
 
-Dive into a warm, sunlit coral reef and guide **Sharky** through clear tropical waters. Even at this early stage, the ocean feels alive—sunbeams dance from above, ocean currents drift across the reef, colorful sea plants sway along the sandy seabed, and rock formations shape calm hiding spots beneath the waves.
+Dive into a bright, sunlit reef and guide **Sharky** through clear tropical waters. Even at this stage, the ocean feels alive—sunbeams shimmer from above, ocean currents drift across the reef, sea plants sway along the sandy floor, and jellyfish and pufferfish share the water with you.
 
 ---
 
-## ✨ What You Can Experience Right Now
+## ✨ What's Currently in the World
 
-- 🦈 **Fluid Swimming & Dashing:** Glide smoothly in every direction, dart forward with a quick dash, and weave through underwater rock arches and around reef boulders.
-- 🌿 **Swaying Sea Floor & Reef Flora:** Vibrant kelp, seagrass, sea fans, and anemones sway naturally with the water along the sandy ocean floor and beside coral rocks.
-- ☀️ **Sunlit Reef Atmosphere:** Warm rays of sunlight shimmer through the water alongside drifting sea particles, rising bubbles, puffs of sand near the seabed, and gentle ripples at the surface.
-- 🌊 **Shifting Ocean Currents:** Gentle underwater currents push and ebb through the reef, while calmer sheltered pockets form behind large rocks and close to the sea floor.
-- 📱 **Desktop & Touch Friendly:** Play smoothly on a computer screen or on tablets and phones in landscape view.
+- 🦈 **Fluid Swimming & Dashing:** Glide freely in every direction, dart forward with a quick dash, and weave through underwater rock tunnels and reef boulders.
+- 🪼 **Jellyfish & Pufferfish:** Regular and glowing jellyfish drift gently up and down in the current while patrolling pufferfish puff up and deflate along their routes, joined by a small swimming pufferfish school *(currently peaceful wildlife — interactions coming soon)*.
+- 🌿 **Swaying Sea Floor & Reef Flora:** Vibrant kelp, seagrass, sea fans, and anemones sway naturally with the water along the sandy seabed.
+- ☀️ **Sunlit Reef Atmosphere & Ocean Currents:** Warm rays of sunlight, shifting currents, calmer pockets behind rocks, floating sea particles, rising bubbles, sand puffs, and surface ripples.
+- 📱 **Desktop & Touch Friendly:** Playable on desktop screens as well as tablets and phones in landscape view.
 
 ---
 
@@ -45,7 +46,15 @@ Dive into a warm, sunlit coral reef and guide **Sharky** through clear tropical 
 
 ---
 
+## 🧰 Stack
+
+- **HTML5**
+- **CSS3**
+- **Vanilla JavaScript** *(no external frameworks or dependencies)*
+
+---
+
 ## 🚀 How to Play
 
 1. Download or copy the project folder to your device.
-2. Open `index.html` in your web browser and start exploring the reef.
+2. Open `index.html` in your web browser and explore the reef.

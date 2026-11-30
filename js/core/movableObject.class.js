@@ -25,12 +25,14 @@ class MovableObject extends DrawableObject {
 
   /**
    * Returns the specified drift factor for a marine creature profile.
-   * @param {string} creatureType - Profile key (jellyfish, school, sharky, predator, urchin).
+   * @param {string} creatureType - Profile key (jellyfish, school, puffer, pufferPuffed, sharky, predator, urchin).
    * @returns {number} Creature flow drift factor in [0.0, 0.95].
    */
   getCreatureDriftFactor(creatureType) {
     if (creatureType === "jellyfish") { return 0.95; }
     if (creatureType === "school") { return 0.75; }
+    if (creatureType === "puffer") { return 0.6; }
+    if (creatureType === "pufferPuffed") { return 0.8; }
     if (creatureType === "sharky") { return 0.45; }
     if (creatureType === "predator") { return 0.15; }
     if (creatureType === "urchin") { return 0.0; }

@@ -1,0 +1,177 @@
+/**
+ * Spawns, updates, and renders deterministic jellyfish, solo puffers, and a puffer colony.
+ */
+class WorldSpawner {
+  canvas = null;
+  worldWidth = 8192;
+  surfaceY = 26;
+  sandLineY = 1095;
+  colonyDirX = 1;
+  colonyTime = 0;
+  soloEnemies = [];
+  colony = [];
+
+  /**
+   * Initializes world bounds, solo enemy patrols, and synchronized puffer colony.
+   * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
+   * @param {number} worldWidth - Playable world width in design pixels.
+   * @param {number} surfaceY - Upper water surface coordinate.
+   * @param {number} sandLineY - Sea floor sand baseline coordinate.
+   */
+  constructor(canvas, worldWidth, surfaceY, sandLineY) {
+    this.canvas = canvas;
+    this.worldWidth = worldWidth;
+    this.surfaceY = surfaceY;
+    this.sandLineY = sandLineY;
+    this.soloEnemies = this.buildJellyFishList().concat(this.buildSoloPufferList());
+    this.colony = this.buildPufferColony();
+  }
+
+  /**
+   * Merges base world bounds and coordinates with enemy-specific options.
+   * @param {number} x - Initial world X coordinate.
+   * @param {number} y - Initial world Y coordinate.
+   * @param {Object} extra - Variant, color, and patrol options.
+   * @returns {Object} Complete enemy config object.
+   */
+  createConfig(x, y, extra) {
+    const cfg = Object.assign({}, extra);
+    cfg.x = x;
+    cfg.y = y;
+    cfg.worldWidth = this.worldWidth;
+    cfg.surfaceY = this.surfaceY;
+    cfg.sandLineY = this.sandLineY;
+    return cfg;
+  }
+
+  /**
+   * Builds ten deterministic jellyfish across regular and super-dangerous variants.
+   * @returns {Array<JellyFish>} Spawned jellyfish instances.
+   */
+  buildJellyFishList() {
+    return [
+      new JellyFish(this.canvas, this.createConfig(940, 420, { variant: "regular", color: "purple", minY: 180, maxY: 660, cycleTime: 0.0 })),
+      new JellyFish(this.canvas, this.createConfig(1240, 260, { variant: "super-dangerous", color: "green", minY: 160, maxY: 520, cycleTime: 0.4 })),
+      new JellyFish(this.canvas, this.createConfig(3040, 360, { variant: "super-dangerous", color: "green", minY: 160, maxY: 760, cycleTime: 0.8 })),
+      new JellyFish(this.canvas, this.createConfig(3740, 560, { variant: "regular", color: "yellow", minY: 480, maxY: 760, cycleTime: 1.2 })),
+      new JellyFish(this.canvas, this.createConfig(4480, 620, { variant: "super-dangerous", color: "pink", minY: 490, maxY: 770, cycleTime: 1.6 })),
+      new JellyFish(this.canvas, this.createConfig(5080, 420, { variant: "regular", color: "purple", minY: 180, maxY: 740, cycleTime: 2.0 })),
+      new JellyFish(this.canvas, this.createConfig(5960, 360, { variant: "regular", color: "yellow", minY: 180, maxY: 720, cycleTime: 2.4 })),
+      new JellyFish(this.canvas, this.createConfig(6480, 560, { variant: "super-dangerous", color: "pink", minY: 180, maxY: 740, cycleTime: 2.8 })),
+      new JellyFish(this.canvas, this.createConfig(7180, 250, { variant: "regular", color: "purple", minY: 150, maxY: 450, cycleTime: 3.2 })),
+      new JellyFish(this.canvas, this.createConfig(7780, 310, { variant: "super-dangerous", color: "green", minY: 150, maxY: 460, cycleTime: 3.6 })),
+    ];
+  }
+
+  /**
+   * Builds ten solo patrolling pufferfish covering green, orange, and pink colors.
+   * @returns {Array<PufferFish>} Spawned solo pufferfish instances.
+   */
+  buildSoloPufferList() {
+    return [
+      new PufferFish(this.canvas, this.createConfig(760, 620, { color: "pink", patrolSpanX: 220, cycleTime: 4.1 })),
+      new PufferFish(this.canvas, this.createConfig(1140, 340, { color: "green", patrolSpanX: 200, cycleTime: 1.2 })),
+      new PufferFish(this.canvas, this.createConfig(2040, 280, { color: "orange", patrolSpanX: 280, cycleTime: 0.0 })),
+      new PufferFish(this.canvas, this.createConfig(3560, 740, { color: "green", patrolSpanX: 300, cycleTime: 2.1 })),
+      new PufferFish(this.canvas, this.createConfig(4180, 540, { color: "orange", patrolSpanX: 340, cycleTime: 2.8 })),
+      new PufferFish(this.canvas, this.createConfig(4980, 280, { color: "pink", patrolSpanX: 180, cycleTime: 6.0 })),
+      new PufferFish(this.canvas, this.createConfig(5920, 660, { color: "pink", patrolSpanX: 200, cycleTime: 5.4 })),
+      new PufferFish(this.canvas, this.createConfig(6380, 290, { color: "green", patrolSpanX: 240, cycleTime: 3.3 })),
+      new PufferFish(this.canvas, this.createConfig(6960, 380, { color: "orange", patrolSpanX: 240, cycleTime: 1.0 })),
+      new PufferFish(this.canvas, this.createConfig(7560, 420, { color: "green", patrolSpanX: 240, cycleTime: 3.6 })),
+    ];
+  }
+
+  /**
+   * Builds a five-member green pufferfish school stepped synchronously as one colony.
+   * @returns {Array<PufferFish>} Spawned colony member instances.
+   */
+  buildPufferColony() {
+    return [
+      new PufferFish(this.canvas, this.createConfig(2420, 250, { color: "green", isColonyMember: true })),
+      new PufferFish(this.canvas, this.createConfig(2520, 320, { color: "green", isColonyMember: true })),
+      new PufferFish(this.canvas, this.createConfig(2570, 210, { color: "green", isColonyMember: true })),
+      new PufferFish(this.canvas, this.createConfig(2650, 290, { color: "green", isColonyMember: true })),
+      new PufferFish(this.canvas, this.createConfig(2710, 220, { color: "green", isColonyMember: true })),
+    ];
+  }
+
+  /**
+   * Returns all solo enemies and colony members concatenated in a single array.
+   * @returns {Array<Enemy>} Combined list of active enemies.
+   */
+  getAllEnemies() {
+    const all = [];
+    for (let i = 0; i < this.soloEnemies.length; i++) {
+      all.push(this.soloEnemies[i]);
+    }
+    for (let i = 0; i < this.colony.length; i++) {
+      all.push(this.colony[i]);
+    }
+    return all;
+  }
+
+  /**
+   * Captures previous coordinates for all solo enemies and colony members before stepping.
+   * @returns {void}
+   */
+  saveEnemySnapshots() {
+    for (let i = 0; i < this.soloEnemies.length; i++) {
+      this.soloEnemies[i].saveRenderSnapshot();
+    }
+    for (let i = 0; i < this.colony.length; i++) {
+      this.colony[i].saveRenderSnapshot();
+    }
+  }
+
+  /**
+   * Advances all solo enemies and the synchronized pufferfish colony by dtSec.
+   * @param {FlowField} flowField - Active underwater flow field.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  updateEnemies(flowField, barriers, dtSec) {
+    for (let i = 0; i < this.soloEnemies.length; i++) {
+      this.soloEnemies[i].updateEnemy(flowField, barriers, dtSec);
+    }
+    this.stepColonyGroup(flowField, barriers, dtSec);
+  }
+
+  /**
+   * Steers the pufferfish colony via MovableObject.stepColony and updates swim frames.
+   * @param {FlowField} flowField - Active underwater flow field.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  stepColonyGroup(flowField, barriers, dtSec) {
+    if (this.colony.length === 0) { return; }
+    this.colonyTime += dtSec;
+    const leadX = this.colony[0].x;
+    if (leadX < 2200) { this.colonyDirX = 1; }
+    if (leadX > 2980) { this.colonyDirX = -1; }
+    const steerX = this.colonyDirX * this.colony[0].baseAccel;
+    const steerY = Math.sin(this.colonyTime * 1.1) * 140;
+    MovableObject.stepColony(this.colony, flowField, barriers, dtSec, steerX, steerY);
+    for (let i = 0; i < this.colony.length; i++) {
+      this.colony[i].updateColonyPostStep(dtSec);
+    }
+  }
+
+  /**
+   * Draws all viewport-visible enemies using sub-frame linear interpolation.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} cameraX - Active camera X offset.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawEnemies(ctx, cameraX, alpha = 1) {
+    const all = this.getAllEnemies();
+    for (let i = 0; i < all.length; i++) {
+      if (all[i].isVisibleInViewport(cameraX, alpha)) {
+        all[i].drawInterpolated(ctx, alpha);
+      }
+    }
+  }
+}
