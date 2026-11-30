@@ -111,10 +111,10 @@ class FloorFloraLayer extends DrawableObject {
       return { u: this.reducedMotionFrame, frame: this.reducedMotionFrame, topShift: 0 };
     }
     const worldX = tileX + cluster.anchorX;
-    const taktX = flowField.computeTaktung(phaseTime + worldX * 0.00045);
+    const pulseX = flowField.computeFlowPulse(phaseTime + worldX * 0.00045);
     const flutter = Math.sin(phaseTime * 2.25 + worldX * 0.0037);
     const damp = flowField.getBarrierDampingAt(worldX, cluster.y + cluster.h * 0.5, barriers);
-    const sway = Math.max(-1, Math.min(1, (0.74 * taktX + 0.26 * flutter) * damp));
+    const sway = Math.max(-1, Math.min(1, (0.74 * pulseX + 0.26 * flutter) * damp));
     const u = (sway + 1) * 0.5 * (cluster.frames - 1);
     const frame = Math.max(0, Math.min(cluster.frames - 1, Math.round(u)));
     return { u: u, frame: frame, topShift: sway * 4 * (cluster.stepPx || 0) };

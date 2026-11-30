@@ -51,7 +51,7 @@ class FlowField {
    * @param {number} t - Time or phase parameter in seconds.
    * @returns {number} Normalized pacing value in [-1, +1].
    */
-  computeTaktung(t) {
+  computeFlowPulse(t) {
     const f1 = Math.sin(0.35 * t);
     const f2 = Math.sin(0.6 * t);
     return (f1 + 0.45 * f2) / 1.45;
@@ -118,14 +118,14 @@ class FlowField {
    * @returns {void}
    */
   update(dtSec = 1 / 60) {
-    const takt = this.computeTaktung(this.timeSec);
-    this.asx = this.maxAccelX * takt;
-    this.asy = this.maxAccelY * this.computeTaktung(this.timeSec + 1.5707963);
+    const pulse = this.computeFlowPulse(this.timeSec);
+    this.asx = this.maxAccelX * pulse;
+    this.asy = this.maxAccelY * this.computeFlowPulse(this.timeSec + 1.5707963);
     this.vsx = this.vsx + this.asx * dtSec;
     this.xs = this.xs + this.vsx * dtSec;
     this.vsy = this.vsy + this.asy * dtSec;
     this.ys = this.ys + this.vsy * dtSec;
-    this.waterDriftX += takt * 240 * dtSec;
+    this.waterDriftX += pulse * 240 * dtSec;
     this.timeSec += dtSec;
   }
 
@@ -149,12 +149,12 @@ class FlowField {
    * @returns {{asx: number, asy: number, damping: number}} Flow acceleration sample.
    */
   sampleAccelAt(worldX, worldY, barriers) {
-    const taktX = this.computeTaktung(this.timeSec + worldX * 0.00045);
-    const taktY = this.computeTaktung(this.timeSec + worldY * 0.0007 + 1.5707963);
+    const pulseX = this.computeFlowPulse(this.timeSec + worldX * 0.00045);
+    const pulseY = this.computeFlowPulse(this.timeSec + worldY * 0.0007 + 1.5707963);
     const damping = this.getDampingAt(worldX, worldY, barriers);
     return {
-      asx: taktX * this.maxAccelX * damping,
-      asy: taktY * this.maxAccelY * damping,
+      asx: pulseX * this.maxAccelX * damping,
+      asy: pulseY * this.maxAccelY * damping,
       damping: damping,
     };
   }
