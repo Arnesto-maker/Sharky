@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sharky</title>
+    <link rel="stylesheet" href="style/style.css" />
+  </head>
+  <body onload="initGame()">
+    <a class="skip-link" href="#game-canvas">Zum Spielbereich springen</a>
+
+    <main class="main-container">
+      <div class="content-container">
+        <canvas
+          id="game-canvas"
+          width="2048"
+          height="1280"
+          tabindex="0"
+          aria-label="Sharky Unterwasser-Spielfeld"
+        ></canvas>
+      </div>
+    </main>
+
+    <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite">
+      <div class="portrait-card">
+        <p class="portrait-text">Bitte drehe dein Gerät ins Querformat, um Sharky zu spielen.</p>
+      </div>
+    </div>
+
+    <script src="js/core/drawableObject.class.js"></script>
+    <script src="js/core/movableObject.class.js"></script>
+    <script src="js/world/flowField.class.js"></script>
+    <script src="js/world/background.class.js"></script>
+    <script src="js/world/backgroundPackage.class.js"></script>
+    <script src="js/world/sunbeamLayer.class.js"></script>
+    <script src="js/world/barrier.class.js"></script>
+    <script src="js/world/ambientParticleSystem.class.js"></script>
+    <script src="js/player/character.class.js"></script>
+    <script src="js/input/controller.class.js"></script>
+    <script src="js/world/world.class.js"></script>
+    <script src="js/engine/engine.class.js"></script>
+    <script src="js/appFunctions/settings.js"></script>
+    <script src="js/appFunctions/haptics.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

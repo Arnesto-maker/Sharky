@@ -1,0 +1,207 @@
+/**
+ * Base renderable sprite entity supporting image caching, dt-scaled animations, and hitboxes.
+ */
+class DrawableObject {
+  static bakedCache = {};
+  x = 0;
+  y = 0;
+  width = 100;
+  height = 100;
+  floor = 0;
+  cropTopRatio = 0;
+  cropBottomRatio = 1;
+  img = new Image();
+  imageCache = {};
+  imageCounter = 0;
+  frameTick = 0;
+  currentAnimation = null;
+  offset = {
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  };
+
+  /**
+   * Initializes canvas dimensions and ground floor offset.
+   * @param {HTMLCanvasElement|Object} canvas - Game canvas or design dimension object.
+   */
+  constructor(canvas) {
+    this.canvasWidth = canvas.width;
+    this.canvasHeight = canvas.height;
+    this.floor = this.canvasHeight * 0.13;
+  }
+
+  /**
+   * Returns the Y coordinate where this entity rests on the sea floor baseline.
+   * @returns {number} Ground line Y coordinate.
+   */
+  getGroundLine() {
+    return this.canvasHeight - this.height - this.floor;
+  }
+
+  /**
+   * Loads a single image and tags its source path for shared pre-scaled baking.
+   * @param {string} path - Image asset path.
+   * @returns {void}
+   */
+  loadImage(path) {
+    this.img.src = path;
+    this.img.assetKey = path;
+  }
+
+  /**
+   * Preloads an array of sprite image paths into the internal cache with asset keys.
+   * @param {Array<string>} pathsArray - List of sprite asset paths.
+   * @returns {void}
+   */
+  loadImages(pathsArray) {
+    for (let i = 0; i < pathsArray.length; i++) {
+      const path = pathsArray[i];
+      const img = new Image();
+      img.src = path;
+      img.assetKey = path;
+      this.imageCache[path] = img;
+    }
+  }
+
+  /**
+   * Generates a numbered range of PNG sprite paths without trailing mutation.
+   * @param {string} basePath - Folder prefix ending with slash.
+   * @param {number} start - First frame index.
+   * @param {number} end - Last frame index inclusive.
+   * @returns {Array<string>} Ordered list of asset paths.
+   */
+  loadSpriteRange(basePath, start, end) {
+    const paths = [];
+    for (let i = start; i <= end; i++) {
+      paths.push(basePath + i + ".png");
+    }
+    return paths;
+  }
+
+  /**
+   * Advances sprite animation frames immediately on state switch and normalized to dt scale.
+   * @param {Array<string>} pathsArray - Ordered animation image paths.
+   * @param {number} [scale=1] - Normalized 60-FPS delta scale factor.
+   * @param {number} [frameDelay=8] - Tick threshold between animation frames.
+   * @returns {void}
+   */
+  playAnimation(pathsArray, scale = 1, frameDelay = 8) {
+    if (this.currentAnimation !== pathsArray) {
+      this.startNewAnimation(pathsArray);
+      return;
+    }
+    this.frameTick += scale;
+    if (this.frameTick >= frameDelay) {
+      this.frameTick = 0;
+      this.applyAnimationFrame(pathsArray);
+    }
+  }
+
+  /**
+   * Switches immediately to frame 0 of a newly triggered animation sequence.
+   * @param {Array<string>} pathsArray - Ordered animation image paths.
+   * @returns {void}
+   */
+  startNewAnimation(pathsArray) {
+    this.currentAnimation = pathsArray;
+    this.resetAnimationFrame();
+    this.applyAnimationFrame(pathsArray);
+  }
+
+  /**
+   * Assigns the active sprite frame from cache and increments the frame counter.
+   * @param {Array<string>} pathsArray - Ordered animation image paths.
+   * @returns {void}
+   */
+  applyAnimationFrame(pathsArray) {
+    const index = this.imageCounter % pathsArray.length;
+    const path = pathsArray[index];
+    this.img = this.imageCache[path];
+    this.imageCounter += 1;
+  }
+
+  /**
+   * Resets animation frame counters to the start of a sequence.
+   * @returns {void}
+   */
+  resetAnimationFrame() {
+    this.imageCounter = 0;
+    this.frameTick = 0;
+  }
+
+  /**
+   * Verifies that the active sprite image has finished loading with valid dimensions.
+   * @returns {boolean} True when image is ready to draw.
+   */
+  isImageLoaded() {
+    if (this.img && this.img.complete && this.img.naturalWidth > 0) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Configures normalized vertical non-transparent crop bounds in [0, 1] for 1:1 baking.
+   * @param {number} topRatio - Normalized top start in [0, 1).
+   * @param {number} bottomRatio - Normalized bottom end in (0, 1].
+   * @returns {void}
+   */
+  setVerticalCrop(topRatio, bottomRatio) {
+    this.cropTopRatio = topRatio;
+    this.cropBottomRatio = bottomRatio;
+  }
+
+  /**
+   * Returns a cached 1:1 pre-scaled OffscreenCanvas for the active sprite, or raw img fallback.
+   * @param {number} destW - Target pixel width on canvas.
+   * @param {number} destH - Target cropped pixel height on canvas.
+   * @returns {OffscreenCanvas|HTMLImageElement} Ready 1:1 renderable surface.
+   */
+  getOrBakeSurface(destW, destH) {
+    if (typeof OffscreenCanvas !== "function" || destW <= 0 || destH <= 0) {
+      return this.img;
+    }
+    const id = this.img.assetKey || this.img.src || "raw";
+    const key = id + "|" + destW + "x" + destH + "|" + this.cropTopRatio + "-" + this.cropBottomRatio;
+    if (!DrawableObject.bakedCache[key]) {
+      DrawableObject.bakedCache[key] = this.bakeClippedSurface(destW, destH);
+    }
+    return DrawableObject.bakedCache[key];
+  }
+
+  /**
+   * Rasterizes the non-transparent vertical slice of this.img once at exact 1:1 target size.
+   * @param {number} destW - Target pixel width on canvas.
+   * @param {number} destH - Target cropped pixel height on canvas.
+   * @returns {OffscreenCanvas} Pre-scaled 1:1 OffscreenCanvas surface.
+   */
+  bakeClippedSurface(destW, destH) {
+    const surface = new OffscreenCanvas(destW, destH);
+    const bCtx = surface.getContext("2d");
+    const fullH = this.img.naturalHeight || destH;
+    const fullW = this.img.naturalWidth || destW;
+    const srcY = Math.round(fullH * this.cropTopRatio);
+    const srcH = Math.max(1, Math.round(fullH * (this.cropBottomRatio - this.cropTopRatio)));
+    bCtx.drawImage(this.img, 0, srcY, fullW, srcH, 0, 0, destW, destH);
+    return surface;
+  }
+
+  /**
+   * Draws the current sprite at exact 1:1 pre-baked target dimensions and vertical crop offset.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @returns {void}
+   */
+  draw(ctx) {
+    if (!this.isImageLoaded()) { return; }
+    if (typeof OffscreenCanvas !== "function") {
+      ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
+      return;
+    }
+    const destW = Math.round(this.width);
+    const destH = Math.round(this.height * (this.cropBottomRatio - this.cropTopRatio));
+    const destY = this.y + Math.round(this.height * this.cropTopRatio);
+    ctx.drawImage(this.getOrBakeSurface(destW, destH), this.x, destY, destW, destH);
+  }
+}
