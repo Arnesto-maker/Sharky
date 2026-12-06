@@ -13,6 +13,41 @@
     <main class="main-container">
       <div class="content-container">
         <canvas id="game-canvas" width="2048" height="1280" tabindex="0" aria-label="Sharky underwater game area"></canvas>
+        <section id="game-hud" class="game-hud" aria-label="Player status display">
+          <div class="hud-bars">
+            <div id="hud-health-bar" class="hud-health-frame" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <img id="hud-health-img" class="hud-health-img" src="assets/hud/status-bars/purple/life/100.png" alt="Health status bar" />
+            </div>
+            <div class="hud-bar-row">
+              <span class="hud-bar-badge hud-exp-label" aria-hidden="true">exp</span>
+              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
+                <div id="hud-exp-fill" class="hud-css-fill hud-css-fill--exp"></div>
+              </div>
+            </div>
+            <div class="hud-bar-row">
+              <span class="hud-bar-badge" aria-hidden="true">
+                <img class="hud-stamina-icon" src="assets/hud/icons/stamina.png" alt="" />
+              </span>
+              <div id="hud-stamina-bar" class="hud-css-track" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div id="hud-stamina-fill" class="hud-css-fill hud-css-fill--stamina"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-slots">
+            <div class="hud-slot" aria-label="Collected coins">
+              <img class="hud-slot-icon" src="assets/hud/icons/coin.png" alt="Coins" />
+              <span id="hud-coin-count" class="hud-slot-count">0</span>
+            </div>
+            <div class="hud-slot" aria-label="Collected poison bottles">
+              <img class="hud-slot-icon" src="assets/hud/icons/poison.png" alt="Poison bottles" />
+              <span id="hud-poison-count" class="hud-slot-count">0</span>
+            </div>
+            <div id="hud-armour-slot" class="hud-slot hud-slot--armour" aria-label="Armour">
+              <img class="hud-slot-icon hud-slot-icon--armour" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="Armour" />
+            </div>
+          </div>
+          <p id="hud-buy-hint" class="hud-buy-hint">Press B to buy.</p>
+        </section>
       </div>
     </main>
     <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite">
@@ -45,6 +80,7 @@
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/settings.js"></script>
     <script src="js/appFunctions/haptics.js"></script>
+    <script src="js/appFunctions/hud.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

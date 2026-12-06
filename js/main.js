@@ -6,6 +6,7 @@ window.gameEngine = null;
  */
 function initGame() {
   initAppSettings();
+  initHudDefaults();
   const canvas = document.getElementById("game-canvas");
   if (!canvas) {
     return;
