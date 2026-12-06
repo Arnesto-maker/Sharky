@@ -135,6 +135,22 @@ class FloorFloraLayer extends DrawableObject {
   }
 
   /**
+   * Checks whether a flora cluster horizontal center falls inside a floor boulder core.
+   * @param {number} wx - World left X coordinate of the cluster.
+   * @param {number} w - Cluster pixel width.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @returns {boolean} True when buried beneath a solid floor rock barrier.
+   */
+  isBuriedByFloorRock(wx, w, barriers) {
+    const cx = wx + w * 0.5;
+    for (let i = 0; i < (barriers || []).length; i++) {
+      const b = barriers[i];
+      if (b.variant === 2 && cx > b.x + 110 && cx < b.x + b.width - 110) { return true; }
+    }
+    return false;
+  }
+
+  /**
    * Checks sheared screen visibility and excludes clusters buried inside floor boulders.
    * @param {Object} c - Cluster descriptor.
    * @param {number} tileX - Parent tile world X origin.
@@ -148,12 +164,55 @@ class FloorFloraLayer extends DrawableObject {
     const left = wx + cameraX + Math.min(0, topShift);
     const right = wx + c.w + cameraX + Math.max(0, topShift);
     if (right <= 0 || left >= this.canvasWidth || !this.isCachedReady(c.path)) { return false; }
-    const cx = wx + c.w * 0.5;
-    for (let i = 0; i < (barriers || []).length; i++) {
-      const b = barriers[i];
-      if (b.variant === 2 && cx > b.x + 110 && cx < b.x + b.width - 110) { return false; }
+    return !this.isBuriedByFloorRock(wx, c.w, barriers);
+  }
+
+  /**
+   * Returns active world-space bounding boxes of all visible flora clusters and occluders.
+   * @param {Array<Barrier>} [barriers=[]] - Active level barriers.
+   * @returns {Array<{wx: number, y: number, w: number, h: number, maxShift: number}>} Flora boxes.
+   */
+  getWorldFloraBoxes(barriers = []) {
+    const out = [];
+    for (let i = 0; i < this.worldTiles.length; i++) {
+      const slot = this.worldTiles[i];
+      if (slot.x >= 0 && slot.x < this.worldWidth) {
+        this.collectTileFloraBoxes(slot, barriers, out);
+      }
     }
-    return true;
+    return out;
+  }
+
+  /**
+   * Appends active flora clusters and foreground occluders from one tile slot.
+   * @param {{x: number, def: Object}} slot - World tile slot descriptor.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {Array<Object>} out - Mutable world flora bounding box array.
+   * @returns {void}
+   */
+  collectTileFloraBoxes(slot, barriers, out) {
+    this.appendFloraList(out, slot.def.behindClusters, slot.x, barriers, false);
+    this.appendFloraList(out, slot.def.frontClusters, slot.x, barriers, true);
+    this.appendFloraList(out, slot.def.occluders, slot.x, barriers, false);
+  }
+
+  /**
+   * Converts cluster or occluder specs into world bounds with maximum sway expansion.
+   * @param {Array<Object>} out - Mutable output array.
+   * @param {Array<Object>} list - Cluster or occluder list.
+   * @param {number} tileX - Parent tile world X origin.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {boolean} checkRock - True when entries can be buried by floor boulders.
+   * @returns {void}
+   */
+  appendFloraList(out, list, tileX, barriers, checkRock) {
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const wx = tileX + item.x;
+      if (!checkRock || !this.isBuriedByFloorRock(wx, item.w, barriers)) {
+        out.push({ wx: wx, y: item.y, w: item.w, h: item.h, maxShift: 4 * (item.stepPx || 0) });
+      }
+    }
   }
 
   /**

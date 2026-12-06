@@ -167,7 +167,7 @@ class GameEngine {
     this.processDashFeedback(char);
     this.resolveBarrierCollisions(char);
     this.processEnvironmentFeedback(char);
-    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec);
+    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
     this.updateCameraKick(dtSec);

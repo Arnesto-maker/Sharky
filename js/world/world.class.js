@@ -16,7 +16,7 @@ class World {
     this.sunbeamLayer = new SunbeamLayer(canvas, this.worldWidth);
     this.barriers = this.createBarriers();
     this.particleSystem = new AmbientParticleSystem(canvas, this.worldWidth);
-    this.spawner = new WorldSpawner(canvas, this.worldWidth, this.surfaceY, this.sandLineY);
+    this.spawner = new WorldSpawner(canvas, this.worldWidth, this.surfaceY, this.sandLineY, this.barriers, this.backgroundPackage.floorFlora);
     this.character = new Character(canvas, this.worldWidth);
   }
 

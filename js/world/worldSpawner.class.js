@@ -10,21 +10,27 @@ class WorldSpawner {
   colonyTime = 0;
   soloEnemies = [];
   colony = [];
+  items = [];
 
   /**
-   * Initializes world bounds, solo enemy patrols, and synchronized puffer colony.
+   * Initializes world bounds, solo enemy patrols, puffer colony, and flora-safe items.
    * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
    * @param {number} worldWidth - Playable world width in design pixels.
    * @param {number} surfaceY - Upper water surface coordinate.
    * @param {number} sandLineY - Sea floor sand baseline coordinate.
+   * @param {Array<Barrier>} [barriers=[]] - Active level barriers for item placement.
+   * @param {FloorFloraLayer|null} [floorFlora=null] - Active v2 floor flora layer.
    */
-  constructor(canvas, worldWidth, surfaceY, sandLineY) {
+  constructor(canvas, worldWidth, surfaceY, sandLineY, barriers = [], floorFlora = null) {
     this.canvas = canvas;
     this.worldWidth = worldWidth;
     this.surfaceY = surfaceY;
     this.sandLineY = sandLineY;
     this.soloEnemies = this.buildJellyFishList().concat(this.buildSoloPufferList());
     this.colony = this.buildPufferColony();
+    let floraBoxes = [];
+    if (floorFlora) { floraBoxes = floorFlora.getWorldFloraBoxes(barriers); }
+    this.items = new ItemLayoutBuilder(canvas, worldWidth, surfaceY, sandLineY).buildWorldItems(barriers, true, floraBoxes);
   }
 
   /**
@@ -112,7 +118,7 @@ class WorldSpawner {
   }
 
   /**
-   * Captures previous coordinates for all solo enemies and colony members before stepping.
+   * Captures previous coordinates for all solo enemies, colony members, and items before stepping.
    * @returns {void}
    */
   saveEnemySnapshots() {
@@ -122,20 +128,39 @@ class WorldSpawner {
     for (let i = 0; i < this.colony.length; i++) {
       this.colony[i].saveRenderSnapshot();
     }
+    for (let i = 0; i < this.items.length; i++) {
+      this.items[i].saveRenderSnapshot();
+    }
   }
 
   /**
-   * Advances all solo enemies and the synchronized pufferfish colony by dtSec.
+   * Advances all solo enemies, puffer colony, and flow-coupled item animations by dtSec.
    * @param {FlowField} flowField - Active underwater flow field.
    * @param {Array<Barrier>} barriers - Active level barriers.
    * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {boolean} [reducedMotion=false] - True when prefers-reduced-motion freezes motion.
    * @returns {void}
    */
-  updateEnemies(flowField, barriers, dtSec) {
+  updateEnemies(flowField, barriers, dtSec, reducedMotion = false) {
     for (let i = 0; i < this.soloEnemies.length; i++) {
       this.soloEnemies[i].updateEnemy(flowField, barriers, dtSec);
     }
     this.stepColonyGroup(flowField, barriers, dtSec);
+    this.updateItems(flowField, barriers, dtSec, reducedMotion);
+  }
+
+  /**
+   * Moves all items in X/Y with FlowField and animates coins plus floating bottles.
+   * @param {FlowField} flowField - Active underwater flow field.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {boolean} reducedMotion - True when prefers-reduced-motion freezes motion.
+   * @returns {void}
+   */
+  updateItems(flowField, barriers, dtSec, reducedMotion) {
+    for (let i = 0; i < this.items.length; i++) {
+      this.items[i].updateItem(flowField, barriers, dtSec, reducedMotion);
+    }
   }
 
   /**
@@ -160,17 +185,33 @@ class WorldSpawner {
   }
 
   /**
-   * Draws all viewport-visible enemies using sub-frame linear interpolation.
+   * Draws all viewport-visible coins, bottles, and enemies cleanly in depth order.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} cameraX - Active camera X offset.
    * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
    * @returns {void}
    */
   drawEnemies(ctx, cameraX, alpha = 1) {
+    this.drawItems(ctx, cameraX, alpha);
     const all = this.getAllEnemies();
     for (let i = 0; i < all.length; i++) {
       if (all[i].isVisibleInViewport(cameraX, alpha)) {
         all[i].drawInterpolated(ctx, alpha);
+      }
+    }
+  }
+
+  /**
+   * Draws interpolated viewport-visible coins and poison bottles before enemies and player.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} cameraX - Active camera X offset.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawItems(ctx, cameraX, alpha = 1) {
+    for (let i = 0; i < this.items.length; i++) {
+      if (this.items[i].isVisibleInViewport(cameraX, alpha)) {
+        this.items[i].drawInterpolated(ctx, alpha);
       }
     }
   }
