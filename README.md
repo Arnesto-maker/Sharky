@@ -12,7 +12,6 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-FB8500?style=for-the-badge&logo=javascript&logoColor=white)
-![FigJam](https://img.shields.io/badge/FigJam-A259FF?style=for-the-badge&logo=figma&logoColor=white)
 
 </div>
 
@@ -47,12 +46,11 @@ Dive into a bright, sunlit reef and guide **Sharky** through clear tropical wate
 
 ---
 
-## 🧰 Stack & Tools
+## 🧰 Stack
 
 - **HTML5**
 - **CSS3**
-- **Vanilla JavaScript**
-- **FigJam** *(flowcharts and swimlane planning)*
+- **Vanilla JavaScript** *(no external frameworks or dependencies)*
 
 ---
 
