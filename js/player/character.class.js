@@ -9,6 +9,7 @@ class Character extends MovableObject {
   touchingFloor = false;
   touchingSurface = false;
   isSwimmingAnim = false;
+  animations = null;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;
@@ -43,7 +44,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Configures Sharkie hitbox offsets and preloads idle and swim animation frames.
+   * Configures Sharkie hitbox offsets, animation state machine, and preloads all 121 sprites.
    * @returns {void}
    */
   initOffsetsAndSprites() {
@@ -51,10 +52,10 @@ class Character extends MovableObject {
     this.offset.bottom = 78;
     this.offset.left = 58;
     this.offset.right = 58;
-    this.IMAGES_IDLE = this.loadSpriteRange("assets/sharkie/idle/", 1, 18);
-    this.IMAGES_SWIM = this.loadSpriteRange("assets/sharkie/swim/", 1, 6);
-    this.loadImages(this.IMAGES_IDLE);
-    this.loadImages(this.IMAGES_SWIM);
+    this.animations = new CharacterAnimations(this);
+    this.IMAGES_IDLE = this.animations.getStateFrames("idle");
+    this.IMAGES_SWIM = this.animations.getStateFrames("swim");
+    this.loadImages(this.animations.getAllSpritePaths());
     this.img = this.imageCache[this.IMAGES_IDLE[0]];
   }
 
@@ -272,7 +273,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Selects idle or speed-coupled swim sprite sequence using hysteresis state.
+   * Advances Sharkie animation priority state machine with swim hysteresis.
    * @param {boolean} isActiveInput - True when steering input is active.
    * @param {number} scale - Normalized 60-FPS animation scale factor.
    * @returns {void}
@@ -280,12 +281,50 @@ class Character extends MovableObject {
   updateAnimation(isActiveInput, scale) {
     const speed = this.getResultantVelocity().magnitude;
     this.updateSwimHysteresis(isActiveInput, speed);
-    if (this.isSwimmingAnim) {
-      const delay = 6.2 - Math.min(1, speed / 640) * 3.2;
-      this.playAnimation(this.IMAGES_SWIM, scale, delay);
-    } else {
-      this.playAnimation(this.IMAGES_IDLE, scale, 6);
-    }
+    this.animations.update(isActiveInput, this.isSwimmingAnim, speed, scale);
+  }
+
+  /**
+   * Triggers a prepared attack animation state key on Sharkie.
+   * @param {string} attackKey - Attack state key (e.g. "finSlap", "bubbleNormalWith").
+   * @returns {boolean} True if attack animation started.
+   */
+  triggerAttackState(attackKey) {
+    return this.animations.triggerAttack(attackKey);
+  }
+
+  /**
+   * Triggers a prepared hurt animation state key on Sharkie.
+   * @param {string} hurtKey - Hurt state key ("hurtPoisoned", "hurtElectricShock", "hurtElectricShockAlt").
+   * @returns {boolean} True if hurt animation started.
+   */
+  triggerHurtState(hurtKey) {
+    return this.animations.triggerHurt(hurtKey);
+  }
+
+  /**
+   * Triggers a prepared terminal death animation state key on Sharkie.
+   * @param {string} deadKey - Death state key ("deadPoisoned", "deadPoisonedStatic", "deadElectricShock").
+   * @returns {boolean} True if death animation started.
+   */
+  triggerDeadState(deadKey) {
+    return this.animations.triggerDead(deadKey);
+  }
+
+  /**
+   * Resets transient attack, hurt, and death animation states back to baseline idle.
+   * @returns {void}
+   */
+  resetActionStates() {
+    this.animations.resetStates();
+  }
+
+  /**
+   * Returns the currently active Sharkie animation state key.
+   * @returns {string} Active animation state key.
+   */
+  getActiveAnimationState() {
+    return this.animations.activeState;
   }
 
   /**
