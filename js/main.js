@@ -8,6 +8,7 @@ function initGame() {
   initAppSettings();
   initHudDefaults();
   preloadCollectSounds();
+  initBackgroundMusic();
   initPauseOverlay();
   const canvas = document.getElementById("game-canvas");
   if (!canvas) {

@@ -16,22 +16,23 @@
 </div>
 
 > [!NOTE]
-> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, you can swim freely through a living coral reef alongside drifting marine life, collect wave-patterned coins and poison bottles with sound effects and live HUD updates, feel barrier collision feedback, and use the in-game pause menu with Music, SFX, and Fullscreen controls. Combat encounters, shop purchasing, and scoring progression are coming in upcoming updates.
+> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, you can swim freely through a living coral reef with a looping tropical Light Mode soundtrack, collect wave-patterned coins and poison bottles with live HUD updates, hear and feel distinct reef-rock bounce and sandy seabed brush effects, and use the in-game pause menu with Music, SFX, and Fullscreen controls. Combat encounters, shop purchasing, and scoring progression are coming in upcoming updates.
 
 ---
 
 ## 🌊 Current Stage
 
-Dive into a bright, sunlit reef and guide **Sharky** through clear tropical waters. Even at this stage, the ocean feels alive—sunbeams shimmer from above, ocean currents drift across the reef, sea plants sway along the sandy floor, collectible coins and glowing poison bottles drift through the water with pickup audio, Sharky dozes off when resting, and jellyfish and pufferfish share the water with you.
+Dive into a bright, sunlit reef and guide **Sharky** through clear tropical waters accompanied by a looping tropical soundtrack. Even at this stage, the ocean feels alive—sunbeams shimmer from above, ocean currents drift across the reef, sea plants sway along the sandy floor, collectible coins and glowing poison bottles drift through the water, reef bounces and sand puffs respond with tactile audio and motion feedback, Sharky dozes off when resting, and jellyfish and pufferfish share the water with you.
 
 ---
 
 ## ✨ What's Currently in the World
 
 - 🦈 **Fluid Swimming, Dashing & Full Animations:** Glide freely in every direction, dart forward with a quick dash, weave through rock tunnels and reef boulders with directional collision feedback, and watch Sharky drift into a sleepy snoring idle when resting, with all attack, hurt, and defeat animations prepared for upcoming actions.
-- 🪙 **Collectible Coins & Poison Bottles:** Spinning golden coins arranged in smooth waves through open water and glowing poison bottles resting in the sand or bobbing gently in the currents—collect them on contact with pooled pickup sound effects and instant HUD updates.
+- 🎵 **Tropical Reef Soundtrack & Material SFX:** Looping sunlit coral-reef background music paired with pooled underwater sound effects for coin and poison-bottle pickups, elastic reef-rock barrier bounces, and soft sandy seabed brushes.
+- 🪙 **Collectible Coins & Poison Bottles:** Spinning golden coins arranged in smooth waves through open water and glowing poison bottles resting in the sand or bobbing gently in the currents—collect them on contact with instant HUD updates and pickup chimes.
 - 📊 **Live Player HUD:** Top-left status display featuring Health, EXP, and Stamina bars, live Coin and Poison counters, the Bubble Armor icon, the `Press Tab to pause` hint, and a blinking `Press B to buy.` hint once enough coins are collected *(shop purchasing coming soon)*.
-- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Tab` to pause the simulation and adjust persistent **Music** and **SFX** volume faders, toggle **Music** and **SFX** via smooth animated pill switches, or switch **Fullscreen** mode on and off.
+- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Tab` to pause the simulation and adjust persistent **Music** and **SFX** volume faders live, toggle **Music** and **SFX** via smooth animated pill switches, or switch **Fullscreen** mode on and off.
 - 🪼 **Jellyfish & Pufferfish:** Regular and glowing jellyfish drift gently up and down in the current while patrolling pufferfish puff up and deflate along their routes, joined by a small swimming pufferfish school *(currently peaceful wildlife — interactions coming soon)*.
 - 🌿 **Swaying Sea Floor & Reef Flora:** Vibrant kelp, seagrass, sea fans, and anemones sway naturally with the water along the sandy seabed.
 - ☀️ **Sunlit Reef Atmosphere & Ocean Currents:** Warm rays of sunlight, shifting currents, calmer pockets behind rocks, floating sea particles, rising bubbles, sand puffs, and surface ripples.

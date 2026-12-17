@@ -245,6 +245,7 @@ class GameEngine {
     const hitY = char.y + char.height * 0.55;
     this.world.particleSystem.spawnBarrierBurst(hitX, hitY, push.nx);
     this.triggerHapticEvent("barrier", push.nx, push.ny);
+    if (typeof playBarrierHitSound === "function") { playBarrierHitSound(this.simTimeMs); }
   }
 
   /**
@@ -280,6 +281,7 @@ class GameEngine {
     if (char.touchingFloor && this.triggerHapticEvent("sand", 1)) {
       this.world.particleSystem.spawnSandCloud(cx, this.world.sandLineY);
     }
+    if (char.touchingFloor && typeof playSandTouchSound === "function") { playSandTouchSound(this.simTimeMs); }
     this.checkSunbeamEntry(char, cx, cy);
   }
 

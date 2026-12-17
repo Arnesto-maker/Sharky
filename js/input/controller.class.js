@@ -67,6 +67,7 @@ class Controller {
    * @returns {void}
    */
   handlePointerDown(event) {
+    if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
     this.pointerActive = true;
     this.updatePointerPosition(event);
   }
@@ -188,6 +189,7 @@ class Controller {
    * @returns {void}
    */
   handleKeyDown(event) {
+    if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
     if (this.dispatchOverlayKey(event)) {
       return;
     }

@@ -239,6 +239,9 @@ const syncPauseAudioControls = () => {
   updateAudioToggleUi("sfx-toggle-btn", appSettings.sfxEnabled);
   updateAudioSliderUi("sfx-volume-slider", "sfx-volume-percent", appSettings.sfxVolume);
   syncFullscreenToggleUi();
+  if (typeof syncBackgroundMusicVolume === "function") {
+    syncBackgroundMusicVolume();
+  }
   if (typeof syncSfxPoolVolumes === "function") {
     syncSfxPoolVolumes();
   }
@@ -250,6 +253,7 @@ const syncPauseAudioControls = () => {
  */
 const toggleMusicControl = () => {
   setMusicEnabledSetting(!appSettings.musicEnabled);
+  if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
   syncPauseAudioControls();
 };
 
@@ -269,6 +273,7 @@ const toggleSfxControl = () => {
  */
 const handleMusicSliderInput = (slider) => {
   setMusicVolumeSetting(Number(slider.value));
+  if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
   syncPauseAudioControls();
 };
 

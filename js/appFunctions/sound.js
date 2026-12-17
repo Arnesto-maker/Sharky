@@ -1,12 +1,18 @@
 const SOUND_ASSET_PATHS = {
   coin: "assets/sounds/coin-pickup.wav",
   poison: "assets/sounds/poison-pickup.wav",
+  barrier: "assets/sounds/barrier-hit.wav",
+  sand: "assets/sounds/sand-touch.wav",
 };
 
 const SOUND_POOL_SIZE = 3;
 const SOUND_DEFAULT_VOLUME = 0.65;
+const BARRIER_SOUND_COOLDOWN_MS = 240;
+const SAND_SOUND_COOLDOWN_MS = 320;
 const soundTrackPool = {};
 const soundPoolCursor = {};
+let lastBarrierSoundAtMs = -9999;
+let lastSandSoundAtMs = -9999;
 
 /**
  * Safely ignores rejected audio playback promises caused by browser autoplay restrictions.
@@ -126,4 +132,32 @@ const playCollectSound = (kind) => {
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(ignoreAudioPlayError);
   }
+};
+
+/**
+ * Plays the pooled barrier collision sound effect protected by a 240ms simulation cooldown.
+ * @param {number} nowMs - Current deterministic simulation timestamp in milliseconds.
+ * @returns {boolean} True when the barrier sound was triggered.
+ */
+const playBarrierHitSound = (nowMs) => {
+  if (nowMs - lastBarrierSoundAtMs < BARRIER_SOUND_COOLDOWN_MS) {
+    return false;
+  }
+  lastBarrierSoundAtMs = nowMs;
+  playCollectSound("barrier");
+  return true;
+};
+
+/**
+ * Plays the pooled sand seabed touch sound effect protected by a 320ms simulation cooldown.
+ * @param {number} nowMs - Current deterministic simulation timestamp in milliseconds.
+ * @returns {boolean} True when the sand touch sound was triggered.
+ */
+const playSandTouchSound = (nowMs) => {
+  if (nowMs - lastSandSoundAtMs < SAND_SOUND_COOLDOWN_MS) {
+    return false;
+  }
+  lastSandSoundAtMs = nowMs;
+  playCollectSound("sand");
+  return true;
 };
