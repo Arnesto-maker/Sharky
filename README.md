@@ -52,11 +52,11 @@ Dive into a bright, sunlit reef and guide **Sharky** through clear tropical wate
 
 ---
 
-## 🧰 Stack
+## 🧰 Stack & Architecture
 
-- **HTML5**
-- **CSS3**
+- **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD & keyboard focus-trapped Pause dialog)*
 - **Vanilla JavaScript** *(no external frameworks or dependencies)*
+- **Modular Dual-Layer Architecture:** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`)
 
 ---
 

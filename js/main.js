@@ -1,15 +1,11 @@
 window.gameEngine = null;
 
 /**
- * Bootstraps settings, normalized input controller, light underwater world, and the 2048x1280 GameEngine.
+ * Bootstraps persisted data settings, normalized controller, light reef world, and OOP GameEngine.
  * @returns {void}
  */
 function initGame() {
   initAppSettings();
-  initHudDefaults();
-  preloadCollectSounds();
-  initBackgroundMusic();
-  initPauseOverlay();
   const canvas = document.getElementById("game-canvas");
   if (!canvas) {
     return;
@@ -17,4 +13,5 @@ function initGame() {
   const controller = new Controller(canvas);
   const world = new World(canvas);
   window.gameEngine = new GameEngine(canvas, controller, world);
+  window.gameEngine.pausePopup.initControls();
 }

@@ -1,15 +1,21 @@
 /**
- * Evaluates Circle-vs-AABB collectible collisions and dispatches HUD and audio hooks.
+ * Evaluates Circle-vs-AABB collectible collisions and dispatches OOP PlayerHud and AudioManager updates.
  */
 class CollisionManager {
   buyThreshold = 2;
+  hud = null;
+  audioManager = null;
 
   /**
-   * Initializes collectible collision manager thresholds.
+   * Initializes collectible collision manager thresholds and composed HUD and AudioManager references.
    * @param {number} [buyThreshold=2] - Minimum coin count to activate the blinking buy hint.
+   * @param {PlayerHud|null} [hud=null] - Composed PlayerHud instance.
+   * @param {AudioManager|null} [audioManager=null] - Composed AudioManager instance.
    */
-  constructor(buyThreshold = 2) {
+  constructor(buyThreshold = 2, hud = null, audioManager = null) {
     this.buyThreshold = buyThreshold;
+    this.hud = hud;
+    this.audioManager = audioManager;
   }
 
   /**
@@ -46,7 +52,7 @@ class CollisionManager {
   }
 
   /**
-   * Dispatches Coin vs Poison increment, removes item, updates buy hint, and plays SFX hook.
+   * Dispatches Coin vs Poison increment, removes item, updates buy hint, and plays SFX.
    * @param {Character} char - Playable Sharkie instance.
    * @param {CollectibleItem} item - Colliding collectible instance.
    * @param {Array<CollectibleItem>} items - Active world collectibles array.
@@ -64,52 +70,52 @@ class CollisionManager {
   }
 
   /**
-   * Applies coin increment, updates the HUD coin counter, and triggers the coin audio hook.
+   * Applies coin increment, updates PlayerHud coin counter, and triggers coin pickup SFX.
    * @param {Character} char - Playable Sharkie instance.
    * @returns {void}
    */
   handleCoinPickup(char) {
     char.coins += 1;
-    if (typeof setHudCoins === "function") {
-      setHudCoins(char.coins);
+    if (this.hud) {
+      this.hud.setCoins(char.coins);
     }
     this.triggerCollectAudio("coin");
   }
 
   /**
-   * Applies poison increment, updates the HUD poison counter, and triggers the poison audio hook.
+   * Applies poison increment, updates PlayerHud poison counter, and triggers poison pickup SFX.
    * @param {Character} char - Playable Sharkie instance.
    * @returns {void}
    */
   handlePoisonPickup(char) {
     char.poisonBottles += 1;
-    if (typeof setHudPoison === "function") {
-      setHudPoison(char.poisonBottles);
+    if (this.hud) {
+      this.hud.setPoison(char.poisonBottles);
     }
     this.triggerCollectAudio("poison");
   }
 
   /**
-   * Evaluates coin threshold to show blinking buy hint (2a) or keep it hidden (2b).
+   * Evaluates coin threshold to show blinking buy hint (2a) or keep it hidden (2b) on PlayerHud.
    * @param {number} coinCount - Current collected coin total.
    * @returns {void}
    */
   syncBuyHintState(coinCount) {
-    if (typeof setHudBuyHintState !== "function") {
+    if (!this.hud) {
       return;
     }
     const canBuy = coinCount >= this.buyThreshold;
-    setHudBuyHintState(canBuy, canBuy);
+    this.hud.setBuyHintState(canBuy, canBuy);
   }
 
   /**
-   * Invokes the loose appFunctions audio bridge for a collected item kind.
+   * Plays a collectible pickup SFX through the composed OOP AudioManager instance.
    * @param {string} kind - Collected item kind ("coin" or "poison").
    * @returns {void}
    */
   triggerCollectAudio(kind) {
-    if (typeof playCollectSound === "function") {
-      playCollectSound(kind);
+    if (this.audioManager) {
+      this.audioManager.playSfx(kind);
     }
   }
 }

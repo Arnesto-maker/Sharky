@@ -1,9 +1,9 @@
 /**
- * Fixed-timestep 60-FPS game engine coordinating Euler physics, haptics, and rendering.
+ * Fixed-timestep 60-FPS game engine composing OOP HUD, popups, audio, haptics, physics, and rendering.
  */
 class GameEngine {
   /**
-   * Initializes canvas context, design dimensions, controller, world, and starts the loop.
+   * Initializes canvas context, design dimensions, composed OOP managers, and starts the loop.
    * @param {HTMLCanvasElement} canvasElement - Target game canvas (2048x1280).
    * @param {Controller} inputController - Normalized input controller.
    * @param {World} world - Active light underwater World instance.
@@ -13,11 +13,23 @@ class GameEngine {
     this.designCanvas = { width: 2048, height: 1280 };
     this.controller = inputController;
     this.world = world;
-    this.collisionManager = new CollisionManager();
+    this.initComponents();
     this.boundRenderLoop = this.renderLoop.bind(this);
     this.initLoopState();
-    this.initKickState();
     this.animationFrameId = requestAnimationFrame(this.boundRenderLoop);
+  }
+
+  /**
+   * Instantiates composed OOP audio, haptic, HUD, collision, and pause popup components.
+   * @returns {void}
+   */
+  initComponents() {
+    this.audioManager = new AudioManager();
+    this.hapticManager = new HapticManager();
+    this.hud = new PlayerHud();
+    this.collisionManager = new CollisionManager(2, this.hud, this.audioManager);
+    this.pausePopup = new PausePopup(this);
+    this.wasInSunbeam = false;
   }
 
   /**
@@ -34,18 +46,6 @@ class GameEngine {
     this.simTimeMs = 0;
     this.dtSec = 1 / 60;
     this.frameScale = 1;
-  }
-
-  /**
-   * Initializes deterministic camera micro-kick fallback state.
-   * @returns {void}
-   */
-  initKickState() {
-    this.activeKick = null;
-    this.kickElapsedSec = 0;
-    this.kickOffsetX = 0;
-    this.kickOffsetY = 0;
-    this.wasInSunbeam = false;
   }
 
   /**
@@ -95,7 +95,7 @@ class GameEngine {
   }
 
   /**
-   * Checks whether mobile portrait lock pauses simulation.
+   * Checks whether mobile portrait lock pauses simulation via ui.js bridge.
    * @returns {boolean} True when locked.
    */
   isViewportLocked() {
@@ -106,7 +106,7 @@ class GameEngine {
   }
 
   /**
-   * Checks whether reduced-motion preference disables animated flora sway.
+   * Checks whether reduced-motion preference disables animated flora sway via ui.js bridge.
    * @returns {boolean} True when prefers-reduced-motion is active.
    */
   isMotionReduced() {
@@ -171,7 +171,7 @@ class GameEngine {
     this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
-    this.updateCameraKick(dtSec);
+    this.hapticManager.updateKick(dtSec);
   }
 
   /**
@@ -228,7 +228,7 @@ class GameEngine {
   }
 
   /**
-   * Separates Sharkie from colliding hitbox and triggers barrier burst plus 28ms haptic.
+   * Separates Sharkie from colliding hitbox and triggers barrier burst, haptic, and SFX.
    * @param {Character} char - Playable Sharkie instance.
    * @param {Object} charBox - Sharkie world hitbox.
    * @param {Object} wallBox - Barrier world hitbox.
@@ -245,7 +245,7 @@ class GameEngine {
     const hitY = char.y + char.height * 0.55;
     this.world.particleSystem.spawnBarrierBurst(hitX, hitY, push.nx);
     this.triggerHapticEvent("barrier", push.nx, push.ny);
-    if (typeof playBarrierHitSound === "function") { playBarrierHitSound(this.simTimeMs); }
+    this.audioManager.playBarrierHit(this.simTimeMs);
   }
 
   /**
@@ -268,7 +268,7 @@ class GameEngine {
   }
 
   /**
-   * Checks surface, sand floor, and active sunbeam entry for haptics and particles.
+   * Checks surface, sand floor, and active sunbeam entry for haptics, SFX, and particles.
    * @param {Character} char - Playable Sharkie instance.
    * @returns {void}
    */
@@ -281,7 +281,7 @@ class GameEngine {
     if (char.touchingFloor && this.triggerHapticEvent("sand", 1)) {
       this.world.particleSystem.spawnSandCloud(cx, this.world.sandLineY);
     }
-    if (char.touchingFloor && typeof playSandTouchSound === "function") { playSandTouchSound(this.simTimeMs); }
+    if (char.touchingFloor) { this.audioManager.playSandTouch(this.simTimeMs); }
     this.checkSunbeamEntry(char, cx, cy);
   }
 
@@ -302,49 +302,14 @@ class GameEngine {
   }
 
   /**
-   * Fires haptic bridge event and starts camera micro-kick fallback.
-   * @param {string} eventType - Material haptic key.
+   * Delegates material haptic and camera micro-kick triggering to the composed HapticManager.
+   * @param {string} eventType - Material haptic channel key.
    * @param {number} dirX - Horizontal kick direction sign.
    * @param {number} [dirY=1] - Vertical kick direction sign.
    * @returns {boolean} True when haptic event fired.
    */
   triggerHapticEvent(eventType, dirX, dirY = 1) {
-    if (typeof triggerMaterialHaptic !== "function") { return false; }
-    const kick = triggerMaterialHaptic(eventType, this.simTimeMs, dirX, dirY);
-    if (!kick) { return false; }
-    this.activeKick = kick;
-    this.kickElapsedSec = 0;
-    return true;
-  }
-
-  /**
-   * Advances deterministic damped sinusoidal camera micro-kick offsets.
-   * @param {number} dtSec - Clamped frame delta in seconds.
-   * @returns {void}
-   */
-  updateCameraKick(dtSec) {
-    if (!this.activeKick) {
-      this.kickOffsetX = 0; this.kickOffsetY = 0; return;
-    }
-    this.kickElapsedSec += dtSec;
-    if (this.kickElapsedSec >= this.activeKick.durationSec) {
-      this.activeKick = null; this.kickOffsetX = 0; this.kickOffsetY = 0; return;
-    }
-    this.computeCameraKickOffsets();
-  }
-
-  /**
-   * Evaluates C1-continuous sinusoidal camera kick offsets starting and ending at exact 0.
-   * @returns {void}
-   */
-  computeCameraKickOffsets() {
-    const progress = Math.max(0, Math.min(1, this.kickElapsedSec / this.activeKick.durationSec));
-    const envelope = Math.sin(progress * Math.PI) * (1 - progress);
-    const angle = this.kickElapsedSec * this.activeKick.freq;
-    let dirY = 1;
-    if (typeof this.activeKick.dirY === "number") { dirY = this.activeKick.dirY; }
-    this.kickOffsetX = Math.sin(angle) * this.activeKick.ampX * envelope * this.activeKick.dirX;
-    this.kickOffsetY = Math.sin(angle * 1.35) * this.activeKick.ampY * envelope * dirY;
+    return this.hapticManager.triggerEvent(eventType, this.simTimeMs, dirX, dirY);
   }
 
   /**
@@ -362,10 +327,10 @@ class GameEngine {
    */
   drawScene(char) {
     const alpha = this.getRenderAlpha();
-    const camX = char.getInterpolatedCameraX(alpha) + this.kickOffsetX;
+    const camX = char.getInterpolatedCameraX(alpha) + this.hapticManager.kickOffsetX;
     const waterDrift = this.world.flowField.getInterpolatedWaterDriftX(alpha);
     this.ctx.save();
-    this.ctx.translate(0, this.kickOffsetY);
+    this.ctx.translate(0, this.hapticManager.kickOffsetY);
     this.world.backgroundPackage.drawDeepLayers(this.ctx, camX, waterDrift);
     this.world.sunbeamLayer.drawWithCamera(this.ctx, camX, alpha);
     this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());

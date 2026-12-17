@@ -1,0 +1,258 @@
+/**
+ * OOP game audio manager coordinating 3-voice pooled SFX, simulation cooldowns, and Light Mode music.
+ */
+class AudioManager {
+  poolSize = 3;
+  defaultSfxVolume = 0.65;
+  defaultMusicVolume = 0.5;
+  barrierCooldownMs = 240;
+  sandCooldownMs = 320;
+  lastBarrierAtMs = -9999;
+  lastSandAtMs = -9999;
+  lightMusicPath = "assets/sounds/coral-reef-light-loop.mp3";
+  soundPaths = {
+    coin: "assets/sounds/coin-pickup.wav",
+    poison: "assets/sounds/poison-pickup.wav",
+    barrier: "assets/sounds/barrier-hit.wav",
+    sand: "assets/sounds/sand-touch.wav",
+  };
+  soundTrackPool = {};
+  soundPoolCursor = {};
+  musicTrack = null;
+  musicUnlocked = false;
+  boundIgnoreError = null;
+
+  /**
+   * Initializes promise rejection handler and preloads all SFX pools and Light Mode loop track.
+   */
+  constructor() {
+    this.boundIgnoreError = this.ignorePlayError.bind(this);
+    this.preloadAll();
+  }
+
+  /**
+   * Safely ignores rejected HTMLAudioElement playback promises under browser autoplay policies.
+   * @returns {void}
+   */
+  ignorePlayError() {}
+
+  /**
+   * Resets deterministic simulation cooldown timestamps for barrier and sand SFX.
+   * @returns {void}
+   */
+  resetCooldowns() {
+    this.lastBarrierAtMs = -9999;
+    this.lastSandAtMs = -9999;
+  }
+
+  /**
+   * Resolves effective SFX channel volume from data.js or falls back to defaultSfxVolume.
+   * @returns {number} Effective SFX gain in [0, 1].
+   */
+  getEffectiveSfxVolume() {
+    if (typeof getSfxVolumeRatio === "function") {
+      return getSfxVolumeRatio();
+    }
+    return this.defaultSfxVolume;
+  }
+
+  /**
+   * Resolves effective Music channel volume from data.js or falls back to defaultMusicVolume.
+   * @returns {number} Effective Music gain in [0, 1].
+   */
+  getEffectiveMusicVolume() {
+    if (typeof getMusicVolumeRatio === "function") {
+      return getMusicVolumeRatio();
+    }
+    return this.defaultMusicVolume;
+  }
+
+  /**
+   * Creates a single preloaded HTMLAudioElement voice configured with current SFX gain.
+   * @param {string} path - Relative WAV asset path.
+   * @returns {HTMLAudioElement} Configured audio voice instance.
+   */
+  createSfxVoice(path) {
+    const audio = new Audio(path);
+    audio.preload = "auto";
+    audio.volume = this.getEffectiveSfxVolume();
+    return audio;
+  }
+
+  /**
+   * Populates a 3-voice round-robin audio pool for a sound path once.
+   * @param {string} path - Relative WAV asset path.
+   * @returns {Array<HTMLAudioElement>} Preloaded voice array or empty array.
+   */
+  ensureAudioPool(path) {
+    if (!path || typeof Audio !== "function") {
+      return [];
+    }
+    if (!this.soundTrackPool[path]) {
+      const pool = [];
+      for (let i = 0; i < this.poolSize; i++) {
+        pool.push(this.createSfxVoice(path));
+      }
+      this.soundTrackPool[path] = pool;
+      this.soundPoolCursor[path] = 0;
+    }
+    return this.soundTrackPool[path];
+  }
+
+  /**
+   * Advances round-robin cursor and returns the next pooled voice for overlapping playback.
+   * @param {string} path - Relative WAV asset path.
+   * @returns {HTMLAudioElement|null} Next pooled voice or null when unavailable.
+   */
+  getNextVoice(path) {
+    const pool = this.ensureAudioPool(path);
+    if (pool.length === 0) {
+      return null;
+    }
+    const idx = this.soundPoolCursor[path] % pool.length;
+    this.soundPoolCursor[path] = (idx + 1) % pool.length;
+    return pool[idx];
+  }
+
+  /**
+   * Preloads all registered SFX voice pools and the looping Light Mode music track.
+   * @returns {void}
+   */
+  preloadAll() {
+    const keys = Object.keys(this.soundPaths);
+    for (let i = 0; i < keys.length; i++) {
+      this.ensureAudioPool(this.soundPaths[keys[i]]);
+    }
+    this.ensureMusicTrack();
+  }
+
+  /**
+   * Lazily creates and caches the looping Light Mode background music HTMLAudioElement.
+   * @returns {HTMLAudioElement|null} Configured looping music element or null.
+   */
+  ensureMusicTrack() {
+    if (typeof Audio !== "function") {
+      return null;
+    }
+    if (!this.musicTrack) {
+      this.musicTrack = new Audio(this.lightMusicPath);
+      this.musicTrack.preload = "auto";
+      this.musicTrack.loop = true;
+      this.musicTrack.volume = this.getEffectiveMusicVolume();
+    }
+    return this.musicTrack;
+  }
+
+  /**
+   * Invokes play on an HTMLAudioElement and attaches the bound rejection handler safely.
+   * @param {HTMLAudioElement} audio - Target audio element.
+   * @returns {void}
+   */
+  playAudioSafely(audio) {
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(this.boundIgnoreError);
+    }
+  }
+
+  /**
+   * Plays the next pooled SFX voice for a registered sound kind when SFX gain is positive.
+   * @param {string} kind - Registered SFX key ("coin", "poison", "barrier", or "sand").
+   * @returns {void}
+   */
+  playSfx(kind) {
+    const vol = this.getEffectiveSfxVolume();
+    const path = this.soundPaths[kind] || "";
+    if (vol <= 0 || !path) { return; }
+    const voice = this.getNextVoice(path);
+    if (!voice) { return; }
+    voice.volume = vol;
+    voice.currentTime = 0;
+    this.playAudioSafely(voice);
+  }
+
+  /**
+   * Plays the barrier collision SFX protected by a deterministic 240ms simulation cooldown.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when barrier SFX fired.
+   */
+  playBarrierHit(nowMs) {
+    if (nowMs - this.lastBarrierAtMs < this.barrierCooldownMs) {
+      return false;
+    }
+    this.lastBarrierAtMs = nowMs;
+    this.playSfx("barrier");
+    return true;
+  }
+
+  /**
+   * Plays the sand seabed brush SFX protected by a deterministic 320ms simulation cooldown.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when sand touch SFX fired.
+   */
+  playSandTouch(nowMs) {
+    if (nowMs - this.lastSandAtMs < this.sandCooldownMs) {
+      return false;
+    }
+    this.lastSandAtMs = nowMs;
+    this.playSfx("sand");
+    return true;
+  }
+
+  /**
+   * Synchronizes live volume across every pooled SFX voice.
+   * @returns {void}
+   */
+  syncSfxPoolVolumes() {
+    const vol = this.getEffectiveSfxVolume();
+    const keys = Object.keys(this.soundTrackPool);
+    for (let i = 0; i < keys.length; i++) {
+      const pool = this.soundTrackPool[keys[i]];
+      for (let j = 0; j < pool.length; j++) {
+        pool[j].volume = vol;
+      }
+    }
+  }
+
+  /**
+   * Synchronizes live Light Mode music volume and pauses or resumes based on mute state.
+   * @returns {void}
+   */
+  syncMusicVolume() {
+    const track = this.ensureMusicTrack();
+    if (!track) { return; }
+    const vol = this.getEffectiveMusicVolume();
+    track.volume = vol;
+    if (vol <= 0) {
+      if (typeof track.pause === "function") { track.pause(); }
+      return;
+    }
+    if (this.musicUnlocked && track.paused !== false) {
+      this.playAudioSafely(track);
+    }
+  }
+
+  /**
+   * Synchronizes both pooled SFX voices and looping background music volume.
+   * @returns {void}
+   */
+  syncAllVolumes() {
+    this.syncSfxPoolVolumes();
+    this.syncMusicVolume();
+  }
+
+  /**
+   * Marks user gesture unlock and starts looping Light Mode music when Music gain is positive.
+   * @returns {void}
+   */
+  unlockMusic() {
+    this.musicUnlocked = true;
+    const track = this.ensureMusicTrack();
+    if (!track) { return; }
+    const vol = this.getEffectiveMusicVolume();
+    track.volume = vol;
+    if (vol > 0 && track.paused !== false) {
+      this.playAudioSafely(track);
+    }
+  }
+}
