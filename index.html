@@ -4,14 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sharky</title>
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="icon" type="image/png" href="assets/favicon/favicon.png" />
+    <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
     <link rel="stylesheet" href="style/style.css" />
+    <link rel="stylesheet" href="style/overlay.css" />
   </head>
   <body onload="initGame()">
     <a class="skip-link" href="#game-canvas">Skip to game area</a>
     <main class="main-container">
-      <div class="content-container">
+      <div id="game-stage" class="content-container">
         <canvas id="game-canvas" width="2048" height="1280" tabindex="0" aria-label="Sharky underwater game area"></canvas>
         <section id="game-hud" class="game-hud" aria-label="Player status display">
           <div class="hud-bars">
@@ -46,7 +47,48 @@
               <img class="hud-slot-icon hud-slot-icon--armour" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="Armour" />
             </div>
           </div>
-          <p id="hud-buy-hint" class="hud-buy-hint">Press B to buy.</p>
+          <p id="hud-pause-hint" class="hud-pause-hint">Press Tab to pause</p>
+          <p id="hud-buy-hint" class="hud-buy-hint d-none" role="status" aria-live="polite">Press B to buy.</p>
+        </section>
+        <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
+          <div class="ingame-frame-card" onclick="stopPauseCardEvent(event)">
+            <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
+            <div class="ingame-frame-menu">
+              <div class="audio-row">
+                <div class="audio-row-head">
+                  <label class="audio-label" for="music-volume-slider">Music</label>
+                  <button type="button" id="music-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle music" onclick="toggleMusicControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="audio-slider-row">
+                  <input id="music-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Music volume" oninput="handleMusicSliderInput(this)" />
+                  <span id="music-volume-percent" class="audio-percent">50%</span>
+                </div>
+              </div>
+              <div class="audio-row">
+                <div class="audio-row-head">
+                  <label class="audio-label" for="sfx-volume-slider">SFX</label>
+                  <button type="button" id="sfx-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle sound effects" onclick="toggleSfxControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="audio-slider-row">
+                  <input id="sfx-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="65" aria-label="SFX volume" oninput="handleSfxSliderInput(this)" />
+                  <span id="sfx-volume-percent" class="audio-percent">65%</span>
+                </div>
+              </div>
+              <div class="audio-row">
+                <div class="audio-row-head">
+                  <span id="fullscreen-toggle-label" class="audio-label">Fullscreen</span>
+                  <button type="button" id="fullscreen-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="fullscreen-toggle-label" onclick="toggleFullscreenControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="pause-continue-btn" class="ingame-frame-continue" onclick="closePauseOverlay()">Tap / Enter / Click = Continue</button>
+          </div>
         </section>
       </div>
     </main>
@@ -77,10 +119,13 @@
     <script src="js/input/controller.class.js"></script>
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>
+    <script src="js/engine/collisionManager.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/settings.js"></script>
     <script src="js/appFunctions/haptics.js"></script>
     <script src="js/appFunctions/hud.js"></script>
+    <script src="js/appFunctions/sound.js"></script>
+    <script src="js/appFunctions/pauseOverlay.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

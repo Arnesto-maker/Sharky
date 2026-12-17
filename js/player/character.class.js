@@ -10,6 +10,8 @@ class Character extends MovableObject {
   touchingSurface = false;
   isSwimmingAnim = false;
   animations = null;
+  coins = 0;
+  poisonBottles = 0;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;

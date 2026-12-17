@@ -58,11 +58,11 @@ class World {
     return {
       variant: 1,
       x: x,
-      y: 0,
+      y: -8,
       width: 1682,
-      height: 1280,
+      height: 1296,
       windShadowWidth: 460,
-      offset: { top: 0, bottom: 0, left: 65, right: 65 },
+      offset: { top: 8, bottom: 8, left: 65, right: 65 },
     };
   }
 

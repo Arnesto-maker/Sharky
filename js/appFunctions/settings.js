@@ -3,6 +3,10 @@ const SETTINGS_STORAGE_KEY = "sharky_light_world_settings_v1";
 const appSettings = {
   hapticsEnabled: true,
   cameraKickEnabled: true,
+  musicEnabled: true,
+  musicVolume: 50,
+  sfxEnabled: true,
+  sfxVolume: 65,
 };
 
 /**
@@ -35,6 +39,39 @@ const applyStoredSettings = (parsed) => {
   }
   if (typeof parsed.cameraKickEnabled === "boolean") {
     appSettings.cameraKickEnabled = parsed.cameraKickEnabled;
+  }
+  applyStoredAudioSettings(parsed);
+};
+
+/**
+ * Clamps a numeric audio volume slider percentage cleanly into [0, 100].
+ * @param {number} value - Raw numeric volume percentage.
+ * @returns {number} Clamped integer percentage in [0, 100].
+ */
+const clampAudioPercent = (value) => {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
+  return Math.max(0, Math.min(100, Math.round(value)));
+};
+
+/**
+ * Copies valid Music and SFX flags and volume percentages from parsed storage.
+ * @param {Object} parsed - Parsed settings JSON object.
+ * @returns {void}
+ */
+const applyStoredAudioSettings = (parsed) => {
+  if (typeof parsed.musicEnabled === "boolean") {
+    appSettings.musicEnabled = parsed.musicEnabled;
+  }
+  if (typeof parsed.musicVolume === "number") {
+    appSettings.musicVolume = clampAudioPercent(parsed.musicVolume);
+  }
+  if (typeof parsed.sfxEnabled === "boolean") {
+    appSettings.sfxEnabled = parsed.sfxEnabled;
+  }
+  if (typeof parsed.sfxVolume === "number") {
+    appSettings.sfxVolume = clampAudioPercent(parsed.sfxVolume);
   }
 };
 
@@ -102,4 +139,70 @@ const toggleHapticsSetting = () => {
   appSettings.hapticsEnabled = !appSettings.hapticsEnabled;
   saveAppSettings();
   return appSettings.hapticsEnabled;
+};
+
+/**
+ * Returns the effective Music channel gain in [0, 1], returning 0 when Music is OFF.
+ * @returns {number} Effective music volume ratio in [0, 1].
+ */
+const getMusicVolumeRatio = () => {
+  if (!appSettings.musicEnabled) {
+    return 0;
+  }
+  return clampAudioPercent(appSettings.musicVolume) / 100;
+};
+
+/**
+ * Returns the effective SFX channel gain in [0, 1], returning 0 when SFX is OFF.
+ * @returns {number} Effective SFX volume ratio in [0, 1].
+ */
+const getSfxVolumeRatio = () => {
+  if (!appSettings.sfxEnabled) {
+    return 0;
+  }
+  return clampAudioPercent(appSettings.sfxVolume) / 100;
+};
+
+/**
+ * Updates and persists the Music ON/OFF toggle state.
+ * @param {boolean} enabled - True to enable Music channel.
+ * @returns {boolean} Updated musicEnabled flag.
+ */
+const setMusicEnabledSetting = (enabled) => {
+  appSettings.musicEnabled = Boolean(enabled);
+  saveAppSettings();
+  return appSettings.musicEnabled;
+};
+
+/**
+ * Updates and persists the Music volume percentage in [0, 100].
+ * @param {number} percent - Target music percentage.
+ * @returns {number} Clamped musicVolume percentage.
+ */
+const setMusicVolumeSetting = (percent) => {
+  appSettings.musicVolume = clampAudioPercent(percent);
+  saveAppSettings();
+  return appSettings.musicVolume;
+};
+
+/**
+ * Updates and persists the SFX ON/OFF toggle state.
+ * @param {boolean} enabled - True to enable SFX channel.
+ * @returns {boolean} Updated sfxEnabled flag.
+ */
+const setSfxEnabledSetting = (enabled) => {
+  appSettings.sfxEnabled = Boolean(enabled);
+  saveAppSettings();
+  return appSettings.sfxEnabled;
+};
+
+/**
+ * Updates and persists the SFX volume percentage in [0, 100].
+ * @param {number} percent - Target SFX percentage.
+ * @returns {number} Clamped sfxVolume percentage.
+ */
+const setSfxVolumeSetting = (percent) => {
+  appSettings.sfxVolume = clampAudioPercent(percent);
+  saveAppSettings();
+  return appSettings.sfxVolume;
 };

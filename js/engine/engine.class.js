@@ -13,6 +13,7 @@ class GameEngine {
     this.designCanvas = { width: 2048, height: 1280 };
     this.controller = inputController;
     this.world = world;
+    this.collisionManager = new CollisionManager();
     this.boundRenderLoop = this.renderLoop.bind(this);
     this.initLoopState();
     this.initKickState();
@@ -165,7 +166,7 @@ class GameEngine {
     this.world.sunbeamLayer.update(dtSec * 60);
     char.updateCharacter(this.controller, this.world.flowField, this.world.barriers, dtSec);
     this.processDashFeedback(char);
-    this.resolveBarrierCollisions(char);
+    this.resolveWorldCollisions(char);
     this.processEnvironmentFeedback(char);
     this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
@@ -186,6 +187,16 @@ class GameEngine {
     const cy = char.y + char.height * 0.52;
     this.world.particleSystem.spawnDashTrail(cx, cy, dirSign);
     this.triggerHapticEvent("dash", dirSign);
+  }
+
+  /**
+   * Resolves barrier AABB bounces and Circle-vs-AABB collectible pickups.
+   * @param {Character} char - Playable Sharkie instance.
+   * @returns {void}
+   */
+  resolveWorldCollisions(char) {
+    this.resolveBarrierCollisions(char);
+    this.collisionManager.checkCollectibles(char, this.world.spawner.items);
   }
 
   /**
@@ -233,7 +244,7 @@ class GameEngine {
     const hitX = char.x + char.width * 0.5;
     const hitY = char.y + char.height * 0.55;
     this.world.particleSystem.spawnBarrierBurst(hitX, hitY, push.nx);
-    this.triggerHapticEvent("barrier", push.nx);
+    this.triggerHapticEvent("barrier", push.nx, push.ny);
   }
 
   /**
@@ -292,11 +303,12 @@ class GameEngine {
    * Fires haptic bridge event and starts camera micro-kick fallback.
    * @param {string} eventType - Material haptic key.
    * @param {number} dirX - Horizontal kick direction sign.
+   * @param {number} [dirY=1] - Vertical kick direction sign.
    * @returns {boolean} True when haptic event fired.
    */
-  triggerHapticEvent(eventType, dirX) {
+  triggerHapticEvent(eventType, dirX, dirY = 1) {
     if (typeof triggerMaterialHaptic !== "function") { return false; }
-    const kick = triggerMaterialHaptic(eventType, this.simTimeMs, dirX);
+    const kick = triggerMaterialHaptic(eventType, this.simTimeMs, dirX, dirY);
     if (!kick) { return false; }
     this.activeKick = kick;
     this.kickElapsedSec = 0;
@@ -327,8 +339,10 @@ class GameEngine {
     const progress = Math.max(0, Math.min(1, this.kickElapsedSec / this.activeKick.durationSec));
     const envelope = Math.sin(progress * Math.PI) * (1 - progress);
     const angle = this.kickElapsedSec * this.activeKick.freq;
+    let dirY = 1;
+    if (typeof this.activeKick.dirY === "number") { dirY = this.activeKick.dirY; }
     this.kickOffsetX = Math.sin(angle) * this.activeKick.ampX * envelope * this.activeKick.dirX;
-    this.kickOffsetY = Math.sin(angle * 1.35) * this.activeKick.ampY * envelope;
+    this.kickOffsetY = Math.sin(angle * 1.35) * this.activeKick.ampY * envelope * dirY;
   }
 
   /**

@@ -128,7 +128,22 @@ const setHudArmourVisible = (isVisible) => {
 };
 
 /**
- * Initializes default static HUD parameter values without gameplay logic.
+ * Shows or hides the shop buy hint and toggles its accessible blinking emphasis.
+ * @param {boolean} isVisible - True when coin threshold is met (2a), false to hide (2b).
+ * @param {boolean} isBlinking - True to enable gentle blinking pulse.
+ * @returns {void}
+ */
+const setHudBuyHintState = (isVisible, isBlinking) => {
+  const hint = document.getElementById("hud-buy-hint");
+  if (!hint) { return; }
+  if (isVisible) { hint.classList.remove("d-none"); }
+  else { hint.classList.add("d-none"); }
+  if (isVisible && isBlinking) { hint.classList.add("hud-buy-hint--blink"); }
+  else { hint.classList.remove("hud-buy-hint--blink"); }
+};
+
+/**
+ * Initializes default HUD parameter values including hidden shop hint below coin threshold.
  * @returns {void}
  */
 const initHudDefaults = () => {
@@ -138,4 +153,5 @@ const initHudDefaults = () => {
   setHudCoins(0);
   setHudPoison(0);
   setHudArmourVisible(true);
+  setHudBuyHintState(false, false);
 };

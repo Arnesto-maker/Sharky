@@ -171,11 +171,26 @@ class Controller {
   }
 
   /**
-   * Handles keydown events for directional swimming and dash triggers.
+   * Forwards keydown events to the active pause overlay bridge when registered.
+   * @param {KeyboardEvent} event - Browser keyboard event.
+   * @returns {boolean} True when key was consumed by the overlay.
+   */
+  dispatchOverlayKey(event) {
+    if (typeof handlePauseOverlayKey === "function") {
+      return handlePauseOverlayKey(event);
+    }
+    return false;
+  }
+
+  /**
+   * Handles keydown events for overlay shortcuts, directional swimming, and dash triggers.
    * @param {KeyboardEvent} event - Browser keyboard event.
    * @returns {void}
    */
   handleKeyDown(event) {
+    if (this.dispatchOverlayKey(event)) {
+      return;
+    }
     this.setDirectionKey(event.code, true);
     if (event.code === "Space" || event.code === "ShiftLeft" || event.code === "ShiftRight") {
       event.preventDefault();

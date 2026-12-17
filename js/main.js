@@ -7,6 +7,8 @@ window.gameEngine = null;
 function initGame() {
   initAppSettings();
   initHudDefaults();
+  preloadCollectSounds();
+  initPauseOverlay();
   const canvas = document.getElementById("game-canvas");
   if (!canvas) {
     return;

@@ -114,6 +114,21 @@ class CollectibleItem extends DrawableObject {
   }
 
   /**
+   * Computes the world-space center and inscribed collision radius of this collectible.
+   * @returns {{cx: number, cy: number, radius: number}} Circle collision bounds.
+   */
+  getCollisionCircle() {
+    const left = this.x + this.offset.left;
+    const right = this.x + this.width - this.offset.right;
+    const top = this.y + this.offset.top;
+    const bottom = this.y + this.height - this.offset.bottom;
+    const cx = (left + right) * 0.5;
+    const cy = (top + bottom) * 0.5;
+    const radius = Math.min(right - left, bottom - top) * 0.5;
+    return { cx: cx, cy: cy, radius: radius };
+  }
+
+  /**
    * Base animation hook overridden by subclasses that loop sprites.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {boolean} [reducedMotion=false] - True when animation is frozen.

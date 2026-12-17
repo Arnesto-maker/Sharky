@@ -85,8 +85,10 @@ class Barrier extends DrawableObject {
   getTunnelHitboxes() {
     const left = this.x + this.offset.left;
     const right = this.x + this.width - this.offset.right;
-    const topBox = { left: left, right: right, top: this.y + this.offset.top, bottom: this.y + this.height * 0.34 };
-    const botBox = { left: left, right: right, top: this.y + this.height * 0.78, bottom: this.y + this.height - this.offset.bottom };
+    const baseY = this.y + this.offset.top;
+    const innerH = this.height - this.offset.top - this.offset.bottom;
+    const topBox = { left: left, right: right, top: baseY, bottom: baseY + innerH * 0.34 };
+    const botBox = { left: left, right: right, top: baseY + innerH * 0.78, bottom: baseY + innerH };
     return [topBox, botBox];
   }
 

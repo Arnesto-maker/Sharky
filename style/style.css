@@ -268,6 +268,7 @@ body {
   align-items: center;
 }
 
+.hud-pause-hint,
 .hud-buy-hint {
   margin-left: calc(var(--hud-bar-w) * 0.025);
   padding: 0.375rem 0.9rem;
@@ -280,4 +281,25 @@ body {
   text-shadow: 0 2px 4px rgba(4, 18, 36, 0.95);
   display: flex;
   align-items: center;
+}
+
+.hud-buy-hint--blink {
+  animation: hudBuyHintPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes hudBuyHintPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-buy-hint--blink {
+    animation: none;
+    opacity: 1;
+  }
 }

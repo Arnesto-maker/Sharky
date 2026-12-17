@@ -53,13 +53,26 @@ const isHapticCooldownReady = (eventType, nowMs) => {
 };
 
 /**
+ * Resolves a directional kick axis scalar preserving explicit 0, -1, and +1 values.
+ * @param {number} axisBias - Directional normal or axis sign.
+ * @returns {number} Explicit numeric bias or default 1.
+ */
+const resolveKickAxis = (axisBias) => {
+  if (typeof axisBias === "number") {
+    return axisBias;
+  }
+  return 1;
+};
+
+/**
  * Builds deterministic camera micro-kick parameters for desktop and iOS fallback.
  * @param {string} eventType - Material haptic event key.
  * @param {Object} spec - Haptic specification entry.
  * @param {number} dirX - Horizontal impulse sign (-1, 0, or 1).
+ * @param {number} dirY - Vertical impulse sign (-1, 0, or 1).
  * @returns {Object} Camera micro-kick payload.
  */
-const buildCameraKickPayload = (eventType, spec, dirX) => {
+const buildCameraKickPayload = (eventType, spec, dirX, dirY) => {
   return {
     eventType: eventType,
     ms: spec.ms,
@@ -67,7 +80,8 @@ const buildCameraKickPayload = (eventType, spec, dirX) => {
     ampY: spec.ampY,
     durationSec: spec.durationSec,
     freq: spec.freq,
-    dirX: dirX || 1,
+    dirX: resolveKickAxis(dirX),
+    dirY: resolveKickAxis(dirY),
   };
 };
 
@@ -75,10 +89,11 @@ const buildCameraKickPayload = (eventType, spec, dirX) => {
  * Fires a cooldown-protected material haptic event with vibration and camera micro-kick fallback.
  * @param {string} eventType - One of sunbeam, sand, dash, surface, barrier.
  * @param {number} nowMs - Current simulation or performance timestamp in milliseconds.
- * @param {number} [dirX=1] - Optional directional bias for camera micro-kick.
+ * @param {number} [dirX=1] - Optional horizontal bias for camera micro-kick.
+ * @param {number} [dirY=1] - Optional vertical bias for camera micro-kick.
  * @returns {Object|null} Camera micro-kick descriptor or null when disabled/on cooldown.
  */
-const triggerMaterialHaptic = (eventType, nowMs, dirX = 1) => {
+const triggerMaterialHaptic = (eventType, nowMs, dirX = 1, dirY = 1) => {
   if (!isHapticsAllowed() || !isHapticCooldownReady(eventType, nowMs)) {
     return null;
   }
@@ -88,5 +103,5 @@ const triggerMaterialHaptic = (eventType, nowMs, dirX = 1) => {
   if (!isCameraKickAllowed()) {
     return null;
   }
-  return buildCameraKickPayload(eventType, spec, dirX);
+  return buildCameraKickPayload(eventType, spec, dirX, dirY);
 };
