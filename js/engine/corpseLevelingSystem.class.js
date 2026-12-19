@@ -1,5 +1,5 @@
 /**
- * Verwaltet 3.5s fressbare Gegner-Kadaver, Ernte-Drops und Level-Up-Schockwellen inkl. Canvas-Rendering.
+ * Manages 3.5s edible enemy corpses, harvest drops, and level-up shockwaves with canvas rendering.
  */
 class CorpseLevelingSystem {
   world = null;
@@ -10,10 +10,10 @@ class CorpseLevelingSystem {
   defeatSequence = 0;
 
   /**
-   * Initialisiert das Kadaver- und Level-Up-System mit Welt-, Audio- und Haptik-Referenzen.
-   * @param {World} world - Aktive Spielwelt mit Spawner.
-   * @param {AudioManager|null} [audioManager=null] - Komponierter AudioManager.
-   * @param {HapticManager|null} [hapticManager=null] - Komponierter HapticManager.
+   * Initializes the corpse and level-up system with world, audio, and haptic references.
+   * @param {World} world - Active game world with spawner.
+   * @param {AudioManager|null} [audioManager=null] - Composed AudioManager.
+   * @param {HapticManager|null} [hapticManager=null] - Composed HapticManager.
    */
   constructor(world, audioManager = null, hapticManager = null) {
     this.world = world;
@@ -22,9 +22,9 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Wandelt einen besiegten Gegner in einen Kadaver mit Todesanimation, Knockback und Drop um.
-   * @param {Enemy} enemy - Besiegter Gegner.
-   * @param {number} [knockDirX=0] - Horizontale Fin-Slap-Schlagrichtung (+1, -1 oder 0).
+   * Converts a defeated enemy into an edible corpse with death animation, knockback, and drop.
+   * @param {Enemy} enemy - Defeated enemy.
+   * @param {number} [knockDirX=0] - Horizontal Fin Slap strike direction (+1, -1, or 0).
    * @returns {void}
    */
   spawnCorpseAndDrop(enemy, knockDirX = 0) {
@@ -36,10 +36,10 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Aktualisiert Kadaver, prüft den Fress-Radius um Sharkys Maul und bewegt aktive Schockwellen.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Updates corpses, checks the eat radius around Sharky's mouth, and advances active shockwaves.
+   * @param {Character} char - Playable Sharky.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   stepAll(char, dtSec, nowMs) {
@@ -48,10 +48,10 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Lässt Kadaver absinken, löst Fressen innerhalb von EAT_RADIUS_PX aus und räumt abgelaufene ab.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Sinks corpses, triggers eating within EAT_RADIUS_PX, and removes expired entries.
+   * @param {Character} char - Playable Sharky.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   stepCorpses(char, dtSec, nowMs) {
@@ -67,10 +67,10 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Frisst einen Kadaver: Eat-Animation, +HP, +EXP, +20 % Stamina und ggf. Level-Up-Schockwelle.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {EdibleCorpse} corpse - Gefressener Kadaver.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Consumes a corpse: eat animation, +HP, +EXP, +20% stamina, and level-up shockwave if triggered.
+   * @param {Character} char - Playable Sharky.
+   * @param {EdibleCorpse} corpse - Consumed corpse.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   consumeCorpse(char, corpse, nowMs) {
@@ -84,9 +84,9 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Zündet beim Level-Up die skalierte 150px-Schockwelle, stößt Gegner weg und spielt SFX.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Fires the scaled level-up shockwave, pushes nearby enemies back, and plays SFX.
+   * @param {Character} char - Playable Sharky.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   triggerLevelUpWave(char, nowMs) {
@@ -98,10 +98,10 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Stößt alle Gegner innerhalb des Schockwellen-Radius deterministisch von Sharky fort.
-   * @param {number} cx - Wellen-Zentrum X.
-   * @param {number} cy - Wellen-Zentrum Y.
-   * @param {number} radius - Wirkungsradius in Design-Pixeln.
+   * Deterministically pushes all enemies within the shockwave radius away from Sharky.
+   * @param {number} cx - Shockwave center X.
+   * @param {number} cy - Shockwave center Y.
+   * @param {number} radius - Effect radius in design pixels.
    * @returns {void}
    */
   pushEnemiesByShockwave(cx, cy, radius) {
@@ -119,8 +119,8 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Lässt aktive Level-Up-Schockwellen altern und entfernt abgelaufene Effekte rückwärts.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Ages active level-up shockwaves and removes expired effects backwards.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepShockwaves(dtSec) {
@@ -133,8 +133,8 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Spielt einen deterministischen Klang über den komponierten AudioManager.
-   * @param {string} kind - Klangschlüssel ("eat" oder "levelUp").
+   * Plays a deterministic tone through the composed AudioManager.
+   * @param {string} kind - Sound key ("eat" or "levelUp").
    * @returns {void}
    */
   playTone(kind) {
@@ -144,8 +144,8 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Zeichnet alle aktiven Kadaver und Level-Up-Schockwellen im Canvas-Vordergrund.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws all active corpses and level-up shockwaves in the canvas foreground.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   drawAll(ctx) {
@@ -154,9 +154,9 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Zeichnet eine expandierende goldene Level-Up-Schockwelle samt "LEVEL UP!"-Text.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {{x: number, y: number, ageSec: number, maxAgeSec: number, maxRadius: number}} wave - Welle.
+   * Draws an expanding golden level-up shockwave along with the "LEVEL UP!" text.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {{x: number, y: number, ageSec: number, maxAgeSec: number, maxRadius: number}} wave - Shockwave entry.
    * @returns {void}
    */
   drawShockwave(ctx, wave) {
@@ -173,10 +173,10 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Zeichnet den englischen Canvas-Schriftzug "LEVEL UP!" über der Schockwelle.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {number} x - Text-Zentrum X.
-   * @param {number} y - Text-Basislinie Y.
+   * Draws the "LEVEL UP!" canvas label above the shockwave.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} x - Text center X.
+   * @param {number} y - Text baseline Y.
    * @returns {void}
    */
   drawLevelUpLabel(ctx, x, y) {

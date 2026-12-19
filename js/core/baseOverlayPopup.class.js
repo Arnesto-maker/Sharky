@@ -46,6 +46,7 @@ class BaseOverlayPopup {
     if (this.engine) {
       this.engine.setPausedState(true);
     }
+    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(true); }
     this.showOverlay();
   }
 
@@ -58,6 +59,7 @@ class BaseOverlayPopup {
     if (this.engine) {
       this.engine.setPausedState(false);
     }
+    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(false); }
     this.hideOverlay();
   }
 }

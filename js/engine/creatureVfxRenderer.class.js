@@ -141,13 +141,13 @@ class CreatureVfxRenderer {
   }
 
   /**
-   * Zeichnet je nach Stun-Quelle den goldenen Dizzy-Stun-Halo (BUBBLE) oder Elektro-Blitze (ELECTRO).
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {Enemy} enemy - Betäubter Gegner.
-   * @param {number} cx - Gegner-Mittelpunkt X.
-   * @param {number} cy - Gegner-Mittelpunkt Y.
-   * @param {number} frameIdx - Elektro-Frame-Index.
-   * @param {number} statusAnimSec - Deterministische Animationszeit in Sekunden.
+   * Draws either the golden dizzy stun halo (BUBBLE) or electric arcs (ELECTRO) by stun source.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {Enemy} enemy - Stunned enemy.
+   * @param {number} cx - Enemy center X.
+   * @param {number} cy - Enemy center Y.
+   * @param {number} frameIdx - Electric frame index.
+   * @param {number} statusAnimSec - Deterministic animation clock in seconds.
    * @returns {void}
    */
   drawEnemyStunOverlay(ctx, enemy, cx, cy, frameIdx, statusAnimSec) {
@@ -190,7 +190,7 @@ class CreatureVfxRenderer {
     for (let i = 0; i < vfxPool.length; i++) {
       const item = vfxPool[i];
       const sx = item.x + cameraX;
-      if (sx + 120 > 0 && sx - 120 < 2048) {
+      if (sx + 120 > 0 && sx - 120 < DrawableObject.viewportWidth) {
         this.drawSingleBurst(ctx, item);
       }
     }
@@ -214,11 +214,11 @@ class CreatureVfxRenderer {
   }
 
   /**
-   * Zeichnet die 4-Frame-Kollisionsmatrix-Bursts (Bump, Elektro und Gift).
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {{kind: string, x: number, y: number}} item - VFX-Burst-Eintrag.
-   * @param {number} idx - Frame-Index (0 bis 3).
-   * @param {number} fade - Sichtbarkeits-Alpha in [0, 1].
+   * Draws the 4-frame collision matrix bursts (bump, electro, and poison).
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {{kind: string, x: number, y: number}} item - VFX burst entry.
+   * @param {number} idx - Frame index (0 to 3).
+   * @param {number} fade - Opacity alpha in [0, 1].
    * @returns {void}
    */
   drawMatrixBurst(ctx, item, idx, fade) {
@@ -232,11 +232,11 @@ class CreatureVfxRenderer {
   }
 
   /**
-   * Zeichnet den gerichteten Meshy Fin-Slap-Wasserschlag (slap-1 -> slap-2) am Trefferpunkt.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {{x: number, y: number, dirX?: number}} item - VFX-Burst-Eintrag.
-   * @param {number} progress - Normierter Lebenszeit-Fortschritt in [0, 1).
-   * @param {number} fade - Sichtbarkeits-Alpha in [0, 1].
+   * Draws the directional Meshy Fin Slap water strike (slap-1 -> slap-2) at the impact point.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {{x: number, y: number, dirX?: number}} item - VFX burst entry.
+   * @param {number} progress - Normalized lifetime progress in [0, 1).
+   * @param {number} fade - Opacity alpha in [0, 1].
    * @returns {void}
    */
   drawFinSlapBurst(ctx, item, progress, fade) {

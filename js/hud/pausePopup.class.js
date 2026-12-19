@@ -3,6 +3,9 @@
  */
 class PausePopup extends BaseOverlayPopup {
   boundSyncFullscreen = null;
+  activeTab = "audio";
+  listeningAction = null;
+  listeningSlot = "main";
 
   /**
    * Initializes the PausePopup bound to GameEngine and the ingame-pause-overlay backdrop ID.
@@ -41,6 +44,7 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   closePopup() {
+    this.listeningAction = null;
     super.resumeAndHide();
     if (typeof focusElementDom === "function") {
       focusElementDom("game-canvas");
@@ -94,12 +98,10 @@ class PausePopup extends BaseOverlayPopup {
    */
   syncFullscreenUi() {
     let active = false;
-    if (typeof isFullscreenActiveDom === "function") {
-      active = isFullscreenActiveDom();
-    }
-    if (typeof setSwitchVisualDom === "function") {
-      setSwitchVisualDom("fullscreen-toggle-btn", active);
-    }
+    if (typeof isFullscreenActiveDom === "function") { active = isFullscreenActiveDom(); }
+    if (typeof setSwitchVisualDom === "function") { setSwitchVisualDom("fullscreen-toggle-btn", active); }
+    if (this.engine && this.engine.viewportManager) { this.engine.viewportManager.sync(); }
+    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(this.isOpen); }
   }
 
   /**
@@ -108,17 +110,128 @@ class PausePopup extends BaseOverlayPopup {
    */
   syncAllControls() {
     if (typeof setSwitchVisualDom === "function") {
-      setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled);
-      setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled);
+      setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled);
+      setSwitchVisualDom("mouse-mode-toggle-btn", Boolean(appSettings.mouseModeEnabled)); setSwitchVisualDom("mouse-cursor-toggle-btn", Boolean(appSettings.mouseCursorEnabled));
     }
     if (typeof renderSliderValueDom === "function") {
       renderSliderValueDom("music-volume-slider", "music-volume-percent", appSettings.musicVolume);
       renderSliderValueDom("sfx-volume-slider", "sfx-volume-percent", appSettings.sfxVolume);
+      renderSliderValueDom("mouse-sensitivity-slider", "mouse-sensitivity-percent", appSettings.mouseSensitivity);
     }
-    this.syncFullscreenUi();
-    if (this.engine && this.engine.audioManager) {
-      this.engine.audioManager.syncAllVolumes();
+    this.syncFullscreenUi(); this.syncPauseTabUi(); this.syncKeyBindingsUi();
+    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(this.isOpen); }
+    if (this.engine && this.engine.audioManager) { this.engine.audioManager.syncAllVolumes(); }
+  }
+
+  /**
+   * Toggles the 360-degree Mouse Mode (ON/OFF) and synchronizes switch, knob, and cursor.
+   * @returns {void}
+   */
+  toggleMouseMode() {
+    if (typeof setMouseModeSetting === "function") { setMouseModeSetting(!appSettings.mouseModeEnabled); }
+    this.syncAllControls();
+  }
+
+  /**
+   * Switches in Mouse Mode between the Sharky pointer (ON) and mouse-as-knob (OFF).
+   * @returns {void}
+   */
+  toggleMouseCursor() {
+    if (typeof setMouseCursorSetting === "function") { setMouseCursorSetting(!appSettings.mouseCursorEnabled); }
+    this.syncAllControls();
+  }
+
+  /**
+   * Updates and persists the mouse sensitivity (25-200%) in the Controls sub-menu.
+   * @param {number} percent - Target value in percent.
+   * @returns {void}
+   */
+  setMouseSensitivity(percent) {
+    if (typeof setMouseSensitivitySetting === "function") { setMouseSensitivitySetting(percent); }
+    this.syncAllControls();
+  }
+
+  /**
+   * Switches inside the expanded pause frame between "audio" and the "controls" sub-menu.
+   * @param {string} tab - Target tab ("audio" or "controls").
+   * @returns {void}
+   */
+  switchTab(tab) {
+    this.listeningAction = null;
+    if (tab === "controls") { this.activeTab = "controls"; }
+    else { this.activeTab = "audio"; }
+    this.syncPauseTabUi();
+    this.syncKeyBindingsUi();
+  }
+
+  /**
+   * Synchronizes the visibility of the pause sub-menus and active tab states in the DOM.
+   * @returns {void}
+   */
+  syncPauseTabUi() {
+    const isCtrl = this.activeTab === "controls";
+    if (typeof setElementVisibilityDom === "function") {
+      setElementVisibilityDom("pause-panel-audio", !isCtrl); setElementVisibilityDom("pause-panel-controls", isCtrl);
     }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("pause-tab-audio", "pause-tab-btn--active", !isCtrl);
+      setElementClassStateDom("pause-tab-controls", "pause-tab-btn--active", isCtrl);
+    }
+    if (typeof renderAttrById === "function") {
+      renderAttrById("pause-tab-audio", "aria-selected", String(!isCtrl)); renderAttrById("pause-tab-controls", "aria-selected", String(isCtrl));
+    }
+  }
+
+  /**
+   * Starts listening for the next key for MAIN or ALT of a controller action.
+   * @param {string} action - Action key ("up", "dash", "finSlap", etc.).
+   * @param {string} [slot="main"] - Target slot ("main" or "alt").
+   * @returns {void}
+   */
+  startKeyRebind(action, slot = "main") {
+    this.listeningAction = action;
+    this.listeningSlot = "main";
+    if (slot === "alt") { this.listeningSlot = "alt"; }
+    this.syncKeyBindingsUi("Press any key for " + this.listeningSlot.toUpperCase() + " (ESC cancels)");
+  }
+
+  /**
+   * Saves the pressed KeyCode for listeningAction & listeningSlot (Escape cancels).
+   * @param {string} code - KeyboardEvent code of the newly pressed key.
+   * @returns {void}
+   */
+  captureKeyBinding(code) {
+    const action = this.listeningAction;
+    const slot = this.listeningSlot;
+    this.listeningAction = null;
+    if (!action || code === "Escape") {
+      this.syncKeyBindingsUi("Key rebind cancelled");
+      return;
+    }
+    if (typeof setKeyBindingSetting === "function") { setKeyBindingSetting(action, code, slot); }
+    this.syncKeyBindingsUi("Bound " + slot.toUpperCase() + " to [" + formatKeyCodeLabel(code) + "]");
+  }
+
+  /**
+   * Resets all controller keys to default values and updates the sub-menu and HUD.
+   * @returns {void}
+   */
+  resetKeyBindings() {
+    this.listeningAction = null;
+    if (typeof resetKeyBindingsSetting === "function") { resetKeyBindingsSetting(); }
+    this.syncKeyBindingsUi("Default keys restored");
+  }
+
+  /**
+   * Updates the MAIN/ALT key-binding list in the Controls sub-menu, status line, and HUD badges.
+   * @param {string} [statusText="Click MAIN or ALT to rebind (ESC cancels)"] - Status line text.
+   * @returns {void}
+   */
+  syncKeyBindingsUi(statusText = "Click MAIN or ALT to rebind (ESC cancels)") {
+    let listeningKey = null;
+    if (this.listeningAction) { listeningKey = this.listeningAction + ":" + this.listeningSlot; }
+    if (typeof renderKeyBindingsDom === "function") { renderKeyBindingsDom(listeningKey); }
+    if (typeof renderTextById === "function") { renderTextById("pause-keybind-status", statusText); }
   }
 
   /**

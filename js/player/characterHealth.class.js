@@ -1,5 +1,5 @@
 /**
- * Verwaltet Vitals, Stamina-Haushalt, 100-%-Bubble-Armor-Absorption, Leveling (1–10) und Skill-Tiers für Sharky.
+ * Manages vitals, stamina budget, 100% bubble-armor absorption, leveling (1-10), and skill tiers for Sharky.
  */
 class CharacterHealth extends MovableObject {
   level = 1;
@@ -39,16 +39,16 @@ class CharacterHealth extends MovableObject {
   godMode = false;
 
   /**
-   * Initialisiert die MovableObject-Physikbasis für Sharkys Vitals- und Status-Ebene.
-   * @param {HTMLCanvasElement|Object} canvas - Design-Dimensionsobjekt.
+   * Initializes the MovableObject physics base for Sharky's vitals and status layer.
+   * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
    */
   constructor(canvas) {
     super(canvas);
   }
 
   /**
-   * Liefert den Welt-Mittelpunkt von Sharkys Hitbox für Kreiskollisionen.
-   * @returns {{cx: number, cy: number}} Hitbox-Mittelpunkt in Design-Pixeln.
+   * Returns the world-space center of Sharky's hitbox for circular collision checks.
+   * @returns {{cx: number, cy: number}} Hitbox center in design pixels.
    */
   getCollisionCenter() {
     const b = this.getHitboxBounds();
@@ -56,8 +56,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Liefert den aktiven Kreiskollisions-Radius (Blasen-Radius bei aktiver Bubble Armor, sonst Körper-Radius).
-   * @returns {number} Aktiver Kollisionsradius in Design-Pixeln.
+   * Returns the active circular collision radius (bubble radius when armored, body radius otherwise).
+   * @returns {number} Active collision radius in design pixels.
    */
   getActiveCollisionRadius() {
     if (this.hasBubbleArmor && this.bubbleArmor > 0) {
@@ -67,9 +67,9 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Verbraucht Stamina für eine aktive Aktion und setzt den 1.5s-Ruhe-Timer zurück.
-   * @param {number} cost - Benötigte Stamina in Prozentpunkten.
-   * @returns {boolean} True bei erfolgreichem Verbrauch, false bei zu wenig Stamina.
+   * Consumes stamina for an active action and resets the 1.5s idle regen timer.
+   * @param {number} cost - Required stamina in percentage points.
+   * @returns {boolean} True if stamina was consumed, false if insufficient stamina.
    */
   consumeStamina(cost) {
     if (this.stamina < cost) {
@@ -82,8 +82,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Erhöht den Ruhe-Timer und regeneriert ab 1.5s Untätigkeit passiv Stamina nach Level-Formel.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Advances the idle timer and passively regenerates stamina after 1.5s of inactivity by level formula.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepStaminaRegen(dtSec) {
@@ -97,9 +97,9 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Wendet eingehenden Kontaktschaden nach der strengen Hierarchie (i-Frames -> Bubble Armor -> HP) an.
-   * @param {number} damage - Eingehender Rohschaden.
-   * @returns {boolean} True wenn der Treffer wirksam war, false bei Block durch i-Frames oder Tod.
+   * Applies incoming contact damage strictly in hierarchy order (i-frames -> bubble armor -> HP).
+   * @param {number} damage - Incoming raw damage.
+   * @returns {boolean} True if the hit landed, false if blocked by i-frames, god mode, or death.
    */
   applyIncomingDamage(damage) {
     if (this.isDead || this.godMode || this.hurtInvulnerableTimer > 0 || damage <= 0) {
@@ -115,8 +115,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Zieht Schaden bei aktiver Bubble Armor ausschließlich von der Rüstung ab (0 HP-Überlauf).
-   * @param {number} damage - Eingehender positiver Schaden.
+   * Deducts damage exclusively from active bubble armor with zero HP overflow.
+   * @param {number} damage - Positive incoming damage amount.
    * @returns {void}
    */
   absorbArmorThenHp(damage) {
@@ -131,21 +131,21 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Template-Hook bei absorbiertem Treffer auf aktiver Bubble Armor (> 0 verbleibend).
+   * Template hook invoked when active bubble armor absorbs a hit with armor remaining (> 0).
    * @returns {void}
    */
   onBubbleArmorHit() {}
 
   /**
-   * Template-Hook sobald Bubble Armor durch einen Treffer exakt auf 0 fällt (Platz-Animation).
+   * Template hook invoked when a hit reduces bubble armor to exactly 0 (pop animation).
    * @returns {void}
    */
   onBubbleArmorPop() {}
 
   /**
-   * Füllt Bubble Armor geklemmt auf maxBubbleArmor auf und aktiviert das HUD-Schild-Flag.
-   * @param {number} amount - Hinzuzufügende Rüstungspunkte (+25 oder +50).
-   * @returns {boolean} True wenn Rüstung erhöht wurde, false wenn Rüstung bereits voll war.
+   * Refills bubble armor clamped to maxBubbleArmor and enables the HUD shield flag.
+   * @param {number} amount - Armor points to add (+25 or +50).
+   * @returns {boolean} True if armor increased, false if armor was already full.
    */
   addBubbleArmor(amount) {
     if (this.bubbleArmor >= this.maxBubbleArmor || amount <= 0) {
@@ -157,8 +157,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Addiert deterministisch positive Punkte auf den Gesamt-Score des Spielers.
-   * @param {number} points - Hinzuzufügende Punktzahl.
+   * Deterministically adds positive points to the player's total score.
+   * @param {number} points - Score points to add.
    * @returns {void}
    */
   addScore(points) {
@@ -168,11 +168,11 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Verarbeitet den Ertrag eines gefressenen Kadavers (+HP, +EXP, +Stamina, +Score) inkl. Level-Up.
-   * @param {number} healHp - Heilung in Lebenspunkten.
-   * @param {number} expGain - Erfahrungsgewinn.
-   * @param {number} staminaGain - Sofortiger Stamina-Gewinn (+20).
-   * @returns {number} Anzahl neu erreichter Level (0 ohne Level-Up).
+   * Applies rewards from an eaten corpse (+HP, +EXP, +stamina, +score) including any level-ups.
+   * @param {number} healHp - Health points restored.
+   * @param {number} expGain - Experience points gained.
+   * @param {number} staminaGain - Immediate stamina gained (+20).
+   * @returns {number} Number of newly gained levels (0 if no level-up).
    */
   applyCorpseMeal(healHp, expGain, staminaGain) {
     this.health = Math.min(this.maxHealth, this.health + healHp);
@@ -182,9 +182,9 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Addiert EXP und löst deterministisch alle überschrittenen Level-Schwellen bis Level 10 aus.
-   * @param {number} amount - Hinzuzufügende Erfahrungspunkte.
-   * @returns {number} Anzahl ausgelöster Level-Ups.
+   * Adds EXP and deterministically triggers all crossed level thresholds up to level 10.
+   * @param {number} amount - Experience points to add.
+   * @returns {number} Number of level-ups triggered.
    */
   gainExp(amount) {
     if (amount <= 0) { return 0; }
@@ -198,7 +198,7 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Führt exakt einen Levelaufstieg durch: +MaxHP, +MaxArmor, 100 % HP/Stamina-Refill & Meilensteine.
+   * Applies a single level-up: +MaxHP, +MaxArmor, 100% HP/stamina refill, and level milestones.
    * @returns {void}
    */
   applySingleLevelUp() {
@@ -214,15 +214,15 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Template-Hook nach Level-Änderung für Evolutions- und Geometrie-Synchronisation in Kindklassen.
+   * Template hook invoked after level changes for evolution and geometry sync in subclasses.
    * @returns {void}
    */
   onLevelChanged() {}
 
   /**
-   * Prüft, ob der angefragte Range-Modus beim aktuellen Spielerlevel freigeschaltet ist.
-   * @param {string} mode - Zielmodus ("STUN", "POISON" oder "DEATHLY").
-   * @returns {boolean} True wenn der Modus freigeschaltet ist.
+   * Checks whether the requested ranged attack mode is unlocked at the current player level.
+   * @param {string} mode - Target mode ("STUN", "POISON", or "DEATHLY").
+   * @returns {boolean} True when the mode is unlocked.
    */
   isRangeModeUnlocked(mode) {
     if (mode === "STUN") { return true; }
@@ -232,9 +232,9 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Wechselt den aktiven Range-Modus, sofern dieser auf dem aktuellen Level freigeschaltet ist.
-   * @param {string} mode - Zielmodus ("STUN", "POISON" oder "DEATHLY").
-   * @returns {boolean} True bei erfolgreichem Moduswechsel.
+   * Switches the active ranged attack mode if unlocked at the current level.
+   * @param {string} mode - Target mode ("STUN", "POISON", or "DEATHLY").
+   * @returns {boolean} True if the mode switch succeeded.
    */
   setRangeMode(mode) {
     if (!this.isRangeModeUnlocked(mode)) {
@@ -245,9 +245,9 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Investiert einen verfügbaren Skillpunkt in eine der drei Spezialisierungszeilen (Max Tier 4).
-   * @param {string} upgradeId - Zeilen-ID ("dash_range", "stun_duration" oder "fin_slap_boss").
-   * @returns {boolean} True bei erfolgreicher Vergabe.
+   * Invests one available skill point into one of the three specialization tracks (max tier 4).
+   * @param {string} upgradeId - Track ID ("dash_range", "stun_duration", or "fin_slap_boss").
+   * @returns {boolean} True if the skill point was spent.
    */
   spendSkillPoint(upgradeId) {
     if (this.skillPoints <= 0) { return false; }
@@ -261,8 +261,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Dekrementiert alle Status-, i-Frame- und Skill-Cooldown-Timer linear per dtSec und regeneriert Stamina.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Linearly decrements all status, i-frame, and skill cooldown timers by dtSec and regenerates stamina.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepStatusTimers(dtSec) {
@@ -278,8 +278,8 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Liefert den aktuellen HP-Prozentwert [0, 100] für die HUD-Statusleiste.
-   * @returns {number} Gerundete Lebensenergie in Prozent.
+   * Returns the current HP percentage in [0, 100] for the HUD status bar.
+   * @returns {number} Rounded health percentage.
    */
   getHealthPercent() {
     if (this.maxHealth <= 0) { return 0; }
@@ -287,24 +287,24 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Prüft, ob Sharky aktuell durch eine Elektro-Kollision betäubt ist.
-   * @returns {boolean} True solange stunTimerSec positiv ist.
+   * Checks whether Sharky is currently stunned from an electric collision.
+   * @returns {boolean} True while stunTimerSec is positive.
    */
   isStunned() {
     return this.stunTimerSec > 0;
   }
 
   /**
-   * Prüft, ob Sharky aktuell unter dem visuellen Gift-Status steht.
-   * @returns {boolean} True solange poisonTimerSec positiv ist.
+   * Checks whether Sharky is currently showing the poisoned visual status.
+   * @returns {boolean} True while poisonTimerSec is positive.
    */
   isPoisoned() {
     return this.poisonTimerSec > 0;
   }
 
   /**
-   * Berechnet den deterministischen horizontalen Schock- oder Gift-Versatz in Pixeln.
-   * @returns {number} Visueller X-Versatz in Design-Pixeln.
+   * Computes deterministic horizontal shock or poison jitter offset in pixels.
+   * @returns {number} Visual X offset in design pixels.
    */
   getStatusOffsetX() {
     if (this.stunTimerSec > 0) {
@@ -317,7 +317,7 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Setzt aktive Kollisions-, Stun-, Gift- und i-Frame-Timer sauber zurück.
+   * Cleanly resets active contact, stun, poison, and i-frame timers.
    * @returns {void}
    */
   resetStatusEffects() {

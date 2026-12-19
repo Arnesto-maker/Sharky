@@ -1,5 +1,5 @@
 /**
- * Vereinheitlichter Glass-Hub ([B] Marketplace & [U] Skill Upgrades) abgeleitet von BaseOverlayPopup.
+ * Unified Glass Hub ([B] Marketplace & [U] Skill Upgrades) extending BaseOverlayPopup.
  */
 class UnifiedHubPopup extends BaseOverlayPopup {
   activeTab = "market";
@@ -7,10 +7,10 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   skillPopup = null;
 
   /**
-   * Bindet das UnifiedHubPopup an GameEngine, MarketPopup und SkillUpgradePopup.
-   * @param {GameEngine} engine - Aktive GameEngine-Instanz.
-   * @param {MarketPopup} marketPopup - Komponierte Marketplace-Logik.
-   * @param {SkillUpgradePopup} skillPopup - Komponierte Skill-Upgrade-Logik.
+   * Binds the UnifiedHubPopup to GameEngine, MarketPopup, and SkillUpgradePopup.
+   * @param {GameEngine} engine - Active GameEngine instance.
+   * @param {MarketPopup} marketPopup - Composed marketplace logic.
+   * @param {SkillUpgradePopup} skillPopup - Composed skill upgrade logic.
    */
   constructor(engine, marketPopup, skillPopup) {
     super(engine, "ingame-hub-overlay");
@@ -19,8 +19,8 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Öffnet den Glass-Hub auf dem gewünschten Tab ("market" oder "skills") und pausiert Delta-T-sicher.
-   * @param {string} [tab="market"] - Ziel-Tab ("market" oder "skills").
+   * Opens the Glass Hub on the requested tab ("market" or "skills") with delta-time-safe pause.
+   * @param {string} [tab="market"] - Target tab ("market" or "skills").
    * @returns {void}
    */
   openTab(tab = "market") {
@@ -34,8 +34,8 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Wechselt im geöffneten Glass-Hub flüssig zwischen Marketplace und Skill Upgrades.
-   * @param {string} tab - Ziel-Tab ("market" oder "skills").
+   * Smoothly switches between Marketplace and Skill Upgrades inside the open Glass Hub.
+   * @param {string} tab - Target tab ("market" or "skills").
    * @returns {void}
    */
   switchTab(tab) {
@@ -45,7 +45,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Schließt den Glass-Hub, setzt lastFrameTime = 0 via super und fokussiert das Spiel-Canvas.
+   * Closes the Glass Hub, resets lastFrameTime = 0 via super, and focuses the game canvas.
    * @returns {void}
    */
   closePopup() {
@@ -55,8 +55,8 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Öffnet, wechselt oder schließt den Hub flankengesteuert für [B] oder [U].
-   * @param {string} tab - Angeforderter Tab ("market" oder "skills").
+   * Opens, switches, or closes the hub on edge trigger for [B] or [U].
+   * @param {string} tab - Requested tab ("market" or "skills").
    * @returns {void}
    */
   toggleTab(tab) {
@@ -67,9 +67,9 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Normalisiert einen Tab-Namen deterministisch auf "market" oder "skills".
-   * @param {string} tab - Roher Tab-Schlüssel.
-   * @returns {string} Gültiger Tab-Schlüssel.
+   * Deterministically normalizes a tab name to "market" or "skills".
+   * @param {string} tab - Raw tab key.
+   * @returns {string} Valid tab key.
    */
   normalizeTab(tab) {
     if (tab === "skills") { return "skills"; }
@@ -77,7 +77,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Setzt Fehlermeldungen in beiden Unterkomponenten vor dem Öffnen zurück.
+   * Resets status messages in both sub-components before opening.
    * @returns {void}
    */
   clearStatusMessages() {
@@ -86,8 +86,8 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Hält die rückwärtskompatiblen isOpen-Flags auf MarketPopup und SkillUpgradePopup synchron.
-   * @param {boolean} opened - Aktueller Offen-Zustand des Hubs.
+   * Keeps backward-compatible isOpen flags on MarketPopup and SkillUpgradePopup in sync.
+   * @param {boolean} opened - Current open state of the hub.
    * @returns {void}
    */
   syncOpenFlags(opened) {
@@ -96,8 +96,8 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Liefert die aktive Sharky-Instanz aus der GameEngine.
-   * @returns {Character|null} Aktiver Spieler oder null.
+   * Returns the active Sharky instance from the GameEngine.
+   * @returns {Character|null} Active player or null.
    */
   getPlayer() {
     if (this.engine && this.engine.world && this.engine.world.character) {
@@ -107,7 +107,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Synchronisiert Hub-Header (Stufe, Score, HP, Armor, Coins, Bottles), Markt-Karten und Skills.
+   * Synchronizes the hub header (level, score, HP, armor, coins, bottles), market cards, and skills.
    * @returns {void}
    */
   syncHubUi() {

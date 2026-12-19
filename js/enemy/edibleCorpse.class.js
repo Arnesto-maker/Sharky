@@ -1,5 +1,5 @@
 /**
- * Fressbarer Gegner-Kadaver (Todesanimation + Knockback + 3.5s passives Fress-Fenster) von DrawableObject.
+ * Edible defeated enemy corpse (death animation, knockback, and 3.5s passive eat window) extending DrawableObject.
  */
 class EdibleCorpse extends DrawableObject {
   remainingSec = 3.5;
@@ -19,10 +19,10 @@ class EdibleCorpse extends DrawableObject {
   worldWidth = 8192;
 
   /**
-   * Erzeugt einen besiegten Gegner mit Todesanimation, Fin-Slap-Rückstoß und passivem Fress-Fenster.
-   * @param {HTMLCanvasElement|Object} canvas - Design-Dimensionsobjekt.
-   * @param {Enemy} enemy - Besiegter Gegner mit Position, Typ und Ertragswerten.
-   * @param {number} [knockDirX=0] - Horizontale Fin-Slap-Schlagrichtung (+1, -1 oder 0).
+   * Creates a defeated enemy corpse with death animation, fin-slap knockback, and a passive eat window.
+   * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
+   * @param {Enemy} enemy - Defeated enemy with position, type, and yield values.
+   * @param {number} [knockDirX=0] - Horizontal fin-slap knockback direction (+1, -1, or 0).
    */
   constructor(canvas, enemy, knockDirX = 0) {
     super(canvas);
@@ -32,8 +32,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Übernimmt Position, Größe, Weltbreite und Fress-Ertragswerte des besiegten Gegners.
-   * @param {Enemy} enemy - Besiegter Gegner.
+   * Copies position, size, world width, and eat yield values from the defeated enemy.
+   * @param {Enemy} enemy - Defeated enemy.
    * @returns {void}
    */
   initGeometryAndYield(enemy) {
@@ -48,8 +48,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Setzt Fin-Slap-Rückstoß und Fress-Sperrzeit, damit Schlag und Tod klar sichtbar ablaufen.
-   * @param {number} knockDirX - Horizontale Schlagrichtung (+1, -1 oder 0).
+   * Sets fin-slap knockback and eat delay so impact and death playback remain clearly visible.
+   * @param {number} knockDirX - Horizontal strike direction (+1, -1, or 0).
    * @returns {void}
    */
   initKnockbackAndTimers(knockDirX) {
@@ -65,8 +65,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Lädt die echten Original-Todes-Sprites des besiegten Gegners (oder Fallback auf enemy.img).
-   * @param {Enemy} enemy - Besiegter Gegner.
+   * Loads the defeated enemy's original death sprites, falling back to enemy.img if unavailable.
+   * @param {Enemy} enemy - Defeated enemy.
    * @returns {void}
    */
   initDeathSprites(enemy) {
@@ -81,16 +81,16 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Meldet true, sobald die Todes-/Rückstoß-Phase vorbei ist und passives Fressen aktiv ist.
-   * @returns {boolean} True wenn der Kadaver passiv eingesammelt werden kann.
+   * Returns true once the death and knockback delay has elapsed and passive eating is active.
+   * @returns {boolean} True when the corpse can be passively consumed.
    */
   isEdibleReady() {
     return !this.collected && this.eatDelaySec <= 0 && this.remainingSec > 0;
   }
 
   /**
-   * Aktualisiert Todesanimation, gedämpften Rückstoß, Fress-Sperrzeit und sanftes Absinken.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Advances death animation, damped knockback, eat delay, and gentle sinking motion.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   updateCorpse(dtSec) {
@@ -107,8 +107,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Spielt die geladenen Original-Todes-Sprites einmalig ab und hält das finale Todes-Frame.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Plays the loaded original death sprites once and holds the final death frame.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepDeathAnimation(dtSec) {
@@ -120,8 +120,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Integriert den gedämpften Fin-Slap-Rückstoß innerhalb sicherer Wasser- und Weltgrenzen.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Integrates damped fin-slap knockback within safe water and world bounds.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepKnockbackMotion(dtSec) {
@@ -136,8 +136,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Lässt den toten Gegner nach dem Rückstoß ruhig bis zur geschützten Fress-Bodenlinie sinken.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Gently sinks the defeated enemy down to the safe edible floor line after knockback.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepSinkMotion(dtSec) {
@@ -148,27 +148,27 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Prüft, ob der Kadaver bereits gefressen wurde oder seine 3.5s Lebenszeit abgelaufen ist.
-   * @returns {boolean} True wenn der Kadaver entfernt werden kann.
+   * Checks whether the corpse has already been eaten or its 3.5s lifetime has expired.
+   * @returns {boolean} True when the corpse can be removed.
    */
   isExpired() {
     return this.collected || this.remainingSec <= 0;
   }
 
   /**
-   * Berechnet den Mittelpunkt des Kadavers in Weltkoordinaten.
-   * @returns {{cx: number, cy: number}} Mittelpunkt in Design-Pixeln.
+   * Computes the center point of the corpse in world coordinates.
+   * @returns {{cx: number, cy: number}} Center point in design pixels.
    */
   getCenter() {
     return { cx: this.x + this.width * 0.5, cy: this.y + this.height * 0.5 };
   }
 
   /**
-   * Prüft, ob Sharkys Maul innerhalb des Fress-Radius um den Kadaver liegt.
-   * @param {number} mouthX - Weltkoordinate X von Sharkys Maul.
-   * @param {number} mouthY - Weltkoordinate Y von Sharkys Maul.
-   * @param {number} radiusPx - Fress-Radius in Design-Pixeln.
-   * @returns {boolean} True wenn der Kadaver gefressen werden kann.
+   * Checks whether Sharky's mouth is within the eat radius of the corpse.
+   * @param {number} mouthX - World X coordinate of Sharky's mouth.
+   * @param {number} mouthY - World Y coordinate of Sharky's mouth.
+   * @param {number} radiusPx - Eat radius in design pixels.
+   * @returns {boolean} True when the corpse can be eaten.
    */
   isWithinEatRadius(mouthX, mouthY, radiusPx) {
     const c = this.getCenter();
@@ -178,8 +178,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Berechnet die Sichtbarkeit inkl. sanftem Ausblenden in den letzten 0.8 Sekunden.
-   * @returns {number} Alpha-Wert im Bereich [0, 1].
+   * Computes render opacity including a smooth fade-out over the final 0.8 seconds.
+   * @returns {number} Alpha value in [0, 1].
    */
   computeFadeAlpha() {
     if (this.remainingSec >= 0.8) { return 0.96; }
@@ -187,8 +187,8 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Zeichnet den toten Gegner über DrawableObject.draw ohne zusätzlichen Ring.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws the defeated enemy via DrawableObject.draw without an extra ring overlay.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   draw(ctx) {

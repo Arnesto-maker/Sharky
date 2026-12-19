@@ -260,7 +260,7 @@ class AmbientParticleSystem extends DrawableObject {
   isWorldSpanVisible(worldX, margin, camX) {
     if (typeof camX !== "number") { return true; }
     const screenX = worldX + camX;
-    return screenX + margin > 0 && screenX - margin < this.canvasWidth;
+    return screenX + margin > 0 && screenX - margin < DrawableObject.viewportWidth;
   }
 
   /**

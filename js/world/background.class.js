@@ -52,7 +52,7 @@ class Background extends DrawableObject {
   drawWithCamera(ctx, cameraX) {
     const shiftX = cameraX * this.parallaxFactor;
     const screenX = this.x + shiftX;
-    if (screenX + this.width <= 0 || screenX >= this.canvasWidth) {
+    if (screenX + this.width <= 0 || screenX >= DrawableObject.viewportWidth) {
       return;
     }
     ctx.save();

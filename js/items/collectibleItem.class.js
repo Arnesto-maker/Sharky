@@ -80,7 +80,7 @@ class CollectibleItem extends DrawableObject {
   isVisibleInViewport(cameraX, alpha = 1) {
     const rx = this.prevX + (this.x - this.prevX) * alpha;
     const sx = rx + cameraX;
-    return sx + this.width > 0 && sx < this.canvasWidth;
+    return sx + this.width > 0 && sx < DrawableObject.viewportWidth;
   }
 
   /**

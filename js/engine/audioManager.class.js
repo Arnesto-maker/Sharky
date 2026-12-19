@@ -307,8 +307,8 @@ class AudioManager {
   }
 
   /**
-   * Liefert oder initialisiert einen geteilten Web-Audio-Kontext für deterministische SFX.
-   * @returns {AudioContext|null} Aktiver AudioContext oder null in Headless-Umgebungen.
+   * Returns or lazily initializes a shared Web Audio context for deterministic SFX.
+   * @returns {AudioContext|null} Active AudioContext or null in headless environments.
    */
   ensureAudioContext() {
     if (this.audioCtx) { return this.audioCtx; }
@@ -319,9 +319,9 @@ class AudioManager {
   }
 
   /**
-   * Liefert deterministische Frequenz- und Dauerparameter für Kampf-, Markt- und Level-SFX.
-   * @param {string} kind - Klangschlüssel ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
-   * @returns {{f0: number, f1: number, dur: number, type: string}} Synthese-Deskriptor.
+   * Returns deterministic frequency and duration parameters for combat, market, and level SFX.
+   * @param {string} kind - Sound key ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
+   * @returns {{f0: number, f1: number, dur: number, type: string}} Synthesis descriptor.
    */
   getSynthSpec(kind) {
     if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
@@ -334,9 +334,9 @@ class AudioManager {
   }
 
   /**
-   * Synthetisiert deterministische Web-Audio-SFX ohne Zufallscode unter Beachtung der SFX-Lautstärke.
-   * @param {string} kind - Klangschlüssel ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
-   * @returns {boolean} True wenn ein Ton synthetisiert wurde.
+   * Synthesizes deterministic Web Audio SFX without randomness while honoring the SFX volume.
+   * @param {string} kind - Sound key ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
+   * @returns {boolean} True when a tone was synthesized.
    */
   playSynthTone(kind) {
     const vol = this.getEffectiveSfxVolume();
@@ -351,12 +351,12 @@ class AudioManager {
   }
 
   /**
-   * Konfiguriert Oszillator-Sweep und Hüllkurve deterministisch auf dem geteilten AudioContext.
-   * @param {AudioContext} ctx - Aktiver AudioContext.
-   * @param {OscillatorNode} osc - Oszillator-Knoten.
-   * @param {GainNode} gain - Gain-Knoten.
-   * @param {{f0: number, f1: number, dur: number, type: string}} spec - Klang-Parameter.
-   * @param {number} vol - Effektive SFX-Lautstärke in [0, 1].
+   * Configures oscillator sweep and envelope deterministically on the shared AudioContext.
+   * @param {AudioContext} ctx - Active AudioContext.
+   * @param {OscillatorNode} osc - Oscillator node.
+   * @param {GainNode} gain - Gain node.
+   * @param {{f0: number, f1: number, dur: number, type: string}} spec - Synthesis parameters.
+   * @param {number} vol - Effective SFX volume in [0, 1].
    * @returns {void}
    */
   scheduleSynthEnvelope(ctx, osc, gain, spec, vol) {

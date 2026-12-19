@@ -1,7 +1,7 @@
 /**
- * Schreibt reinen Text XSS-sicher über innerText in ein Ziel-DOM-Element.
- * @param {string} elementId - Ziel-DOM-ID.
- * @param {string} textValue - Zuzuweisender Klartext.
+ * Writes plain text safely into a target DOM element via innerText to prevent XSS.
+ * @param {string} elementId - Target DOM element ID.
+ * @param {string} textValue - Plain text value to assign.
  * @returns {void}
  */
 const renderTextById = (elementId, textValue) => {
@@ -9,10 +9,10 @@ const renderTextById = (elementId, textValue) => {
   if (el) { el.innerText = String(textValue); }
 };
 /**
- * Setzt ein HTML- oder ARIA-Attribut XSS-sicher auf einem Ziel-DOM-Element.
- * @param {string} elementId - Ziel-DOM-ID.
- * @param {string} attrName - Attributname.
- * @param {string} attrValue - Attributwert.
+ * Sets an HTML or ARIA attribute safely on a target DOM element.
+ * @param {string} elementId - Target DOM element ID.
+ * @param {string} attrName - Attribute name.
+ * @param {string} attrValue - Attribute value.
  * @returns {void}
  */
 const renderAttrById = (elementId, attrName, attrValue) => {
@@ -20,9 +20,9 @@ const renderAttrById = (elementId, attrName, attrValue) => {
   if (el && typeof el.setAttribute === "function") { el.setAttribute(attrName, String(attrValue)); }
 };
 /**
- * Formatiert eine ganze Zahl deterministisch mit Tausender-Kommas (z. B. 1,450).
- * @param {number} num - Nicht-negative Ganzzahl.
- * @returns {string} Formatierter Zahlenstring.
+ * Formats a non-negative integer deterministically with thousand commas (e.g. 1,450).
+ * @param {number} num - Non-negative integer.
+ * @returns {string} Formatted number string.
  */
 const formatScoreNumber = (num) => {
   const raw = String(Math.max(0, Math.round(num || 0)));
@@ -34,10 +34,10 @@ const formatScoreNumber = (num) => {
   return out;
 };
 /**
- * Aktualisiert den stroke-dashoffset eines konzentrischen SVG-Vitalitätsbogens.
- * @param {string} arcId - SVG-Path-DOM-ID.
- * @param {number} percent - Füllstand in Prozent [0, 100].
- * @param {number} arcLen - Gesamtlänge des Viertelkreisbogens in SVG-Einheiten.
+ * Updates the stroke-dashoffset of a concentric SVG vitality arc.
+ * @param {string} arcId - SVG path DOM ID.
+ * @param {number} percent - Fill percentage in [0, 100].
+ * @param {number} arcLen - Total quarter-circle arc length in SVG units.
  * @returns {void}
  */
 const renderSvgArcDom = (arcId, percent, arcLen) => {
@@ -48,10 +48,10 @@ const renderSvgArcDom = (arcId, percent, arcLen) => {
   el.style.strokeDashoffset = (arcLen * (1 - clamped / 100)).toFixed(2);
 };
 /**
- * Aktualisiert Breite und ARIA-Wert eines horizontalen CSS-Fortschrittsbalkens.
- * @param {string} trackId - Äußere Progressbar-ID.
- * @param {string} fillId - Innere Füllbalken-ID.
- * @param {number} clampedPercent - Geklemmter Prozentwert [0, 100].
+ * Updates the width and ARIA value of a horizontal CSS progress bar.
+ * @param {string} trackId - Outer progressbar ID.
+ * @param {string} fillId - Inner fill bar ID.
+ * @param {number} clampedPercent - Clamped percentage value in [0, 100].
  * @returns {void}
  */
 const renderBarFillDom = (trackId, fillId, clampedPercent) => {
@@ -60,11 +60,11 @@ const renderBarFillDom = (trackId, fillId, clampedPercent) => {
   renderAttrById(trackId, "aria-valuenow", String(clampedPercent));
 };
 /**
- * Setzt die vertikale Dunkel-zu-Hell-Füllung eines runden Status-Orbs inklusive ARIA-Wert.
- * @param {string} orbId - Progressbar-Container-ID.
- * @param {string} veilId - Dunkler oberer Schleier-Span.
- * @param {string} fillId - Helle untere Füllungs-Span.
- * @param {number} percent - Füllstand in Prozent [0, 100].
+ * Sets the vertical dark-to-light fill of a circular status orb and its ARIA value.
+ * @param {string} orbId - Progressbar container ID.
+ * @param {string} veilId - Dark upper veil span ID.
+ * @param {string} fillId - Bright lower fill span ID.
+ * @param {number} percent - Fill percentage in [0, 100].
  * @returns {void}
  */
 const renderOrbFillDom = (orbId, veilId, fillId, percent) => {
@@ -75,8 +75,8 @@ const renderOrbFillDom = (orbId, veilId, fillId, percent) => {
   renderAttrById(orbId, "aria-valuenow", String(clamped));
 };
 /**
- * Aktualisiert Lila-HP-Bogen (Desktop) und Meshy-Herz-Füll-Orb inkl. <=25%-Warnpuls (Mobile).
- * @param {number} percent - Lebensenergie in Prozent [0, 100].
+ * Updates the purple HP arc (desktop) and Meshy heart fill orb with <=25% warning pulse (mobile).
+ * @param {number} percent - Health percentage in [0, 100].
  * @returns {void}
  */
 const renderHealthBarDom = (percent) => {
@@ -86,8 +86,8 @@ const renderHealthBarDom = (percent) => {
   if (typeof setElementClassStateDom === "function") { setElementClassStateDom("mob-hp-bar", "mob-orb--critical", percent > 0 && percent <= 25); }
 };
 /**
- * Aktualisiert Mint-Stamina-Bogen (Desktop) und Meshy-Stamina-Füll-Orb (Mobile).
- * @param {number} percent - Ausdauer in Prozent [0, 100].
+ * Updates the mint stamina arc (desktop) and Meshy stamina fill orb (mobile).
+ * @param {number} percent - Stamina percentage in [0, 100].
  * @returns {void}
  */
 const renderStaminaBarDom = (percent) => {
@@ -96,8 +96,8 @@ const renderStaminaBarDom = (percent) => {
   renderOrbFillDom("mob-stamina-bar", "mob-stamina-veil", "mob-stamina-fill", percent);
 };
 /**
- * Aktualisiert die Dunkel-zu-Hell-EXP-Füllung im römischen Stufen-Orb auf Desktop und Mobile.
- * @param {number} percent - EXP-Fortschritt in Prozent [0, 100].
+ * Updates the dark-to-light EXP fill in the Roman level orb on desktop and mobile.
+ * @param {number} percent - EXP progress percentage in [0, 100].
  * @returns {void}
  */
 const renderExpOrbDom = (percent) => {
@@ -105,19 +105,19 @@ const renderExpOrbDom = (percent) => {
   renderOrbFillDom("mob-exp-bar", "mob-exp-veil", "mob-exp-fill", percent);
 };
 /**
- * Aktualisiert die kontrastreiche Innen-Zahl im Coin-Orb auf Desktop und Mobile.
- * @param {string} kind - Währungsart ("coin" oder "poison").
- * @param {number} count - Aktueller Zählerstand ohne Max-Limit.
+ * Updates the high-contrast inner counter inside the coin orb on desktop and mobile.
+ * @param {string} kind - Currency kind ("coin" or "poison").
+ * @param {number} count - Current unbounded counter value.
  * @returns {void}
  */
 const renderCurrencyCountDom = (kind, count) => {
   if (kind === "coin") { renderTextById("hud-coin-count", String(count)); renderTextById("mob-coin-count", String(count)); }
 };
 /**
- * Aktualisiert einen Lautstärke-Regler samt Prozentanzeige im Pause-Menü.
- * @param {string} sliderId - Range-Input-DOM-ID.
- * @param {string} percentId - Prozent-Span-DOM-ID.
- * @param {number} percent - Geklemmter Prozentwert [0, 100].
+ * Updates a volume range slider and its percentage label in the pause menu.
+ * @param {string} sliderId - Range input DOM ID.
+ * @param {string} percentId - Percentage span DOM ID.
+ * @param {number} percent - Clamped percentage value in [0, 100].
  * @returns {void}
  */
 const renderSliderValueDom = (sliderId, percentId, percent) => {
@@ -126,9 +126,9 @@ const renderSliderValueDom = (sliderId, percentId, percent) => {
   renderTextById(percentId, percent + "%");
 };
 /**
- * Aktualisiert Römische Stufe, Bubble-Füll-Orb, Score, Skill-Badges, Projektil-Button & Cooldowns.
- * @param {Character} char - Aktiver Spieler.
- * @param {string} roman - Römische Stufe ("I" bis "X").
+ * Updates Roman level, bubble fill orb, score, skill badges, projectile button, and cooldowns.
+ * @param {Character} char - Active player character.
+ * @param {string} roman - Roman numeral level ("I" to "X").
  * @returns {void}
  */
 const renderCombatHudDom = (char, roman) => {
@@ -140,9 +140,9 @@ const renderCombatHudDom = (char, roman) => {
   renderSkillCooldownVisualDom("slap", char.finSlapCooldownSec, CombatConfig.getFinSlapCooldownSec(char.level));
 };
 /**
- * Prüft, ob mindestens 1 Poison-Ladung bzw. ein alternativer Projektil-Modus zum Wechseln bereitsteht.
- * @param {Character} char - Aktiver Spieler.
- * @returns {boolean} True wenn der pulsierende () Wechsel-Hinweis sichtbar sein soll.
+ * Checks whether at least 1 poison charge or an alternate projectile mode is ready to cycle.
+ * @param {Character} char - Active player character.
+ * @returns {boolean} True when the pulsing cycle hint should be visible.
  */
 const computeCanCycleProjectile = (char) => {
   if (!char) { return false; }
@@ -150,9 +150,9 @@ const computeCanCycleProjectile = (char) => {
   return char.isRangeModeUnlocked("DEATHLY") || char.activeRangeMode !== "STUN";
 };
 /**
- * Synchronisiert Römische Ziffer, Bubble-Armor-Füll-Orb (dunkel -> hell) und kompakten Score.
- * @param {Character} char - Aktiver Spieler.
- * @param {string} roman - Römische Stufe ("I" bis "X").
+ * Syncs the Roman numeral, bubble armor fill orb (dark to light), and compact score.
+ * @param {Character} char - Active player character.
+ * @param {string} roman - Roman numeral level ("I" to "X").
  * @returns {void}
  */
 const renderCornerVitalsDom = (char, roman) => {
@@ -165,8 +165,8 @@ const renderCornerVitalsDom = (char, roman) => {
   renderOrbFillDom("mob-armor-row", "mob-armor-veil", "mob-armor-fill", armorPct);
 };
 /**
- * Aktualisiert die kompakten +N-Badges an den reinen Upgrade-Icon-Orbs sowie den Hub-Tab.
- * @param {number} points - Verfügbare Skillpunkte.
+ * Updates the compact +N badges on the upgrade icon orbs and the hub tab label.
+ * @param {number} points - Available skill points.
  * @returns {void}
  */
 const renderSkillBadgesDom = (points) => {
@@ -178,8 +178,8 @@ const renderSkillBadgesDom = (points) => {
   renderTextById("hub-tab-skill-label", "SKILL UPGRADES" + tabSuffix);
 };
 /**
- * Aktualisiert Boss-HUD (zentrierter Name, Bubble-Armor-Layer über Rot-HP, Timer & +15.000 Bonus).
- * @param {Object} state - Normierter Zustand aus BossHud.buildViewState.
+ * Updates the boss HUD (centered name, bubble armor layer over red HP, timer, and +15,000 bonus).
+ * @param {Object} state - Normalized view state from BossHud.buildViewState.
  * @returns {void}
  */
 const renderBossHudDom = (state) => {
@@ -194,8 +194,8 @@ const renderBossHudDom = (state) => {
   applyBossStatusIconsDom(state.poisonActive, state.stunActive, state.hasArmor);
 };
 /**
- * Schaltet Boss-Sektion, 30-%-Menü-Dimming und Debug-Button um.
- * @param {boolean} active - True während eines aktiven Bosskampfs bzw. der Vorschau.
+ * Toggles the boss HUD section, 30% menu dimming, and debug button state.
+ * @param {boolean} active - True during an active boss fight or preview.
  * @returns {void}
  */
 const toggleBossHudVisibilityDom = (active) => {
@@ -210,10 +210,10 @@ const toggleBossHudVisibilityDom = (active) => {
   renderTextById("dbg-btn-boss", dbgTxt);
 };
 /**
- * Schaltet die aktiven Glow-Klassen für Poison, Stun und den Boss-Bubble-Armor-Rahmen.
- * @param {boolean} poisonActive - True solange Gift-DoT auf dem Boss aktiv ist.
- * @param {boolean} stunActive - True solange der Boss betäubt ist.
- * @param {boolean} [hasArmor=false] - True solange Boss-Bubble-Armor > 0 ist.
+ * Toggles active glow classes for poison, stun, and the boss bubble armor frame.
+ * @param {boolean} poisonActive - True while poison DoT is active on the boss.
+ * @param {boolean} stunActive - True while the boss is stunned.
+ * @param {boolean} [hasArmor=false] - True while boss bubble armor is > 0.
  * @returns {void}
  */
 const applyBossStatusIconsDom = (poisonActive, stunActive, hasArmor = false) => {
@@ -223,10 +223,10 @@ const applyBossStatusIconsDom = (poisonActive, stunActive, hasArmor = false) => 
   setElementClassStateDom("boss-hp-track", "boss-hp-track--shielded", Boolean(hasArmor));
 };
 /**
- * Aktualisiert den gemeinsamen Glass-Hub-Header und den aktiven Tab (Desktop & Mobile).
- * @param {Character} char - Aktiver Spieler.
- * @param {string} activeTab - Aktiver Tab ("market" oder "skills").
- * @param {string} roman - Römische Stufe ("I" bis "X").
+ * Updates the shared glass hub header and active tab across desktop and mobile.
+ * @param {Character} char - Active player character.
+ * @param {string} activeTab - Active tab ("market" or "skills").
+ * @param {string} roman - Roman numeral level ("I" to "X").
  * @returns {void}
  */
 const renderHubHeaderDom = (char, activeTab, roman) => {
@@ -243,10 +243,10 @@ const renderHubHeaderDom = (char, activeTab, roman) => {
   renderAttrById("hub-tab-skills", "aria-selected", String(activeTab === "skills"));
 };
 /**
- * Rendert die 4 Marketplace-Angebotskarten und die Statusmeldung im Unified Glass-Hub.
- * @param {Character} char - Aktiver Spieler.
- * @param {Array<Object>} rows - Aufbereitete Markt-Zeilenmodelle.
- * @param {string} statusText - Optionaler Sperr- oder Statustext.
+ * Renders the 4 marketplace offer cards and status message in the unified glass hub.
+ * @param {Character} char - Active player character.
+ * @param {Array<Object>} rows - Prepared market row view models.
+ * @param {string} statusText - Optional lock or status message.
  * @returns {void}
  */
 const renderMarketModalDom = (char, rows, statusText) => {
@@ -254,9 +254,9 @@ const renderMarketModalDom = (char, rows, statusText) => {
   renderTextById("hub-status-msg", statusText || "");
 };
 /**
- * Erzeugt optional den Ice-Cyan-Flaschen-Kaufbutton für eine Marketplace-Karte.
- * @param {Object} row - Aufbereitetes Markt-Zeilenmodell.
- * @returns {string} HTML-Button-String oder leerer String.
+ * Builds the optional ice-cyan bottle purchase button for a marketplace card.
+ * @param {Object} row - Prepared market row view model.
+ * @returns {string} HTML button string or empty string.
  */
 const buildBottleBtnHtml = (row) => {
   if (row.bottleCost <= 0) { return ""; }
@@ -265,9 +265,9 @@ const buildBottleBtnHtml = (row) => {
   return setMarketBuyBtnTemplate(row.id, "bottles", row.bottleCost + unit, row.bottleLock);
 };
 /**
- * Schreibt alle 4 Marketplace-Karten per klassischer for-Schleife aus template.js ins DOM.
- * @param {string} listId - Ziel-Container-ID.
- * @param {Array<Object>} rows - Aufbereitete Markt-Zeilenmodelle.
+ * Writes all 4 marketplace cards into the DOM using a classic for loop and template.js.
+ * @param {string} listId - Target container ID.
+ * @param {Array<Object>} rows - Prepared market row view models.
  * @returns {void}
  */
 const renderMarketRowListDom = (listId, rows) => {
@@ -281,10 +281,10 @@ const renderMarketRowListDom = (listId, rows) => {
   }
 };
 /**
- * Rendert Skill-Meta-Zeile, alle 3 4-Pip-Skill-Karten und Statusmeldung im Unified Hub.
- * @param {Character} char - Aktiver Spieler.
- * @param {Array<Object>} rows - Aufbereitete Skill-Zeilenmodelle.
- * @param {string} statusText - Optionaler Sperr- oder Statustext.
+ * Renders the skill meta line, all 3 four-pip skill cards, and status message in the unified hub.
+ * @param {Character} char - Active player character.
+ * @param {Array<Object>} rows - Prepared skill row view models.
+ * @param {string} statusText - Optional lock or status message.
  * @returns {void}
  */
 const renderSkillModalDom = (char, rows, statusText) => {
@@ -295,9 +295,9 @@ const renderSkillModalDom = (char, rows, statusText) => {
   if (statusText) { renderTextById("hub-status-msg", statusText); }
 };
 /**
- * Schreibt alle 3 Skill-Upgrade-Karten per klassischer for-Schleife aus template.js ins DOM.
- * @param {string} listId - Ziel-Container-ID.
- * @param {Array<Object>} rows - Aufbereitete Skill-Zeilenmodelle.
+ * Writes all 3 skill upgrade cards into the DOM using a classic for loop and template.js.
+ * @param {string} listId - Target container ID.
+ * @param {Array<Object>} rows - Prepared skill row view models.
  * @returns {void}
  */
 const renderSkillRowListDom = (listId, rows) => {
@@ -309,10 +309,10 @@ const renderSkillRowListDom = (listId, rows) => {
   }
 };
 /**
- * Zeigt direkt die aktive Projektil-Blase am [E]-Button, Poison-Badge bei POISON & pulsierendes ().
- * @param {string} mode - Aktive Projektil-Art ("STUN", "POISON" oder "DEATHLY").
- * @param {number} poisonAmmo - Verbleibende Gift-Munition.
- * @param {boolean} [canCycle=false] - True wenn mindestens 1 Poison-Ladung zum Wechseln bereitsteht.
+ * Displays the active projectile bubble on the [E] button, poison badge on POISON, and pulsing cycle hint.
+ * @param {string} mode - Active projectile mode ("STUN", "POISON", or "DEATHLY").
+ * @param {number} poisonAmmo - Remaining poison ammunition.
+ * @param {boolean} [canCycle=false] - True when at least 1 poison charge is available to cycle.
  * @returns {void}
  */
 const renderRangeModeVisualDom = (mode, poisonAmmo, canCycle = false) => {
@@ -330,9 +330,9 @@ const renderRangeModeVisualDom = (mode, poisonAmmo, canCycle = false) => {
   applyRangeModeClassDom("hud-skill-range", mode); applyRangeModeClassDom("hud-touch-range", mode);
 };
 /**
- * Schaltet die aktive Modus-Rahmenklasse (Stun, Poison, Deathly) auf einem Projektil-Button um.
- * @param {string} btnId - Ziel-Button-ID.
- * @param {string} mode - Aktiver Range-Modus.
+ * Toggles the active mode border class (Stun, Poison, Deathly) on a projectile button.
+ * @param {string} btnId - Target button ID.
+ * @param {string} mode - Active range mode.
  * @returns {void}
  */
 const applyRangeModeClassDom = (btnId, mode) => {
@@ -342,10 +342,10 @@ const applyRangeModeClassDom = (btnId, mode) => {
   setElementClassStateDom(btnId, "hud-skill-tile--mode-deathly", mode === "DEATHLY");
 };
 /**
- * Visualisiert den Skill-Cooldown als von dunkel nach hell gefülltes Icon-Loading.
- * @param {string} key - Skill-Schlüssel ("dash", "range" oder "slap").
- * @param {number} cdSec - Verbleibende Cooldown-Zeit in Sekunden.
- * @param {number} maxSec - Gesamtdauer des Cooldowns in Sekunden.
+ * Visualizes a skill cooldown as a dark-to-light icon loading fill.
+ * @param {string} key - Skill key ("dash", "range", or "slap").
+ * @param {number} cdSec - Remaining cooldown time in seconds.
+ * @param {number} maxSec - Total cooldown duration in seconds.
  * @returns {void}
  */
 const renderSkillCooldownVisualDom = (key, cdSec, maxSec) => {
@@ -357,30 +357,39 @@ const renderSkillCooldownVisualDom = (key, cdSec, maxSec) => {
   applyCooldownFillDom("hud-touch-" + key, "hud-touch-veil-" + key, "hud-touch-fill-" + key, remPct, readyPct, isCooling);
 };
 /**
- * Setzt Schleier-Höhe, Ladefüllung und Cooling-Klasse für ein einzelnes Skill-Icon-Element.
- * @param {string} tileId - Button-DOM-ID.
- * @param {string} veilId - Dunkler Cooldown-Schleier DOM-ID.
- * @param {string} fillId - Helle Ladefüllung DOM-ID.
- * @param {number} remPct - Verbleibender dunkler Anteil in Prozent (0 bis 100).
- * @param {number} readyPct - Bereits geladener heller Anteil in Prozent (0 bis 100).
- * @param {boolean} isCooling - True solange der Cooldown aktiv läuft.
+ * Sets veil height, ready fill height, and cooling class on a single skill icon tile.
+ * @param {string} tileId - Button DOM ID.
+ * @param {string} veilId - Dark cooldown veil DOM ID.
+ * @param {string} fillId - Bright ready fill DOM ID.
+ * @param {number} remPct - Remaining dark percentage (0 to 100).
+ * @param {number} readyPct - Ready light percentage (0 to 100).
+ * @param {boolean} isCooling - True while the cooldown is actively running.
  * @returns {void}
  */
 const applyCooldownFillDom = (tileId, veilId, fillId, remPct, readyPct, isCooling) => {
   const veil = document.getElementById(veilId); const fill = document.getElementById(fillId);
-  if (veil && veil.style) { veil.style.height = remPct + "%"; }
-  if (fill && fill.style) { fill.style.height = readyPct + "%"; }
+  if (veil && veil.style) { veil.style.height = remPct + "%"; } if (fill && fill.style) { fill.style.height = readyPct + "%"; }
   if (typeof setElementClassStateDom === "function") { setElementClassStateDom(tileId, "hud-skill-tile--cooling", isCooling); }
 };
 /**
- * Bewegt den neutralen Touch-Joystick-Knopf und aktiviert das rote Touch-Leuchten.
- * @param {number} dxPx - Horizontaler Versatz in CSS-Pixeln.
- * @param {number} dyPx - Vertikaler Versatz in CSS-Pixeln.
- * @param {boolean} active - True während der Daumen den Joystick berührt/zieht.
+ * Moves the neutral touch joystick knob and toggles the active red touch glow.
+ * @param {number} dxPx - Horizontal offset in CSS pixels.
+ * @param {number} dyPx - Vertical offset in CSS pixels.
+ * @param {boolean} active - True while the thumb touches or drags the joystick.
  * @returns {void}
  */
 const renderJoystickKnobDom = (dxPx, dyPx, active) => {
   const knob = document.getElementById("hud-joystick-knob");
   if (knob && knob.style) { knob.style.transform = "translate(" + dxPx.toFixed(1) + "px, " + dyPx.toFixed(1) + "px)"; }
   if (typeof setElementClassStateDom === "function") { setElementClassStateDom("hud-touch-joystick", "hud-joystick--active", active); }
+};
+/**
+ * Renders MAIN/ALT key rows in the Controls sub-menu and syncs HUD key badges.
+ * @param {string|null} listening - Active rebind ID ("action:slot") or null.
+ * @returns {void}
+ */
+const renderKeyBindingsDom = (listening) => {
+  const list = document.getElementById("pause-keybind-list");
+  if (list) { list.innerHTML = ""; for (let i = 0; i < KEY_BINDING_ACTIONS.length; i++) { const it = KEY_BINDING_ACTIONS[i]; list.innerHTML += setKeyBindingRowTemplate(it.label, setKeyBindingSlotBtnTemplate(it.id, "main", it.label, formatKeyCodeLabel(getKeyBindingCode(it.id, "main")), listening === it.id + ":main"), setKeyBindingSlotBtnTemplate(it.id, "alt", it.label, formatKeyCodeLabel(getKeyBindingCode(it.id, "alt")), listening === it.id + ":alt")); } }
+  renderTextById("hud-key-slap", formatKeyCodeLabel(getKeyBindingCode("finSlap", "main"))); renderTextById("hud-key-dash", formatKeyCodeLabel(getKeyBindingCode("dash", "main"))); renderTextById("hud-key-range", formatKeyCodeLabel(getKeyBindingCode("range", "main"))); renderTextById("hud-key-cycle", formatKeyCodeLabel(getKeyBindingCode("cycleMode", "main")));
 };

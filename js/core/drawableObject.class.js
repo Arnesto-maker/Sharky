@@ -3,6 +3,7 @@
  */
 class DrawableObject {
   static bakedCache = {};
+  static viewportWidth = 2048;
   x = 0;
   y = 0;
   width = 100;
@@ -81,10 +82,10 @@ class DrawableObject {
   }
 
   /**
-   * Schaltet Animations-Frames phasenrest-treu im 60-FPS-Takt ohne Quantisierungssprünge weiter.
-   * @param {Array<string>} pathsArray - Geordnete Animations-Sprite-Pfade.
-   * @param {number} [scale=1] - Normierter 60-FPS-Delta-Skalierungsfaktor.
-   * @param {number} [frameDelay=8] - Tick-Schwelle zwischen zwei Frames.
+   * Advances animation frames at 60-FPS cadence while preserving phase remainder without jitter.
+   * @param {Array<string>} pathsArray - Ordered animation sprite paths.
+   * @param {number} [scale=1] - Normalized 60-FPS delta scale factor.
+   * @param {number} [frameDelay=8] - Tick threshold between consecutive frames.
    * @returns {void}
    */
   playAnimation(pathsArray, scale = 1, frameDelay = 8) {

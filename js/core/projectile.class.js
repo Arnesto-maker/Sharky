@@ -1,5 +1,5 @@
 /**
- * Fliegendes Spieler-Projektil (STUN, POISON oder DEATHLY) abgeleitet von MovableObject.
+ * Flying player projectile (STUN, POISON, or DEATHLY) extending MovableObject.
  */
 class Projectile extends MovableObject {
   mode = "STUN";
@@ -10,13 +10,13 @@ class Projectile extends MovableObject {
   animSec = 0;
 
   /**
-   * Initialisiert Position, Flugrichtung, Modus-Sprite und Reichweite eines Spieler-Projektils.
-   * @param {HTMLCanvasElement|Object} canvas - Design-Dimensionsobjekt.
-   * @param {number} startX - Start-Weltkoordinate X am Maul von Sharky.
-   * @param {number} startY - Start-Weltkoordinate Y am Maul von Sharky.
-   * @param {number} dirX - Horizontale Flugrichtung (+1 rechts, -1 links).
-   * @param {string} mode - Projektil-Modus ("STUN", "POISON" oder "DEATHLY").
-   * @param {number} maxRangePx - Maximale Flugdistanz in Design-Pixeln.
+   * Initializes position, flight direction, mode sprite, and range of a player projectile.
+   * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
+   * @param {number} startX - Starting world X coordinate at Sharky's mouth.
+   * @param {number} startY - Starting world Y coordinate at Sharky's mouth.
+   * @param {number} dirX - Horizontal flight direction (+1 right, -1 left).
+   * @param {string} mode - Projectile mode ("STUN", "POISON", or "DEATHLY").
+   * @param {number} maxRangePx - Maximum travel distance in design pixels.
    */
   constructor(canvas, startX, startY, dirX, mode, maxRangePx) {
     super(canvas);
@@ -32,7 +32,7 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Lädt das passende Blasen-Sprite für STUN-, POISON- oder DEATHLY-Projektile.
+   * Loads the matching bubble sprite for STUN, POISON, or DEATHLY projectiles.
    * @returns {void}
    */
   initModeSprite() {
@@ -44,9 +44,9 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Bewegt das Projektil deterministisch per dtSec und beendet es nach maxRangePx oder Weltgrenze.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {number} worldWidth - Gesamtbreite der Spielwelt in Pixeln.
+   * Moves the projectile deterministically by dtSec and deactivates it past maxRangePx or world bounds.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} worldWidth - Total game world width in pixels.
    * @returns {void}
    */
   updateProjectile(dtSec, worldWidth) {
@@ -63,8 +63,8 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Liefert die kompakte Kollisions-AABB des Projektils für präzise Trefferprüfungen.
-   * @returns {{left: number, right: number, top: number, bottom: number}} Projektil-Hitbox.
+   * Returns the compact collision AABB of the projectile for accurate hit checks.
+   * @returns {{left: number, right: number, top: number, bottom: number}} Projectile hitbox.
    */
   getProjectileHitbox() {
     const pad = 4;
@@ -77,8 +77,8 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Zeichnet das Blasen-Projektil inklusive deterministischem Durchschlag-Ring im DEATHLY-Modus.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws the bubble projectile including a deterministic piercing ring in DEATHLY mode.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   draw(ctx) {
@@ -89,8 +89,8 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Zeichnet einen kontrastreichen golden-cyanen Ring um DEATHLY-Durchschlagsprojektile.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws a high-contrast golden-cyan ring around DEATHLY piercing projectiles.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   drawDeathlyAura(ctx) {

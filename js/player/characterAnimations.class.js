@@ -45,7 +45,7 @@ class CharacterAnimations {
   }
 
   /**
-   * Registriert Idle, Schlaf-Long-Idle sowie rückschwung-symmetrische 8-Frame-Swim-Sequenz.
+   * Registers idle, sleeping long-idle, and symmetric 8-frame return-stroke swim sequences.
    * @returns {void}
    */
   registerBaseStates() {
@@ -59,7 +59,7 @@ class CharacterAnimations {
   }
 
   /**
-   * Registriert Fin-Slap (mit Rückdreh-Frames gegen 180-Grad-Sprung) und alle Bubble-Trap-Angriffe.
+   * Registers fin slap (with return frames preventing 180-degree snap) and all bubble-trap attacks.
    * @returns {void}
    */
   registerAttackStates() {
@@ -74,7 +74,7 @@ class CharacterAnimations {
   }
 
   /**
-   * Registriert die 4-Frame-Fressanimation für eingesammelte Kadaver.
+   * Registers the 4-frame eating animation for consumed corpses.
    * @returns {void}
    */
   registerEatState() {
@@ -134,8 +134,8 @@ class CharacterAnimations {
   }
 
   /**
-   * Sammelt alle eindeutigen Sprite-Pfade über sämtliche Sharkie-Zustände zum Vorladen.
-   * @returns {Array<string>} Kombinierte Liste aller 129 eindeutigen Sharkie-PNG-Pfade.
+   * Collects all unique sprite paths across every Sharkie state for preloading.
+   * @returns {Array<string>} Combined list of all 129 unique Sharkie PNG paths.
    */
   getAllSpritePaths() {
     const keys = this.getStateKeys();
@@ -250,8 +250,8 @@ class CharacterAnimations {
   }
 
   /**
-   * Prüft, ob Sharky aktuell eine evolvierte Morph-Stufe (>= 2) aktiv nutzt.
-   * @returns {boolean} True ab Evolutionsstufe 2.
+   * Checks whether Sharky is currently using an evolved morph stage (>= 2).
+   * @returns {boolean} True from evolution stage 2 onward.
    */
   isEvolvedStage() {
     if (this.owner && this.owner.evolution && this.owner.evolution.stage >= 2) {
@@ -261,9 +261,9 @@ class CharacterAnimations {
   }
 
   /**
-   * Liefert die effektive Frame-Länge eines Zustands passend zur aktiven Evolutionsstufe.
-   * @param {Object} spec - Registrierter Zustandseintrag.
-   * @returns {number} Aktive Frame-Anzahl der Sequenz.
+   * Returns the effective frame count of a state matching the active evolution stage.
+   * @param {Object} spec - Registered state descriptor.
+   * @returns {number} Active frame count for the sequence.
    */
   getEffectiveFrameCount(spec) {
     if (spec.key === "finSlap" && this.isEvolvedStage()) {
@@ -273,10 +273,10 @@ class CharacterAnimations {
   }
 
   /**
-   * Berechnet das geschwindigkeits- und stufenabhängige Tick-Delay bei konstanter Schlagfrequenz.
-   * @param {Object} spec - Registrierter Animationszustand.
-   * @param {number} speed - Resultierende Schwimmgeschwindigkeit in px/s.
-   * @returns {number} 60-FPS-Tick-Delay zwischen zwei Frames.
+   * Computes speed- and stage-dependent tick delay at a consistent stroke cadence.
+   * @param {Object} spec - Registered animation state descriptor.
+   * @param {number} speed - Resultant swim speed in px/s.
+   * @returns {number} 60-FPS tick delay between consecutive frames.
    */
   resolveFrameDelay(spec, speed) {
     if (spec.key === "swim") {
@@ -341,11 +341,11 @@ class CharacterAnimations {
   }
 
   /**
-   * Führt One-Shot-, Terminal- und Tail-Loop-Sequenzen phasentreu innerhalb der Stufen-Framelänge fort.
-   * @param {Object} spec - Aktiver Zustandseintrag.
-   * @param {number} delay - Effektives 60-FPS-Frame-Delay.
-   * @param {number} scale - Normierter 60-FPS-Delta-Faktor.
-   * @param {boolean} isSwimming - True bei aktivem Schwimmzustand.
+   * Advances one-shot, terminal, and tail-loop sequences in phase within the stage frame count.
+   * @param {Object} spec - Active state descriptor.
+   * @param {number} delay - Effective 60-FPS frame delay.
+   * @param {number} scale - Normalized 60-FPS delta scale factor.
+   * @param {boolean} isSwimming - True when swim hysteresis is active.
    * @returns {void}
    */
   advanceManagedState(spec, delay, scale, isSwimming) {

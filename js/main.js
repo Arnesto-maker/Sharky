@@ -11,7 +11,7 @@ function initGame() {
     return;
   }
   const controller = new Controller(canvas);
-  const world = new World(canvas);
+  const world = new World({ width: 2048, height: 1280 });
   window.gameEngine = new GameEngine(canvas, controller, world);
   window.gameEngine.pausePopup.initControls();
 }

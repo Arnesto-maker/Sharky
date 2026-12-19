@@ -55,8 +55,8 @@ class JellyFish extends Enemy {
   }
 
   /**
-   * Liefert die 4 originalen Quallen-Todes-Sprites (dead/<color>/1..4.png) für die Todesphase.
-   * @returns {Array<string>} Geordnete Liste der Todes-Sprite-Pfade.
+   * Returns the four original jellyfish death sprites (dead/<color>/1..4.png) for the death phase.
+   * @returns {Array<string>} Ordered list of death sprite paths.
    */
   getDeathSpritePaths() {
     const base = "assets/enemies/jelly-fish/dead/" + this.color + "/";

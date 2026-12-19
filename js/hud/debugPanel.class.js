@@ -1,5 +1,5 @@
 /**
- * Einklappbares Top-Debug-UI (F9) zur Live-Telemetrie, Parametersteuerung und Hitbox-Inspektion.
+ * Collapsible top debug UI (F9) for live telemetry, parameter control, and hitbox inspection.
  */
 class DebugPanel {
   engine = null;
@@ -7,15 +7,15 @@ class DebugPanel {
   showHitboxes = false;
 
   /**
-   * Bindet das DebugPanel an die aktive GameEngine-Instanz.
-   * @param {GameEngine} engine - Aktive GameEngine-Instanz.
+   * Binds the DebugPanel to the active GameEngine instance.
+   * @param {GameEngine} engine - Active GameEngine instance.
    */
   constructor(engine) {
     this.engine = engine;
   }
 
   /**
-   * Klappt die Top-Debug-Leiste ein oder aus und aktualisiert ARIA-Status sowie Live-Werte.
+   * Expands or collapses the top debug bar and updates ARIA state and live values.
    * @returns {void}
    */
   togglePanel() {
@@ -30,7 +30,7 @@ class DebugPanel {
   }
 
   /**
-   * Aktualisiert alle Live-Instrumente der Debug-Leiste (nur aktiv bei ausgeklapptem Panel).
+   * Updates all live instruments in the debug bar (active only when the panel is open).
    * @returns {void}
    */
   syncTelemetry() {
@@ -42,8 +42,8 @@ class DebugPanel {
   }
 
   /**
-   * Schreibt Animation, Position, HP, Armor, Stamina, Level und Modus in die Debug-Anzeigen.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Writes animation, position, HP, armor, stamina, level, and mode to the debug displays.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   syncVitalsTelemetry(ch) {
@@ -60,8 +60,8 @@ class DebugPanel {
   }
 
   /**
-   * Schreibt Wallet-, Gegner-, Stun-, Kadaver- und Cooldown-Telemetrie in die Debug-Anzeigen.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Writes wallet, enemy, stun, corpse, and cooldown telemetry to the debug displays.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   syncWorldTelemetry(ch) {
@@ -76,8 +76,8 @@ class DebugPanel {
   }
 
   /**
-   * Synchronisiert Beschriftung und Aktiv-Status der Toggle-Buttons (God Mode & Hitboxes).
-   * @param {Character} ch - Spielbarer Sharky.
+   * Synchronizes labels and active states of the toggle buttons (God Mode & Hitboxes).
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   syncToggleButtons(ch) {
@@ -96,9 +96,9 @@ class DebugPanel {
   }
 
   /**
-   * Zählt alle aktuell betäubten Gegner in der Spielwelt ohne Array-Hilfsmethoden.
-   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
-   * @returns {number} Anzahl gestunnter Gegner.
+   * Counts all currently stunned enemies in the game world without array helper methods.
+   * @param {Array<Enemy>} enemies - Active enemy list.
+   * @returns {number} Number of stunned enemies.
    */
   countStunnedEnemies(enemies) {
     let count = 0;
@@ -109,8 +109,8 @@ class DebugPanel {
   }
 
   /**
-   * Führt eine Debug-Instrument-Aktion aus und synchronisiert HUD sowie Telemetrie sofort.
-   * @param {string} action - Aktionsschlüssel aus den Debug-Buttons.
+   * Executes a debug tool action and immediately synchronizes HUD and telemetry.
+   * @param {string} action - Action key from the debug buttons.
    * @returns {void}
    */
   executeAction(action) {
@@ -127,10 +127,10 @@ class DebugPanel {
   }
 
   /**
-   * Behandelt Vitals-, Armor-, Schadens- und God-Mode-Debug-Aktionen.
-   * @param {Character} ch - Spielbarer Sharky.
-   * @param {string} action - Aktionsschlüssel.
-   * @returns {boolean} True wenn die Aktion verarbeitet wurde.
+   * Handles vitals, armor, damage, and God Mode debug actions.
+   * @param {Character} ch - Playable Sharky.
+   * @param {string} action - Action key.
+   * @returns {boolean} True if the action was handled.
    */
   applyVitalAction(ch, action) {
     if (action === "armorFull") { ch.addBubbleArmor(ch.maxBubbleArmor); return true; }
@@ -142,8 +142,8 @@ class DebugPanel {
   }
 
   /**
-   * Stellt HP, Stamina, Tod-Status und Animation von Sharky vollständig wieder her.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Fully restores Sharky's HP, stamina, death state, and animation.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   restoreSharkyVitals(ch) {
@@ -156,10 +156,10 @@ class DebugPanel {
   }
 
   /**
-   * Behandelt EXP-, Level-, Coins-, Bottles-, Ammo- und Modus-Freischaltungs-Aktionen.
-   * @param {Character} ch - Spielbarer Sharky.
-   * @param {string} action - Aktionsschlüssel.
-   * @returns {boolean} True wenn die Aktion verarbeitet wurde.
+   * Handles EXP, level, coins, bottles, ammo, and mode unlock actions.
+   * @param {Character} ch - Playable Sharky.
+   * @param {string} action - Action key.
+   * @returns {boolean} True if the action was handled.
    */
   applyEconomyAction(ch, action) {
     if (action === "addExp") { this.grantDebugExp(ch, 100); return true; }
@@ -173,9 +173,9 @@ class DebugPanel {
   }
 
   /**
-   * Gewährt Debug-EXP und zündet bei Level-Aufstieg die zugehörige Level-Up-Schockwelle.
-   * @param {Character} ch - Spielbarer Sharky.
-   * @param {number} amount - EXP-Betrag.
+   * Grants debug EXP and triggers the level-up shockwave when leveling up.
+   * @param {Character} ch - Playable Sharky.
+   * @param {number} amount - EXP amount.
    * @returns {void}
    */
   grantDebugExp(ch, amount) {
@@ -186,8 +186,8 @@ class DebugPanel {
   }
 
   /**
-   * Hebt Sharky direkt auf das nächste Level (bis Level 10) inkl. Schockwelle.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Advances Sharky directly to the next level (up to level 10) including shockwave.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   grantNextLevel(ch) {
@@ -197,8 +197,8 @@ class DebugPanel {
   }
 
   /**
-   * Schaltet Sharky direkt zur nächsten Evolutionsform (Reef -> Mako -> Otodus -> Angustidens -> Megalodon).
-   * @param {Character} ch - Spielbarer Sharky.
+   * Advances Sharky directly to the next evolution form (Reef -> Mako -> Otodus -> Angustidens -> Megalodon).
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   cycleSharkyForm(ch) {
@@ -208,8 +208,8 @@ class DebugPanel {
   }
 
   /**
-   * Hebt Sharky mindestens auf Level 9 und vergibt Gift-Munition zum Test aller 3 Range-Modi.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Raises Sharky to at least level 9 and grants poison ammo to test all 3 range modes.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   unlockAllModes(ch) {
@@ -221,9 +221,9 @@ class DebugPanel {
   }
 
   /**
-   * Behandelt Kampfketten-Tester (Stun Near, Spawn Corpse, Reset CD), Hitboxes und Position-Reset.
-   * @param {Character} ch - Spielbarer Sharky.
-   * @param {string} action - Aktionsschlüssel.
+   * Handles combat chain testers (Stun Near, Spawn Corpse, Reset CD), hitboxes, and position reset.
+   * @param {Character} ch - Playable Sharky.
+   * @param {string} action - Action key.
    * @returns {void}
    */
   applyCombatAndSystemAction(ch, action) {
@@ -236,9 +236,9 @@ class DebugPanel {
   }
 
   /**
-   * Sucht den nächstgelegenen aktiven Gegner zu Sharky für gezielte Kampfketten-Tests.
-   * @param {Character} ch - Spielbarer Sharky.
-   * @returns {Enemy|null} Nächstgelegener Gegner oder null.
+   * Finds the nearest active enemy to Sharky for targeted combat chain tests.
+   * @param {Character} ch - Playable Sharky.
+   * @returns {Enemy|null} Nearest enemy or null.
    */
   findNearestEnemy(ch) {
     const enemies = this.engine.world.spawner.getAllEnemies();
@@ -254,8 +254,8 @@ class DebugPanel {
   }
 
   /**
-   * Betäubt den nächsten Gegner per Bubble-Stun für 4 Sekunden zum direkten Testen von Fin-Slap.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Stuns the nearest enemy with a bubble stun for 4 seconds to test Fin Slap directly.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   stunNearestEnemy(ch) {
@@ -264,8 +264,8 @@ class DebugPanel {
   }
 
   /**
-   * Besiegt den nächsten Gegner sofort mit Fin-Slap-Knockback zum Testen von Enemy Tod und Fressen.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Immediately defeats the nearest enemy with Fin Slap knockback to test enemy death and eating.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   defeatNearestEnemy(ch) {
@@ -278,8 +278,8 @@ class DebugPanel {
   }
 
   /**
-   * Setzt Sharky samt Lebensenergie sicher auf die Startposition zurück.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Safely resets Sharky along with full health back to the starting position.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   resetSharkyPosition(ch) {
@@ -291,8 +291,8 @@ class DebugPanel {
   }
 
   /**
-   * Synchronisiert Coin-, Poison- und Buy-Hint-Anzeigen im oberen HUD nach Debug-Änderungen.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Synchronizes coin, poison, and buy-hint indicators in the top HUD after debug changes.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   syncHudCounters(ch) {
@@ -303,8 +303,8 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet optionale Live-Hitboxen für Sharky, Fin-Slap-Zone, Fress-Radius, Gegner und Kadaver.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext im Vordergrund-Weltkoordinatensystem.
+   * Draws optional live hitboxes for Sharky, the Fin Slap zone, eat radius, enemies, and corpses.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context in foreground world coordinates.
    * @returns {void}
    */
   drawHitboxOverlay(ctx) {
@@ -318,9 +318,9 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet Sharkys Körper-Hitbox, Fin-Slap-Box, Fress-Radius und aktive Bubble-Armor-Hülle.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {Character} ch - Spielbarer Sharky.
+   * Draws Sharky's body hitbox, Fin Slap box, eat radius, and active bubble armor shell.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {Character} ch - Playable Sharky.
    * @returns {void}
    */
   drawSharkyDebugBoxes(ctx, ch) {
@@ -335,12 +335,12 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet einen einzelnen farbigen Debug-Kreis auf dem Canvas.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {number} cx - Mittelpunkt X.
-   * @param {number} cy - Mittelpunkt Y.
-   * @param {number} r - Radius in Design-Pixeln.
-   * @param {string} color - Hex-Linienfarbe.
+   * Draws a single colored debug circle on the canvas.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} cx - Center X coordinate.
+   * @param {number} cy - Center Y coordinate.
+   * @param {number} r - Radius in design pixels.
+   * @param {string} color - Hex stroke color.
    * @returns {void}
    */
   strokeCircle(ctx, cx, cy, r, color) {
@@ -349,8 +349,8 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet Hitboxen aller Gegner (Rot aktiv, Gold gestunnt).
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws hitboxes for all enemies (red when active, gold when stunned).
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   drawEnemyDebugBoxes(ctx) {
@@ -363,8 +363,8 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet Statuskreise für alle toten Gegner-Kadaver (Orange = Sperrzeit, Grün = passiv fressbar).
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * Draws status circles for all dead enemy corpses (orange = cooldown lock, green = passively edible).
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   drawCorpseDebugBoxes(ctx) {
@@ -382,10 +382,10 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet eine einzelne farbige Rechteck-AABB auf dem Canvas.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {{left: number, right: number, top: number, bottom: number}} box - AABB-Grenzen.
-   * @param {string} color - Hex-Linienfarbe.
+   * Draws a single colored rectangular AABB on the canvas.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {{left: number, right: number, top: number, bottom: number}} box - AABB bounds.
+   * @param {string} color - Hex stroke color.
    * @returns {void}
    */
   strokeRectBox(ctx, box, color) {

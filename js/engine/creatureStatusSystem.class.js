@@ -23,11 +23,11 @@ class CreatureStatusSystem {
   statusAnimSec = 0;
 
   /**
-   * Initialisiert Kollisionsmatrix, Audio-/Haptik-/CombatManager und den komponierten VFX-Renderer.
-   * @param {CreatureCollisionMatrix|null} [collisionMatrix=null] - Kollisions- und Matrix-Solver.
-   * @param {AudioManager|null} [audioManager=null] - Optionaler OOP-AudioManager.
-   * @param {HapticManager|null} [hapticManager=null] - Optionaler OOP-HapticManager.
-   * @param {CombatManager|null} [combatManager=null] - Optionaler CombatManager für Dash-Ram/Schaden.
+   * Initializes collision matrix, audio/haptic/combat managers, and the composed VFX renderer.
+   * @param {CreatureCollisionMatrix|null} [collisionMatrix=null] - Collision and matrix solver.
+   * @param {AudioManager|null} [audioManager=null] - Optional OOP AudioManager.
+   * @param {HapticManager|null} [hapticManager=null] - Optional OOP HapticManager.
+   * @param {CombatManager|null} [combatManager=null] - Optional CombatManager for dash ram and damage.
    */
   constructor(collisionMatrix = null, audioManager = null, hapticManager = null, combatManager = null) {
     this.matrix = collisionMatrix || new CreatureCollisionMatrix();
@@ -131,7 +131,7 @@ class CreatureStatusSystem {
   triggerCollisionAudio(vfxKind, midX) {
     if (!this.audioManager) { return; }
     const sx = midX + this.lastCameraX;
-    if (sx >= -120 && sx <= 2168) {
+    if (sx >= -120 && sx <= DrawableObject.viewportWidth + 120) {
       this.audioManager.playCreatureCollisionSfx(vfxKind, this.lastSimTimeMs);
     }
   }
@@ -156,7 +156,7 @@ class CreatureStatusSystem {
    * @param {string} kind - VFX key ("ELECTRO_SPARK", "FIN_SLAP_HIT", "POISON_BUBBLE", etc.).
    * @param {number} x - World midpoint X coordinate.
    * @param {number} y - World midpoint Y coordinate.
-   * @param {number} [dirX=1] - Optionale horizontale Wirkrichtung (+1 oder -1).
+   * @param {number} [dirX=1] - Optional horizontal strike direction (+1 or -1).
    * @returns {void}
    */
   spawnVfx(kind, x, y, dirX = 1) {
@@ -201,8 +201,8 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Zündet beim Wechsel der Evolutionsstufe (Lvl 3/5/7/9) den leuchtenden Metamorphose-Burst.
-   * @param {Character} char - Spielbarer Sharky.
+   * Fires the glowing metamorphosis burst when advancing an evolution tier (levels 3, 5, 7, 9).
+   * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   checkEvolutionMorphVfx(char) {
@@ -214,10 +214,10 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Wendet Kampf-Kontakt (Dash-Rammen, Bubble-Armor-Normal-Kollision oder HP-Schaden), VFX und SFX an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Enemy} enemy - Kollidierende Meereskreatur.
-   * @param {{contact: Object, interaction: Object}} result - Ergebnis der Paar-Auflösung.
+   * Applies combat contact (dash ram, Bubble Armor normal collision, or HP damage), VFX, and SFX.
+   * @param {Character} char - Playable Sharky.
+   * @param {Enemy} enemy - Colliding marine creature.
+   * @param {{contact: Object, interaction: Object}} result - Pair resolution outcome.
    * @returns {void}
    */
   applySharkyCollision(char, enemy, result) {
@@ -235,11 +235,11 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Löst bei Bubble-Armor-Block nur den Haptik-Kick aus; ohne Schutzblase greift die volle Hurt-Reaktion.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {string} outcome - Ergebnis-Token aus CombatManager.handleSharkyContact.
-   * @param {boolean} armorShielded - True wenn Bubble Armor die Normal-Kollision abgefangen hat.
-   * @param {{contact: Object, interaction: Object}} result - Ergebnis der Paar-Auflösung.
+   * Fires only the haptic kick on a Bubble Armor block; otherwise triggers the full hurt reaction.
+   * @param {Character} char - Playable Sharky.
+   * @param {string} outcome - Outcome token from CombatManager.handleSharkyContact.
+   * @param {boolean} armorShielded - True when Bubble Armor absorbed the normal collision.
+   * @param {{contact: Object, interaction: Object}} result - Pair resolution outcome.
    * @returns {void}
    */
   dispatchSharkyImpactFeedback(char, outcome, armorShielded, result) {

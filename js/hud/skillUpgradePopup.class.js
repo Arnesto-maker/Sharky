@@ -1,5 +1,5 @@
 /**
- * In-Game SKILL-UPGRADE-Modal ([U] / +1 SKILL!) abgeleitet von BaseOverlayPopup für Level 3, 5, 7, 9.
+ * In-game SKILL UPGRADE modal ([U] / +1 SKILL!) extending BaseOverlayPopup for levels 3, 5, 7, 9.
  */
 class SkillUpgradePopup extends BaseOverlayPopup {
   statusMessage = "";
@@ -10,15 +10,15 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   ];
 
   /**
-   * Initialisiert das SkillUpgradePopup gebunden an GameEngine und ingame-skill-overlay.
-   * @param {GameEngine} engine - Aktive GameEngine-Instanz.
+   * Initializes the SkillUpgradePopup bound to GameEngine and ingame-skill-overlay.
+   * @param {GameEngine} engine - Active GameEngine instance.
    */
   constructor(engine) {
     super(engine, "ingame-hub-overlay");
   }
 
   /**
-   * Öffnet den Unified Glass-Hub auf dem Skill-Upgrades-Tab ([U]).
+   * Opens the Unified Glass Hub on the Skill Upgrades tab ([U]).
    * @returns {void}
    */
   openPopup() {
@@ -30,7 +30,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Schließt den Unified Glass-Hub und setzt lastFrameTime = 0 via BaseOverlayPopup.
+   * Closes the Unified Glass Hub and resets lastFrameTime = 0 via BaseOverlayPopup.
    * @returns {void}
    */
   closePopup() {
@@ -39,7 +39,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Schaltet den Unified Glass-Hub flankengesteuert für den Skill-Upgrades-Tab ([U]).
+   * Toggles the Unified Glass Hub on edge trigger for the Skill Upgrades tab ([U]).
    * @returns {void}
    */
   togglePopup() {
@@ -48,8 +48,8 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Liefert die aktive Sharky-Instanz aus der komponierten GameEngine.
-   * @returns {Character|null} Aktive Spieler-Instanz oder null.
+   * Returns the active Sharky instance from the composed GameEngine.
+   * @returns {Character|null} Active player instance or null.
    */
   getPlayer() {
     if (this.engine && this.engine.world && this.engine.world.character) {
@@ -59,10 +59,10 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Liest die aktuelle Ausbaustufe (0 bis 4) einer Spezialisierungszeile auf Sharky aus.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {string} upgradeId - Zeilen-ID ("dash_range", "stun_duration" oder "fin_slap_boss").
-   * @returns {number} Aktuelles Tier zwischen 0 und 4.
+   * Reads the current upgrade tier (0 to 4) of a specialization row on Sharky.
+   * @param {Character} char - Active player.
+   * @param {string} upgradeId - Row ID ("dash_range", "stun_duration", or "fin_slap_boss").
+   * @returns {number} Current tier between 0 and 4.
    */
   getRowTier(char, upgradeId) {
     if (upgradeId === "dash_range") { return char.dashRangeTier; }
@@ -72,10 +72,10 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Bestimmt den englischen Sperrgrund ("MAX TIER", "0 POINTS") oder leeren String.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {string} upgradeId - Zeilen-ID.
-   * @returns {string} Sperrtext oder "".
+   * Determines the English lock reason ("MAX TIER", "0 POINTS") or an empty string.
+   * @param {Character} char - Active player.
+   * @param {string} upgradeId - Row ID.
+   * @returns {string} Lock text or "".
    */
   getLockReason(char, upgradeId) {
     if (this.getRowTier(char, upgradeId) >= 4) { return "MAX TIER"; }
@@ -84,9 +84,9 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Investiert einen Skillpunkt in die gewählte Spezialisierungszeile (addiert über Level-10-Cap).
-   * @param {string} upgradeId - Zeilen-ID ("dash_range", "stun_duration" oder "fin_slap_boss").
-   * @returns {boolean} True bei erfolgreichem Upgrade, false bei Crimson-Lock-Sperre.
+   * Invests one skill point in the selected specialization row (stacks beyond the level-10 cap).
+   * @param {string} upgradeId - Row ID ("dash_range", "stun_duration", or "fin_slap_boss").
+   * @returns {boolean} True on successful upgrade, false on crimson-lock rejection.
    */
   upgradeSkill(upgradeId) {
     const char = this.getPlayer();
@@ -103,7 +103,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Spielt den deterministischen Upgrade-Klang über den komponierten AudioManager.
+   * Plays the deterministic upgrade sound via the composed AudioManager.
    * @returns {void}
    */
   playUpgradeSound() {
@@ -113,7 +113,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Rendert LEVEL, SKILL POINTS, SPENT, alle 3 Pip-Zeilen und Sperr-Status über render.js.
+   * Renders LEVEL, SKILL POINTS, SPENT, all 3 pip rows, and lock status via render.js.
    * @returns {void}
    */
   syncSkillUi() {

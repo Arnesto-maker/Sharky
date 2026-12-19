@@ -1,5 +1,5 @@
 /**
- * Steuert und rendert die Bubble-Armor-Schutzblase um Sharky (idle, hit-Zittern und pop-Platzanimation) als DrawableObject.
+ * Controls and renders the bubble armor shield around Sharky (idle, hit jitter, and pop animation) as a DrawableObject.
  */
 class BubbleArmorEffect extends DrawableObject {
   state = "hidden";
@@ -22,8 +22,8 @@ class BubbleArmorEffect extends DrawableObject {
   ];
 
   /**
-   * Lädt alle 8 Bubble-Armor-Sprites (idle, hit, pop) über DrawableObject.loadImages in den Cache.
-   * @param {HTMLCanvasElement|Object} canvas - Canvas- oder Design-Dimensionsobjekt.
+   * Preloads all eight bubble armor sprites (idle, hit, pop) into the cache via DrawableObject.loadImages.
+   * @param {HTMLCanvasElement|Object} canvas - Canvas or design dimension object.
    */
   constructor(canvas) {
     super(canvas || { width: 1920, height: 1080 });
@@ -33,7 +33,7 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Aktiviert das gedämpfte Bubble-Zittern und die Treffer-Sprites bei aktiver Schutzblase.
+   * Activates damped bubble jitter and hit sprites while the shield absorbs a strike.
    * @returns {void}
    */
   triggerHit() {
@@ -42,7 +42,7 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Startet die einmalige Platz-Animation (pop_01 -> pop_02), sobald Bubble Armor auf 0 fällt.
+   * Starts the one-shot pop animation (pop_01 -> pop_02) when bubble armor drops to 0.
    * @returns {void}
    */
   triggerPop() {
@@ -52,9 +52,9 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Aktualisiert Zustand und deterministische Timer (idle, hit, pop, hidden) per dtSec.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {boolean} hasArmor - True solange Sharky aktive Bubble Armor (> 0) besitzt.
+   * Advances state and deterministic timers (idle, hit, pop, hidden) by dtSec.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {boolean} hasArmor - True while Sharky has active bubble armor (> 0).
    * @returns {void}
    */
   update(dtSec, hasArmor) {
@@ -70,9 +70,9 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Lässt den Pop-Timer ablaufen und wechselt danach auf hidden (oder idle bei Neukauf).
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {boolean} hasArmor - True falls währenddessen neue Rüstung erworben wurde.
+   * Decrements the pop timer and transitions to hidden (or idle if armor was repurchased).
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {boolean} hasArmor - True if new armor was acquired during the pop animation.
    * @returns {void}
    */
   stepPopTimer(dtSec, hasArmor) {
@@ -84,8 +84,8 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Bestimmt den aktuell anzuzeigenden Sprite-Pfad für idle, hit oder pop.
-   * @returns {string} Relativer PNG-Pfad oder leerer String bei hidden.
+   * Resolves the sprite path to display for the active idle, hit, or pop state.
+   * @returns {string} Relative PNG path, or an empty string when hidden.
    */
   getActiveFramePath() {
     if (this.state === "pop") {
@@ -98,8 +98,8 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Berechnet das deterministische, gedämpfte Bubble-Zittern während des hit-Zustands.
-   * @returns {{dx: number, dy: number}} Versatz in Design-Pixeln.
+   * Computes deterministic damped bubble jitter offset during the hit state.
+   * @returns {{dx: number, dy: number}} Offset in design pixels.
    */
   getJitterOffset() {
     if (this.state !== "hit") { return { dx: 0, dy: 0 }; }
@@ -111,12 +111,12 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
-   * Zeichnet die 1:1 vorgebackene Bubble Armor passgenau über Sharkys Körper via DrawableObject.draw.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {number} x - Interpolierte Sharky-X-Position.
-   * @param {number} y - Interpolierte Sharky-Y-Position.
-   * @param {number} width - Sharky-Zeichenbreite.
-   * @param {number} height - Sharky-Zeichenhöhe.
+   * Draws the 1:1 pre-baked bubble armor aligned over Sharky's body via DrawableObject.draw.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} x - Interpolated Sharky X position.
+   * @param {number} y - Interpolated Sharky Y position.
+   * @param {number} width - Sharky draw width.
+   * @param {number} height - Sharky draw height.
    * @returns {void}
    */
   drawAt(ctx, x, y, width, height) {

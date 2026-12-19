@@ -1,6 +1,6 @@
 /**
- * Liefert das aktive OOP-UnifiedHubPopup aus window.gameEngine.
- * @returns {UnifiedHubPopup|null} Aktive UnifiedHubPopup-Instanz oder null.
+ * Returns the active OOP UnifiedHubPopup instance from window.gameEngine.
+ * @returns {UnifiedHubPopup|null} Active UnifiedHubPopup instance or null.
  */
 const getActiveHubPopup = () => {
   if (window.gameEngine && window.gameEngine.hubPopup) {
@@ -10,8 +10,8 @@ const getActiveHubPopup = () => {
 };
 
 /**
- * Liefert das aktive OOP-MarketPopup aus window.gameEngine.
- * @returns {MarketPopup|null} Aktive MarketPopup-Instanz oder null.
+ * Returns the active OOP MarketPopup instance from window.gameEngine.
+ * @returns {MarketPopup|null} Active MarketPopup instance or null.
  */
 const getActiveMarketPopup = () => {
   if (window.gameEngine && window.gameEngine.marketPopup) {
@@ -21,8 +21,8 @@ const getActiveMarketPopup = () => {
 };
 
 /**
- * Liefert das aktive OOP-SkillUpgradePopup aus window.gameEngine.
- * @returns {SkillUpgradePopup|null} Aktive SkillUpgradePopup-Instanz oder null.
+ * Returns the active OOP SkillUpgradePopup instance from window.gameEngine.
+ * @returns {SkillUpgradePopup|null} Active SkillUpgradePopup instance or null.
  */
 const getActiveSkillPopup = () => {
   if (window.gameEngine && window.gameEngine.skillPopup) {
@@ -32,8 +32,8 @@ const getActiveSkillPopup = () => {
 };
 
 /**
- * Wechselt im geöffneten Unified Glass-Hub auf den gewählten Tab ("market" oder "skills").
- * @param {string} tab - Ziel-Tab-Schlüssel.
+ * Switches the open unified glass hub to the selected tab ("market" or "skills").
+ * @param {string} tab - Target tab key.
  * @returns {void}
  */
 const switchHubTab = (tab) => {
@@ -42,7 +42,7 @@ const switchHubTab = (tab) => {
 };
 
 /**
- * Schließt das Unified Glass-Hub-Overlay und setzt lastFrameTime = 0 via BaseOverlayPopup.
+ * Closes the unified glass hub overlay and resets lastFrameTime = 0 via BaseOverlayPopup.
  * @returns {void}
  */
 const closeHubOverlay = () => {
@@ -51,8 +51,8 @@ const closeHubOverlay = () => {
 };
 
 /**
- * Schließt das Unified Glass-Hub-Overlay bei Klick direkt auf den äußeren Backdrop.
- * @param {Event} event - Klick- oder Tap-Ereignis.
+ * Closes the unified glass hub overlay when clicking directly on the outer backdrop.
+ * @param {Event} event - Click or tap event.
  * @returns {void}
  */
 const handleHubBackdropClick = (event) => {
@@ -60,7 +60,7 @@ const handleHubBackdropClick = (event) => {
 };
 
 /**
- * Wechselt das Marketplace-Tab ([B]) über das OOP-UnifiedHubPopup.
+ * Toggles the Marketplace tab ([B]) via the OOP UnifiedHubPopup.
  * @returns {void}
  */
 const toggleMarketOverlay = () => {
@@ -69,7 +69,7 @@ const toggleMarketOverlay = () => {
 };
 
 /**
- * Schließt den Unified Glass-Hub über die rückwärtskompatible Market-Brücke.
+ * Closes the unified glass hub via the backwards-compatible market bridge.
  * @returns {void}
  */
 const closeMarketOverlay = () => {
@@ -77,9 +77,9 @@ const closeMarketOverlay = () => {
 };
 
 /**
- * Leitet einen Kaufklick im MARKET-Bereich an MarketPopup.buyItem weiter.
- * @param {string} itemId - Angebots-ID.
- * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
+ * Forwards a purchase click in the MARKET section to MarketPopup.buyItem.
+ * @param {string} itemId - Offer ID.
+ * @param {string} currency - Payment currency ("coins" or "bottles").
  * @returns {void}
  */
 const buyMarketItem = (itemId, currency) => {
@@ -88,7 +88,7 @@ const buyMarketItem = (itemId, currency) => {
 };
 
 /**
- * Wechselt das Skill-Upgrades-Tab ([U]) über das OOP-UnifiedHubPopup.
+ * Toggles the Skill Upgrades tab ([U]) via the OOP UnifiedHubPopup.
  * @returns {void}
  */
 const toggleSkillOverlay = () => {
@@ -97,7 +97,7 @@ const toggleSkillOverlay = () => {
 };
 
 /**
- * Schließt den Unified Glass-Hub über die rückwärtskompatible Skill-Brücke.
+ * Closes the unified glass hub via the backwards-compatible skill bridge.
  * @returns {void}
  */
 const closeSkillOverlay = () => {
@@ -105,8 +105,8 @@ const closeSkillOverlay = () => {
 };
 
 /**
- * Leitet einen +1-SKILL-Klick an SkillUpgradePopup.upgradeSkill weiter.
- * @param {string} upgradeId - Spezialisierungs-ID.
+ * Forwards a +1 SKILL click to SkillUpgradePopup.upgradeSkill.
+ * @param {string} upgradeId - Specialization ID.
  * @returns {void}
  */
 const spendSkillUpgrade = (upgradeId) => {
@@ -115,9 +115,9 @@ const spendSkillUpgrade = (upgradeId) => {
 };
 
 /**
- * Verarbeitet F9 (DEBUG), KeyB (MARKETPLACE), KeyU (SKILL UPGRADES) sowie ESC für den Glass-Hub.
- * @param {KeyboardEvent} event - Browser-Tastaturereignis.
- * @returns {boolean} True wenn die Taste konsumiert wurde.
+ * Handles F9 (DEBUG), KeyB (MARKETPLACE), KeyU (SKILL UPGRADES), and ESC for the glass hub.
+ * @param {KeyboardEvent} event - Browser keyboard event.
+ * @returns {boolean} True when the key was consumed.
  */
 const handleCombatModalKey = (event) => {
   if (event.code === "F9") { event.preventDefault(); toggleDebugPanel(); return true; }
@@ -129,10 +129,10 @@ const handleCombatModalKey = (event) => {
 };
 
 /**
- * Behandelt Schließen, Tab-Wechsel und Tastatursperre solange der Unified Glass-Hub offen ist.
- * @param {KeyboardEvent} event - Browser-Tastaturereignis.
- * @param {UnifiedHubPopup} hub - Aktiver geöffneter Glass-Hub.
- * @returns {boolean} Immer true solange das Modal offen ist.
+ * Handles closing, tab switching, and input blocking while the unified glass hub is open.
+ * @param {KeyboardEvent} event - Browser keyboard event.
+ * @param {UnifiedHubPopup} hub - Active open glass hub instance.
+ * @returns {boolean} Always true while the modal is open.
  */
 const consumeOpenHubKey = (event, hub) => {
   if (event.code === "Escape") { event.preventDefault(); hub.closePopup(); return true; }
@@ -142,51 +142,18 @@ const consumeOpenHubKey = (event, hub) => {
 };
 
 /**
- * Löst Skill-Aktionen über Desktop-Corner- und Mobile-Arc-Buttons ohne Logik-Duplikation aus.
- * @param {string} action - Aktionsschlüssel ("finSlap", "range", "dash" oder "cycleMode").
+ * Dispatches skill actions from desktop and mobile HUD buttons to the central controller source.
+ * @param {string} action - Action key ("finSlap", "range", "dash", or "cycleMode").
  * @returns {void}
  */
 const triggerHudSkillAction = (action) => {
   const eng = window.gameEngine;
-  if (!eng || eng.isPaused || !eng.world) { return; }
-  const char = eng.world.character;
-  if (action === "finSlap") { eng.combatManager.executeFinSlap(char, eng.simTimeMs); }
-  else if (action === "range") { eng.combatManager.executeRangeShot(char); }
-  else if (action === "dash") { triggerTouchDash(eng, char); }
-  else if (action === "cycleMode") { cyclePlayerRangeMode(char); }
+  if (!eng || eng.isPaused || !eng.controller) { return; }
+  eng.controller.pulseAction(action);
 };
 
 /**
- * Führt einen flankengesteuerten Touch-/Click-Dash mit Stamina-Check und aktueller Richtung aus.
- * @param {GameEngine} eng - Aktive GameEngine-Instanz.
- * @param {Character} char - Spielbarer Sharky.
- * @returns {void}
- */
-const triggerTouchDash = (eng, char) => {
-  if (char.dashCooldownSec <= 0 && !char.isStunned() && !char.isDead) {
-    if (char.consumeStamina(CombatConfig.DASH_STAMINA)) {
-      const dir = eng.controller.getNormalizedDirection(char.x + char.width * 0.5 + char.cameraX, char.y + char.height * 0.52);
-      char.triggerDashImpulse(dir);
-    }
-  }
-};
-
-/**
- * Schaltet den Range-Modus zyklisch durch alle aktuell freigeschalteten Modi (STUN/POISON/DEATHLY).
- * @param {Character} char - Spielbarer Sharky.
- * @returns {void}
- */
-const cyclePlayerRangeMode = (char) => {
-  const order = ["STUN", "POISON", "DEATHLY"];
-  const start = order.indexOf(char.activeRangeMode);
-  for (let step = 1; step <= order.length; step++) {
-    const next = order[(start + step) % order.length];
-    if (char.setRangeMode(next)) { return; }
-  }
-};
-
-/**
- * Klappt das modulare Top-Debug-UI über DebugPanel.togglePanel ein oder aus.
+ * Expands or collapses the modular top debug UI via DebugPanel.togglePanel.
  * @returns {void}
  */
 const toggleDebugPanel = () => {
@@ -196,8 +163,8 @@ const toggleDebugPanel = () => {
 };
 
 /**
- * Leitet einen Button-Klick aus dem Top-Debug-UI an DebugPanel.executeAction weiter.
- * @param {string} action - Debug-Aktionsschlüssel.
+ * Forwards a top debug UI button click to DebugPanel.executeAction.
+ * @param {string} action - Debug action key.
  * @returns {void}
  */
 const runDebugAction = (action) => {

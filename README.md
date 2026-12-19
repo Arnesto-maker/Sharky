@@ -28,15 +28,15 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 
 - 🦈 **5-Stage Sharky Evolution (Levels 1–10):** Morph across *Reef* (Lvl 1), *Mako* (Lvl 3), *Otodus* (Lvl 5), *Angustidens* (Lvl 7), and *Megalodon* (Lvl 10) with glowing metamorphosis VFX, 12-frame Cosine Swim & Pectoral-Fin animation, 8-frame Idle, 8-frame Meshy Fin-Slap, and phase-preserving `DrawableObject.playAnimation`.
 - 🌌 **Subnautica Holo-Glass HUD (Desktop v6, Boss Armor & Mobile All-Icon v7):**
-  - **Desktop v6:** 100% clear top-right ocean; 2 concentric SVG arcs (red heart + purple HP gradient, mint Stamina), integrated `[E]` projectile icon with bottom-left ammo badge & pulsing `SHIFT ( )` switcher, AAA-contrast inner-count Coin orb, vertical dark→bright fill Roman Stage (`I–X`) & Bubble-Armor orbs, icon-only `[[Trophy][Score]]`, and 3 Meshy icon menu orbs (`B`, `U`, `ESC`).
+  - **Desktop v6:** 100% clear top-right ocean; 2 concentric SVG arcs (red heart + purple HP gradient, mint Stamina), integrated `[E]` projectile icon with bottom-left ammo badge & pulsing `SHIFT ( )` switcher, AAA-contrast inner-count Coin orb, vertical dark→bright fill Roman Stage (`I–X`) & Bubble-Armor orbs, icon-only `[[Trophy][Score]]`, and 3 Meshy icon menu orbs (`B`, `U`, `TAB`).
   - **Boss Dual-Layer HUD:** Centered `PREDATOR BOSS` bar with shimmering icy-cyan Bubble Armor layered over red HP + Ghost-Damage trail, plus a live decreasing `+15,000 ▼` bonus beside the millisecond timer.
   - **Mobile All-Icon v7:** Zero long meters; neutral crimson-glowing 360° touch joystick, 3 Meshy menu orbs beside the knob, 5 circular vertical-fill status orbs (with `<= 25%` HP critical red danger pulse & narrow-landscape thumb buffer down to `680×360`), and right-thumb Holo-Glass combat orbs + `( )` mode cycle orb.
 - 🛡️ **Bubble-Armor Collision & Stun Chain (`idle`, `hit`, `pop`):** Exact circular bubble hitbox (`0.39 × width`, `113 px` at Lvl 1, scaling with evolution) absorbing 100% of damage with **0 HP overflow** and **0 status effects** on Sharky; triggers barrier-style bubble jitter on hit (or pop animation + `bubblePop` SFX at `0`) while stunning colliding creatures (`BUBBLE`) for immediate Fin-Slap follow-ups.
 - ⚔️ **5-Step Combat Loop & Stamina System:** Execute `Projectile Stun (E)` → `Enemy Stun` (frozen swim + Meshy golden-cyan dizzy halo, no retaliation on contact) → `Fin Slap (Space)` (directional Meshy water-slash VFX + knockback) → `Enemy Death` (animated native jellyfish & pufferfish death sprites) → `Passive Eat` (`+HP`, `+EXP`, `+20% Stamina`). Includes stamina costs, 1.5s idle regen scaling, 0.5s post-hit i-frames, and Dash-Ramming (`Q`).
 - 🛒 **Unified Market (`[B]`) & Skill Upgrade Hub (`[U]`):** Dark Holo-Glass modal combining 1/10 single-coin Market purchases (Small/Large Armor, Poison Ammo, Poison Duration Upgrades) and 4-pip Skill Specializations (Dash Range, Stun Duration, Fin Slap Boss Damage) with delta-time-safe pause/resume.
 - 🧪 **Collapsible Debug UI (`[F9]`):** Live telemetry (`ANIM`, `POS`, `HP`, `ARMOR`, `STAM`, `LVL/EXP/SP`, `MODE/AMMO`, `COINS/BOTTLES`, entity counts, cooldowns), instant combat/evolution test triggers, and a live canvas Hitbox overlay (including the icy-cyan `#7DF9FF` Bubble-Armor collision circle).
-- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Esc` or `Tab` to pause and adjust persistent **Music** and **SFX** volume faders, animated pill switches, and **Fullscreen** mode.
-- 🌿 **Sunlit Reef Atmosphere & Mobile Landscape Support:** Swaying reef flora, shimmering sunbeams, underwater flow currents, wave-patterned collectibles, custom Sharky favicon, and responsive desktop/touch controls.
+- ⏸️ **In-Game Pause Menu, Audio, Fullscreen & Rebindable `CONTROLS` Sub-Menu:** Press `Tab` (or `Esc`) to pause and configure persistent **Music** / **SFX** volume faders, **Fullscreen** mode (auto-hiding the gameplay cursor), a 2-column rebindable **`MAIN` / `ALT` key-binding matrix** with conflict-swapping and live HUD badge updates, plus **Mouse Mode (`ON/OFF`)**, **Cursor Mode (`ON/OFF`)** with a custom Sharky pointer or 360° knob steering, and **Mouse Sensitivity (`25%–200%`)**.
+- 🕹️ **Single Source of Truth Input & Dynamic JS Aspect Ratio:** Keyboard, Touch, and Mouse resolve through a unified `Controller` source mirrored synchronously onto the 360° Virtual Joystick Knob; `ViewportManager` scales the logical canvas (`1600–4608 × 1280 px`, `0%` distortion) across `5:4` to `32:9` monitors with full-width floor flora culling and a device-independent **Portrait Lock** (`orientation: portrait` / `height >= width`) covering phones, foldables, tablets (`iPad Mini`, `iPad Pro 13"`, `Surface Pro 10`), and pivot displays.
 
 ---
 
@@ -52,8 +52,10 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 | **`Space`** | Fin Slap (2% Stamina, finishes stunned enemies) |
 | **`B`** | Open / close Unified Hub on Market tab |
 | **`U`** | Open / close Unified Hub on Skill Upgrades tab |
-| **`Esc`** / **`Tab`** | Open Pause menu (Music, SFX & Fullscreen) |
+| **`Tab`** *(or `Esc`)* | Open Pause menu (Audio, Fullscreen & Rebindable Controls) |
 | **`F9`** | Toggle Debug UI & Hitbox Inspector |
+
+*(All movement, combat, hub, and pause keys support separate rebindable **`MAIN`** and **`ALT`** bindings inside `Pause → Controls`.)*
 
 ---
 
@@ -61,7 +63,7 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 
 - **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD, `display: flex/none`, `>= 16px`, keyboard focus-trapped modals)*
 - **Vanilla JavaScript** *(zero external frameworks or runtime dependencies)*
-- **Modular Dual-Layer Architecture (52 JS Modules, 7 CSS Files, 46 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`) and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
+- **Modular Dual-Layer Architecture (53 JS Modules, 7 CSS Files, 47 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`), 100% English JSDoc (`871` blocks), and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
 
 ---
 

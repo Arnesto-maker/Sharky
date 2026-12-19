@@ -9,8 +9,10 @@ class GameEngine {
    * @param {World} world - Active light underwater World instance.
    */
   constructor(canvasElement, inputController, world) {
+    this.canvasElement = canvasElement;
     this.ctx = canvasElement.getContext("2d", { alpha: false });
     this.designCanvas = { width: 2048, height: 1280 };
+    this.viewportManager = new ViewportManager(canvasElement, this.designCanvas);
     this.controller = inputController;
     this.world = world;
     this.initComponents();
@@ -36,7 +38,7 @@ class GameEngine {
   }
 
   /**
-   * Initialisiert komponierte Pause-, Boss-HUD-, Unified-Hub-, Markt-, Skill- und Debug-Komponenten.
+   * Initializes composed pause, boss HUD, unified hub, market, skill, and debug components.
    * @returns {void}
    */
   initPopups() {

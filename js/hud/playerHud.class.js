@@ -1,5 +1,5 @@
 /**
- * OOP-Spieler-HUD für das moderne Curved-Corner-Modul, Mobile-Strip, Römische Stufe, Score und Dimming.
+ * OOP player HUD for the modern curved-corner module, mobile strip, Roman level, score, and dimming.
  */
 class PlayerHud {
   static ROMAN_LEVELS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -14,16 +14,16 @@ class PlayerHud {
   buyHintBlinking = false;
 
   /**
-   * Initialisiert alle Standardwerte des Spieler-HUDs über render.js und ui.js.
+   * Initializes all default values of the player HUD via render.js and ui.js.
    */
   constructor() {
     this.initDefaults();
   }
 
   /**
-   * Wandelt eine numerische Stufe (1 bis 10) in die zugehörige römische Ziffer (I bis X) um.
-   * @param {number} level - Aktuelles Spielerlevel.
-   * @returns {string} Römische Stufe ("I" bis "X").
+   * Converts a numeric level (1 to 10) into the corresponding Roman numeral (I to X).
+   * @param {number} level - Current player level.
+   * @returns {string} Roman level ("I" to "X").
    */
   static toRomanLevel(level) {
     const idx = Math.max(1, Math.min(10, Math.round(level || 1)));
@@ -31,9 +31,9 @@ class PlayerHud {
   }
 
   /**
-   * Klemmt einen numerischen Prozentwert deterministisch auf das Ganzzahl-Intervall [0, 100].
-   * @param {number} value - Roher Prozentwert.
-   * @returns {number} Geklemmter Prozentwert zwischen 0 und 100.
+   * Deterministically clamps a numeric percentage value to the integer interval [0, 100].
+   * @param {number} value - Raw percentage value.
+   * @returns {number} Clamped percentage between 0 and 100.
    */
   clampPercent(value) {
     if (!Number.isFinite(value)) { return 0; }
@@ -41,9 +41,9 @@ class PlayerHud {
   }
 
   /**
-   * Normiert einen Sammelzähler auf eine nicht-negative Ganzzahl.
-   * @param {number} count - Roher Zählerwert.
-   * @returns {number} Nicht-negative Ganzzahl.
+   * Normalizes a collectible counter to a non-negative integer.
+   * @param {number} count - Raw counter value.
+   * @returns {number} Non-negative integer.
    */
   sanitizeCount(count) {
     if (!Number.isFinite(count)) { return 0; }
@@ -51,8 +51,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die HP-Prozentanzeige auf dem Desktop-Vitalitätsbogen und dem Mobile-Strip.
-   * @param {number} percent - Lebensenergie in Prozent [0, 100].
+   * Updates the HP percentage display on the desktop vitality arc and mobile strip.
+   * @param {number} percent - Health in percent [0, 100].
    * @returns {void}
    */
   setHealth(percent) {
@@ -63,8 +63,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die EXP-Füllung (dunkel -> hell) im römischen Stufen-Orb auf Desktop & Mobile.
-   * @param {number} percent - EXP-Fortschritt in Prozent [0, 100].
+   * Updates the EXP fill (dark -> bright) inside the Roman level orb on desktop & mobile.
+   * @param {number} percent - EXP progress in percent [0, 100].
    * @returns {void}
    */
   setExp(percent) {
@@ -75,8 +75,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die Stamina-Füllung auf dem Desktop-SVG-Bogen und dem Mobile-Blitzbalken.
-   * @param {number} percent - Stamina in Prozent [0, 100].
+   * Updates the stamina fill on the desktop SVG arc and mobile lightning bar.
+   * @param {number} percent - Stamina in percent [0, 100].
    * @returns {void}
    */
   setStamina(percent) {
@@ -87,8 +87,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die Einzel-Coin-Anzeige oben rechts (Desktop & Mobile) ohne Max-Limit.
-   * @param {number} count - Gesammelte Einzel-Coins.
+   * Updates the top-right single-coin counter (desktop & mobile) with no max cap.
+   * @param {number} count - Collected single coins.
    * @returns {void}
    */
   setCoins(count) {
@@ -99,8 +99,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die Giftflaschen-Anzeige oben rechts (Desktop & Mobile).
-   * @param {number} count - Gesammelte Giftflaschen.
+   * Updates the top-right poison bottle counter (desktop & mobile).
+   * @param {number} count - Collected poison bottles.
    * @returns {void}
    */
   setPoison(count) {
@@ -111,8 +111,8 @@ class PlayerHud {
   }
 
   /**
-   * Aktualisiert die Sichtbarkeit bzw. Aktivierung der Bubble-Armor-Schildanzeige.
-   * @param {boolean} isVisible - True solange Bubble Armor aktiv ist.
+   * Updates the visibility and active state of the bubble armor shield indicator.
+   * @param {boolean} isVisible - True while bubble armor is active.
    * @returns {void}
    */
   setArmourVisible(isVisible) {
@@ -124,9 +124,9 @@ class PlayerHud {
   }
 
   /**
-   * Steuert das Markt-Hinweis-Hervorheben beim Erreichen der Mindest-Coin-Schwelle.
-   * @param {boolean} isVisible - True wenn mindestens 2 Coins gesammelt sind.
-   * @param {boolean} isBlinking - True für barrierefreies Pulsieren des Market-Triggers.
+   * Controls market hint highlighting upon reaching the minimum coin threshold.
+   * @param {boolean} isVisible - True when at least 2 coins have been collected.
+   * @param {boolean} isBlinking - True for accessible pulsing of the market trigger.
    * @returns {void}
    */
   setBuyHintState(isVisible, isBlinking) {
@@ -139,7 +139,7 @@ class PlayerHud {
   }
 
   /**
-   * Setzt alle HUD-Metriken beim Spielstart auf ihre Startwerte zurück.
+   * Resets all HUD metrics to their initial values at game start.
    * @returns {void}
    */
   initDefaults() {
@@ -153,8 +153,8 @@ class PlayerHud {
   }
 
   /**
-   * Synchronisiert Römische Stufe, Vitals, Score, Skill-Badges, Modus und Cooldown-Füllungen.
-   * @param {Character} char - Spielbarer Sharky.
+   * Synchronizes Roman level, vitals, score, skill badges, mode, and cooldown fills.
+   * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   syncCombatState(char) {
@@ -171,12 +171,12 @@ class PlayerHud {
   }
 
   /**
-   * Dimmt Desktop-Corner-Modul bzw. Mobile-Right-HUD auf 30 % Opacity bei < 90 px Entitäts-Nähe.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
-   * @param {Array<EdibleCorpse>} corpses - Aktive Kadaverliste.
-   * @param {number} camX - Aktiver Kamera-X-Versatz.
-   * @returns {boolean} True wenn mindestens eine HUD-Zone abgedimmt ist.
+   * Dims desktop corner module or mobile right HUD to 30% opacity when an entity is < 90px away.
+   * @param {Character} char - Playable Sharky.
+   * @param {Array<Enemy>} enemies - Active enemy list.
+   * @param {Array<EdibleCorpse>} corpses - Active corpse list.
+   * @param {number} camX - Active camera X offset.
+   * @returns {boolean} True if at least one HUD zone is dimmed.
    */
   updateProximityFade(char, enemies, corpses, camX) {
     const nearLeft = this.isAnyEntityInZone(char, enemies, corpses, camX, "left");
@@ -190,13 +190,13 @@ class PlayerHud {
   }
 
   /**
-   * Prüft alle Spiel-Entitäten gegen die linke Desktop-Corner- oder rechte Mobile-Arc-Zone.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
-   * @param {Array<EdibleCorpse>} corpses - Aktive Kadaverliste.
-   * @param {number} camX - Aktiver Kamera-X-Versatz.
-   * @param {string} side - Zonen-Schlüssel ("left" oder "right").
-   * @returns {boolean} True wenn eine Entität in der Zone liegt.
+   * Checks all game entities against the left desktop corner or right mobile arc zone.
+   * @param {Character} char - Playable Sharky.
+   * @param {Array<Enemy>} enemies - Active enemy list.
+   * @param {Array<EdibleCorpse>} corpses - Active corpse list.
+   * @param {number} camX - Active camera X offset.
+   * @param {string} side - Zone key ("left" or "right").
+   * @returns {boolean} True if any entity lies inside the zone.
    */
   isAnyEntityInZone(char, enemies, corpses, camX, side) {
     const sc = char.getCollisionCenter();
@@ -213,15 +213,16 @@ class PlayerHud {
   }
 
   /**
-   * Prüft, ob ein Canvas-Bildschirm-Punkt in der 90px-Proximity-Zone liegt (Bodenmitte bleibt frei).
-   * @param {number} sx - Bildschirm-X im 2048px-Designraum.
-   * @param {number} sy - Bildschirm-Y im 1280px-Designraum.
-   * @param {string} [side="left"] - Zonen-Seite ("left" für Corner-Modul, "right" für Touch-Arc).
-   * @returns {boolean} True innerhalb der jeweiligen Proximity-Zone.
+   * Checks whether a canvas screen point lies in the 90px proximity zone (bottom center stays clear).
+   * @param {number} sx - Screen X in the 2048px design space.
+   * @param {number} sy - Screen Y in the 1280px design space.
+   * @param {string} [side="left"] - Zone side ("left" for corner module, "right" for touch arc).
+   * @returns {boolean} True inside the respective proximity zone.
    */
   isPointInFadeZone(sx, sy, side = "left") {
+    const vw = DrawableObject.viewportWidth;
     if (side === "right") {
-      return sx >= 1460 && sx <= 2048 && sy >= 780;
+      return sx >= vw - 588 && sx <= vw && sy >= 780;
     }
     return sx >= 0 && sx <= 660 && sy >= 760;
   }

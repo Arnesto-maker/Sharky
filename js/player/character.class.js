@@ -65,7 +65,7 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Synchronisiert Evolutionsstufe und Körpermaße unmittelbar nach einem Level-Aufstieg.
+   * Synchronizes evolution stage and body dimensions immediately after a level-up.
    * @returns {void}
    */
   onLevelChanged() {
@@ -101,7 +101,7 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Löst das gedämpfte Bubble-Zittern aus, wenn aktive Bubble Armor einen Treffer abfängt.
+   * Triggers damped bubble jitter when active bubble armor absorbs a hit.
    * @returns {void}
    */
   onBubbleArmorHit() {
@@ -109,7 +109,7 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Startet die Platz-Animation (pop_01 -> pop_02), sobald Bubble Armor auf 0 fällt.
+   * Starts the pop animation (pop_01 -> pop_02) when bubble armor drops to 0.
    * @returns {void}
    */
   onBubbleArmorPop() {
@@ -199,27 +199,26 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Steuert flankengesteuerten Dash mit 5-%-Stamina-Prüfung und Level-Cooldown (ohne i-Frames).
-   * @param {Controller} controller - Aktiver Eingabe-Controller.
-   * @param {{dx: number, dy: number, active: boolean}} dir - Normierter Richtungsvektor.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Handles edge-triggered dashing with 5% stamina check and level-scaled cooldown (no i-frames).
+   * @param {Controller} controller - Active input controller.
+   * @param {{dx: number, dy: number, active: boolean}} dir - Normalized direction vector.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   updateDashTimers(controller, dir, dtSec) {
     this.dashCooldownSec = Math.max(0, this.dashCooldownSec - dtSec);
     this.dashTimerSec = Math.max(0, this.dashTimerSec - dtSec);
-    const isFreshDash = controller.dash && !this.dashWasHeld;
+    const pulsed = typeof controller.consumeAction === "function" && controller.consumeAction("dash");
+    const isFreshDash = (controller.dash && !this.dashWasHeld) || pulsed;
     if (isFreshDash && this.dashCooldownSec <= 0 && !this.isStunned() && !this.isDead) {
-      if (this.consumeStamina(CombatConfig.DASH_STAMINA)) {
-        this.triggerDashImpulse(dir);
-      }
+      if (this.consumeStamina(CombatConfig.DASH_STAMINA)) { this.triggerDashImpulse(dir); }
     }
     this.dashWasHeld = Boolean(controller.dash);
   }
 
   /**
-   * Injiziert einen hydrodynamischen Dash-Impuls ohne Unverwundbarkeits-Frames.
-   * @param {{dx: number, dy: number, active: boolean}} dir - Normierter Richtungsvektor.
+   * Injects a hydrodynamic dash impulse without granting invulnerability frames.
+   * @param {{dx: number, dy: number, active: boolean}} dir - Normalized direction vector.
    * @returns {void}
    */
   triggerDashImpulse(dir) {
@@ -236,16 +235,16 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Prüft, ob Sharky sich aktuell in einem aktiven Dash-Impuls befindet (für Rammschaden).
-   * @returns {boolean} True solange dashTimerSec positiv ist.
+   * Checks whether Sharky is currently in an active dash impulse (for ramming damage).
+   * @returns {boolean} True while dashTimerSec is positive.
    */
   isDashing() {
     return this.dashTimerSec > 0;
   }
 
   /**
-   * Berechnet die blickrichtungsabhängige Weltkoordinate von Sharkys Maul für Fin-Slap, Range & Eat.
-   * @returns {{x: number, y: number, dirX: number}} Maul-Position und Blickrichtung (+1/-1).
+   * Computes facing-dependent world coordinates of Sharky's mouth for fin slap, ranged attacks, and eating.
+   * @returns {{x: number, y: number, dirX: number}} Mouth position and facing direction (+1/-1).
    */
   getMouthPosition() {
     const b = this.getHitboxBounds();

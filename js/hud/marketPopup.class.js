@@ -1,5 +1,5 @@
 /**
- * In-Game MARKET-Modal ([B]) abgeleitet von BaseOverlayPopup auf der 1/10 Einzel-Coin-Skala.
+ * In-game MARKET modal ([B]) extending BaseOverlayPopup on the 1/10 single-coin scale.
  */
 class MarketPopup extends BaseOverlayPopup {
   statusMessage = "";
@@ -11,15 +11,15 @@ class MarketPopup extends BaseOverlayPopup {
   ];
 
   /**
-   * Initialisiert das MarketPopup gebunden an GameEngine und das Overlay ingame-market-overlay.
-   * @param {GameEngine} engine - Aktive GameEngine-Instanz.
+   * Initializes the MarketPopup bound to GameEngine and the ingame-market-overlay backdrop.
+   * @param {GameEngine} engine - Active GameEngine instance.
    */
   constructor(engine) {
     super(engine, "ingame-hub-overlay");
   }
 
   /**
-   * Öffnet den Unified Glass-Hub auf dem Marketplace-Tab oder fällt auf BaseOverlayPopup zurück.
+   * Opens the Unified Glass Hub on the Marketplace tab or falls back to BaseOverlayPopup.
    * @returns {void}
    */
   openPopup() {
@@ -31,7 +31,7 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Schließt den Unified Glass-Hub und setzt lastFrameTime = 0 via BaseOverlayPopup.
+   * Closes the Unified Glass Hub and resets lastFrameTime = 0 via BaseOverlayPopup.
    * @returns {void}
    */
   closePopup() {
@@ -40,7 +40,7 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Schaltet den Unified Glass-Hub flankengesteuert für den Marketplace-Tab ([B]).
+   * Toggles the Unified Glass Hub on edge trigger for the Marketplace tab ([B]).
    * @returns {void}
    */
   togglePopup() {
@@ -49,8 +49,8 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Liefert die aktive Sharky-Instanz aus der komponierten GameEngine.
-   * @returns {Character|null} Aktive Spieler-Instanz oder null.
+   * Returns the active Sharky instance from the composed GameEngine.
+   * @returns {Character|null} Active player instance or null.
    */
   getPlayer() {
     if (this.engine && this.engine.world && this.engine.world.character) {
@@ -60,9 +60,9 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Sucht einen Angebots-Eintrag anhand seiner ID per klassischer for-Schleife.
-   * @param {string} itemId - Angebots-ID aus der Markt-Matrix.
-   * @returns {Object|null} Gefundener Eintrag oder null.
+   * Finds an offer entry by its ID using a classic for loop.
+   * @param {string} itemId - Offer ID from the market matrix.
+   * @returns {Object|null} Matching entry or null.
    */
   findItem(itemId) {
     for (let i = 0; i < this.items.length; i++) {
@@ -72,10 +72,10 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Prüft eine Kaufanfrage gegen Cap- sowie Währungs-Regeln und führt den Kauf aus.
-   * @param {string} itemId - Angebots-ID ("small_armor", "large_armor", "poison_ammo", "poison_upgrade").
-   * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
-   * @returns {boolean} True bei erfolgreichem Kauf, false bei Crimson-Lock-Sperre.
+   * Validates a purchase request against cap and currency rules and executes the purchase.
+   * @param {string} itemId - Offer ID ("small_armor", "large_armor", "poison_ammo", "poison_upgrade").
+   * @param {string} currency - Payment currency ("coins" or "bottles").
+   * @returns {boolean} True on successful purchase, false on crimson-lock rejection.
    */
   buyItem(itemId, currency) {
     const char = this.getPlayer();
@@ -92,11 +92,11 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Bestimmt den englischen Sperrgrund für eine Markt-Option oder leeren String bei Freigabe.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {Object} item - Angebots-Deskriptor.
-   * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
-   * @returns {string} Sperrtext ("ARMOR FULL", "MAX TIER", "NOT ENOUGH") oder "".
+   * Determines the English lock reason for a market option or an empty string if unlocked.
+   * @param {Character} char - Active player.
+   * @param {Object} item - Offer descriptor.
+   * @param {string} currency - Payment currency ("coins" or "bottles").
+   * @returns {string} Lock text ("ARMOR FULL", "MAX TIER", "NOT ENOUGH") or "".
    */
   getLockReason(char, item, currency) {
     if (item.armorGain && char.bubbleArmor >= char.maxBubbleArmor) { return "ARMOR FULL"; }
@@ -109,10 +109,10 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Zieht ganze Einzel-Coins oder -Flaschen ab, wendet den Effekt an und löst UI + Buy-SFX aus.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {Object} item - Angebots-Deskriptor.
-   * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
+   * Deducts whole single coins or bottles, applies the effect, and triggers UI + buy SFX.
+   * @param {Character} char - Active player.
+   * @param {Object} item - Offer descriptor.
+   * @param {string} currency - Payment currency ("coins" or "bottles").
    * @returns {void}
    */
   deductCurrencyAndApply(char, item, currency) {
@@ -127,9 +127,9 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Wendet den gekauften Rüstungs-, Munitions- oder Giftdauer-Effekt auf Sharky an.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {Object} item - Angebots-Deskriptor.
+   * Applies the purchased armor, ammo, or poison duration effect to Sharky.
+   * @param {Character} char - Active player.
+   * @param {Object} item - Offer descriptor.
    * @returns {void}
    */
   applyPurchaseEffect(char, item) {
@@ -143,7 +143,7 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Spielt den deterministischen Kauf-Klang über den komponierten AudioManager.
+   * Plays the deterministic purchase sound via the composed AudioManager.
    * @returns {void}
    */
   playBuySound() {
@@ -153,8 +153,8 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Synchronisiert Coins, Giftflaschen, Bubble Armor und Buy-Hinweis sofort im Spieler-HUD.
-   * @param {Character} char - Aktiver Spieler.
+   * Immediately synchronizes coins, poison bottles, bubble armor, and buy hint in the player HUD.
+   * @param {Character} char - Active player.
    * @returns {void}
    */
   syncLiveHud(char) {
@@ -167,7 +167,7 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Rendert Header-Zähler, Armor-Balken, alle 4 Angebotszeilen und Statusmeldung über render.js.
+   * Renders header counters, armor bar, all 4 offer rows, and status message via render.js.
    * @returns {void}
    */
   syncMarketUi() {
@@ -181,10 +181,10 @@ class MarketPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Erzeugt das Ansichtsmodell einer Markt-Zeile inkl. Gold-/Blue-/Crimson-Lock-Zustand.
-   * @param {Character} char - Aktiver Spieler.
-   * @param {Object} item - Angebots-Deskriptor.
-   * @returns {Object} Normiertes Zeilen-Ansichtsmodell für template.js/render.js.
+   * Builds the view model of a market row including gold, blue, and crimson lock states.
+   * @param {Character} char - Active player.
+   * @param {Object} item - Offer descriptor.
+   * @returns {Object} Normalized row view model for template.js/render.js.
    */
   buildRowViewModel(char, item) {
     const coinLock = this.getLockReason(char, item, "coins");

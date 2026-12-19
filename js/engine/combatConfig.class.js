@@ -1,5 +1,5 @@
 /**
- * Deterministische Konstanten- und Skalierungsmatrix des Sharky-Kampf-, Stamina- und Leveling-Systems.
+ * Deterministic constants and scaling matrix for Sharky's combat, stamina, and leveling systems.
  */
 class CombatConfig {
   static SL_PX = 174;
@@ -21,9 +21,9 @@ class CombatConfig {
   static SKILL_POINT_LEVELS = [3, 5, 7, 9];
 
   /**
-   * Berechnet den normierten Level-Fortschrittsfaktor im Bereich [0, 1] für Level 1 bis 10.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Normierter Fortschritt zwischen 0 und 1.
+   * Computes the normalized level progression factor in [0, 1] for levels 1 to 10.
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Normalized progress between 0 and 1.
    */
   static getProgress(level) {
     const clamped = Math.max(1, Math.min(CombatConfig.MAX_LEVEL, level));
@@ -31,46 +31,46 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet die maximale Lebensenergie für das angegebene Level (100 bis 280 HP).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Maximale HP.
+   * Computes maximum health for the given level (100 to 280 HP).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Maximum HP.
    */
   static getMaxHp(level) {
     return 100 + (Math.max(1, Math.min(10, level)) - 1) * 20;
   }
 
   /**
-   * Berechnet die maximale Bubble-Armor-Kapazität für das angegebene Level (50 bis 140).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Maximale Bubble Armor.
+   * Computes maximum Bubble Armor capacity for the given level (50 to 140).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Maximum Bubble Armor.
    */
   static getMaxBubbleArmor(level) {
     return 50 + (Math.max(1, Math.min(10, level)) - 1) * 10;
   }
 
   /**
-   * Berechnet die passive Stamina-Regenerationsrate pro Sekunde (5.0 bis 6.8 Prozent/s).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Passive Stamina-Regeneration pro Sekunde.
+   * Computes passive stamina regeneration rate per second (5.0 to 6.8 percent/s).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Passive stamina regeneration per second.
    */
   static getStaminaRegenPerSec(level) {
     return 5.0 + (Math.max(1, Math.min(10, level)) - 1) * 0.2;
   }
 
   /**
-   * Berechnet den skalierten Dash-Cooldown in Sekunden (1.2s auf Level 1 bis 0.6s auf Level 10).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Cooldown in Sekunden.
+   * Computes the scaled dash cooldown in seconds (1.2s at level 1 down to 0.6s at level 10).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Cooldown in seconds.
    */
   static getDashCooldownSec(level) {
     return 1.2 - CombatConfig.getProgress(level) * 0.6;
   }
 
   /**
-   * Berechnet die skalierte Dash-Reichweite in Canvas-Pixeln inkl. Skillpunkt-Bonus.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @param {number} dashRangeTier - Investierte Skillpunkte in Dash Range (0 bis 4).
-   * @returns {number} Dash-Reichweite in Design-Pixeln.
+   * Computes scaled dash reach in canvas pixels including the skill-point bonus.
+   * @param {number} level - Current player level (1 to 10).
+   * @param {number} dashRangeTier - Skill points invested in Dash Range (0 to 4).
+   * @returns {number} Dash reach in design pixels.
    */
   static getDashReachPx(level, dashRangeTier) {
     const baseSl = 2.0 + CombatConfig.getProgress(level) * 1.5;
@@ -78,9 +78,9 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet die skalierte Flugreichweite für Range-Projektile in Canvas-Pixeln.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Maximale Projektilreichweite in Design-Pixeln.
+   * Computes scaled travel distance for ranged projectiles in canvas pixels.
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Maximum projectile range in design pixels.
    */
   static getRangeReachPx(level) {
     const reachSl = 4.0 + CombatConfig.getProgress(level) * 2.5;
@@ -88,10 +88,10 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet den Range-Cooldown in Sekunden abhängig von Level und gewähltem Modus.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @param {string} mode - Aktiver Range-Modus ("STUN", "POISON" oder "DEATHLY").
-   * @returns {number} Cooldown in Sekunden.
+   * Computes the ranged attack cooldown in seconds based on level and active mode.
+   * @param {number} level - Current player level (1 to 10).
+   * @param {string} mode - Active range mode ("STUN", "POISON", or "DEATHLY").
+   * @returns {number} Cooldown in seconds.
    */
   static getRangeCooldownSec(level, mode) {
     if (mode === "DEATHLY") { return 2.5; }
@@ -99,9 +99,9 @@ class CombatConfig {
   }
 
   /**
-   * Liefert die Stamina-Kosten für den angegebenen Range-Modus.
-   * @param {string} mode - Aktiver Range-Modus ("STUN", "POISON" oder "DEATHLY").
-   * @returns {number} Stamina-Kosten in Prozentpunkten.
+   * Returns the stamina cost for the given range mode.
+   * @param {string} mode - Active range mode ("STUN", "POISON", or "DEATHLY").
+   * @returns {number} Stamina cost in percentage points.
    */
   static getRangeStaminaCost(mode) {
     if (mode === "DEATHLY") { return CombatConfig.RANGE_DEATHLY_STAMINA; }
@@ -110,9 +110,9 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet die horizontale Fin-Slap-Hitbox-Breite vor Sharkys Maul (0.8 SL bis 1.2 SL).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Hitbox-Breite in Design-Pixeln.
+   * Computes horizontal Fin Slap hitbox width in front of Sharky's mouth (0.8 SL to 1.2 SL).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Hitbox width in design pixels.
    */
   static getFinSlapWidthPx(level) {
     const widthSl = 0.8 + CombatConfig.getProgress(level) * 0.4;
@@ -120,30 +120,30 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet den skalierten Fin-Slap-Cooldown in Sekunden (0.4s bis 0.3s).
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {number} Cooldown in Sekunden.
+   * Computes the scaled Fin Slap cooldown in seconds (0.4s to 0.3s).
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {number} Cooldown in seconds.
    */
   static getFinSlapCooldownSec(level) {
     return 0.4 - CombatConfig.getProgress(level) * 0.1;
   }
 
   /**
-   * Berechnet den Fin-Slap-Schaden an einem gestunnten Boss inkl. Skillpunkt-Multiplikator.
-   * @param {number} finSlapBossTier - Investierte Skillpunkte in Boss-Schaden (0 bis 4).
-   * @returns {number} Direktschaden am Boss.
+   * Computes Fin Slap damage against a stunned boss including the skill-point multiplier.
+   * @param {number} finSlapBossTier - Skill points invested in boss damage (0 to 4).
+   * @returns {number} Direct damage dealt to the boss.
    */
   static getFinSlapBossDamage(finSlapBossTier) {
     return 150 * (1 + finSlapBossTier * 0.15);
   }
 
   /**
-   * Berechnet die deterministische Stun-Dauer für reguläre Gegner oder Bosse inkl. Skill-Bonus.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @param {number} enemyBaseStun - Basis-Stun-Dauer des Gegners in Sekunden.
-   * @param {number} stunTier - Investierte Skillpunkte in Stun-Dauer (0 bis 4).
-   * @param {boolean} isBoss - True bei Boss-Gegnern (50 % Basis-Skalierung).
-   * @returns {number} Effektive Betäubungsdauer in Sekunden.
+   * Computes deterministic stun duration for regular enemies or bosses including skill bonus.
+   * @param {number} level - Current player level (1 to 10).
+   * @param {number} enemyBaseStun - Enemy base stun duration in seconds.
+   * @param {number} stunTier - Skill points invested in stun duration (0 to 4).
+   * @param {boolean} isBoss - True for boss enemies (50% base scaling).
+   * @returns {number} Effective stun duration in seconds.
    */
   static getStunDurationSec(level, enemyBaseStun, stunTier, isBoss) {
     const prog = CombatConfig.getProgress(level);
@@ -155,10 +155,10 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet Direkt- und DoT-Schaden des POISON-Modus gegen Bosse ab Level 5.
-   * @param {number} level - Aktuelles Spielerlevel (5 bis 10).
-   * @param {number} marketPoisonTier - Gekaufte Markt-Upgrades für Giftdauer (0 bis 3).
-   * @returns {{direct: number, dps: number, duration: number}} Gift-Schadensprofil.
+   * Computes direct and DoT damage for POISON mode against bosses starting at level 5.
+   * @param {number} level - Current player level (5 to 10).
+   * @param {number} marketPoisonTier - Purchased market upgrades for poison duration (0 to 3).
+   * @returns {{direct: number, dps: number, duration: number}} Poison damage profile.
    */
   static getBossPoisonStats(level, marketPoisonTier) {
     const lvlDelta = Math.max(0, Math.min(5, level - 5));
@@ -171,9 +171,9 @@ class CombatConfig {
   }
 
   /**
-   * Prüft, ob das Erreichen eines Levels genau einen Skillpunkt gewährt (Level 3, 5, 7, 9).
-   * @param {number} level - Neu erreichtes Spielerlevel.
-   * @returns {boolean} True wenn dieses Level einen Skillpunkt freischaltet.
+   * Checks whether reaching a level grants one skill point (levels 3, 5, 7, 9).
+   * @param {number} level - Newly reached player level.
+   * @returns {boolean} True when this level unlocks a skill point.
    */
   static grantsSkillPointAtLevel(level) {
     for (let i = 0; i < CombatConfig.SKILL_POINT_LEVELS.length; i++) {
@@ -183,10 +183,10 @@ class CombatConfig {
   }
 
   /**
-   * Berechnet den relativen EXP-Fortschritt in Prozent [0, 100] für die HUD-Leiste.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @param {number} totalExp - Kumulierte Gesamt-EXP des Spielers.
-   * @returns {number} Prozentualer Fortschritt zum nächsten Level.
+   * Computes relative EXP progress in percent [0, 100] for the HUD bar.
+   * @param {number} level - Current player level (1 to 10).
+   * @param {number} totalExp - Cumulative total player EXP.
+   * @returns {number} Percentage progress toward the next level.
    */
   static getLevelExpPercent(level, totalExp) {
     if (level >= CombatConfig.MAX_LEVEL) { return 100; }

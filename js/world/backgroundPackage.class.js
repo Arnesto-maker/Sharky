@@ -46,7 +46,7 @@ class BackgroundPackage {
   createWaterTiles() {
     const paths = ["assets/background/layers/water/light-1.png", "assets/background/layers/water/light-2.png"];
     const tiles = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const x = (i - 2) * this.tileWidth;
       const tile = new Background(this.canvas, paths[i % 2], x, this.tileWidth + 2, 0.0, "water");
       tile.y = -8; tile.height = this.canvas.height + 16;
@@ -64,7 +64,7 @@ class BackgroundPackage {
    */
   createTiledLayer(layerName, parallaxFactor, paths) {
     const tiles = [];
-    const maxX = this.worldWidth + this.tileWidth;
+    const maxX = this.worldWidth + this.tileWidth * 2;
     let index = 0;
     for (let x = -this.tileWidth; x <= maxX; x += this.tileWidth) {
       const path = paths[index % paths.length];
@@ -100,7 +100,7 @@ class BackgroundPackage {
     ctx.translate(shift, 0);
     for (let i = 0; i < this.waterTiles.length; i++) {
       const tile = this.waterTiles[i];
-      if (tile.x + shift + tile.width > 0 && tile.x + shift < this.tileWidth) {
+      if (tile.x + shift + tile.width > 0 && tile.x + shift < DrawableObject.viewportWidth) {
         tile.draw(ctx);
       }
     }

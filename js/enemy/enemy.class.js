@@ -112,7 +112,7 @@ class Enemy extends MovableObject {
   isVisibleInViewport(cameraX, alpha = 1) {
     const rx = this.prevX + (this.x - this.prevX) * alpha;
     const sx = rx + cameraX;
-    return sx + this.width > 0 && sx < this.canvasWidth;
+    return sx + this.width > 0 && sx < DrawableObject.viewportWidth;
   }
 
   /**
@@ -153,13 +153,13 @@ class Enemy extends MovableObject {
   }
 
   /**
-   * Setzt die deterministischen Kampf-, Kontakt- und Kadaver-Ertragswerte des Gegners.
-   * @param {string} id - Gegner-ID aus der Datenmatrix.
-   * @param {number} maxHp - Maximale Lebensenergie.
-   * @param {number} contactDmg - Kontaktschaden bei Kollision mit Sharky.
-   * @param {number} healHp - Heilung beim Fressen des Kadavers.
-   * @param {number} expGain - EXP-Ertrag beim Fressen des Kadavers.
-   * @param {number} baseStun - Basis-Stun-Dauer in Sekunden.
+   * Sets deterministic combat, contact, and corpse yield stats for this enemy.
+   * @param {string} id - Enemy identifier from the combat data matrix.
+   * @param {number} maxHp - Maximum health points.
+   * @param {number} contactDmg - Contact damage dealt on collision with Sharky.
+   * @param {number} healHp - Health restored when eating the corpse.
+   * @param {number} expGain - EXP gained when eating the corpse.
+   * @param {number} baseStun - Base stun duration in seconds.
    * @returns {void}
    */
   applyCombatProfile(id, maxHp, contactDmg, healHp, expGain, baseStun) {
@@ -173,25 +173,25 @@ class Enemy extends MovableObject {
   }
 
   /**
-   * Template-Hook zur Prüfung, ob der Gegner aktuell Stacheln ausgefahren hat (blockiert Dash-Rammen).
-   * @returns {boolean} True im stacheligen Zustand.
+   * Template hook checking whether the enemy currently has spikes extended (blocks dash ramming).
+   * @returns {boolean} True when in the spiked state.
    */
   isSpiked() {
     return false;
   }
 
   /**
-   * Template-Hook für gegnerspezifische Todes-Sprite-Pfade (überschrieben in JellyFish/PufferFish).
-   * @returns {Array<string>} Geordnete Liste relativer PNG-Pfade oder leeres Array.
+   * Template hook returning enemy-specific death sprite paths (overridden in JellyFish and PufferFish).
+   * @returns {Array<string>} Ordered list of relative PNG paths or an empty array.
    */
   getDeathSpritePaths() {
     return [];
   }
 
   /**
-   * Aktiviert einen deterministischen Kampf-Stun mit Quell-Kennung ohne bestehenden längeren Stun zu verkürzen.
-   * @param {number} durationSec - Betäubungsdauer in Sekunden.
-   * @param {string} [source="BUBBLE"] - Stun-Quelle ("BUBBLE" oder "ELECTRO").
+   * Applies a deterministic combat stun with a source tag without shortening a longer active stun.
+   * @param {number} durationSec - Stun duration in seconds.
+   * @param {string} [source="BUBBLE"] - Stun source ("BUBBLE" or "ELECTRO").
    * @returns {void}
    */
   applyCombatStun(durationSec, source = "BUBBLE") {
@@ -200,10 +200,10 @@ class Enemy extends MovableObject {
   }
 
   /**
-   * Wendet direkten Giftschaden und zeitlich begrenzten Boss-DoT-Schaden auf diesen Gegner an.
-   * @param {number} directDmg - Sofortiger Direktschaden.
-   * @param {number} dps - Gift-Schaden pro Sekunde.
-   * @param {number} durationSec - DoT-Dauer in Sekunden.
+   * Applies direct poison damage and timed boss poison DOT to this enemy.
+   * @param {number} directDmg - Immediate direct damage.
+   * @param {number} dps - Poison damage per second.
+   * @param {number} durationSec - DOT duration in seconds.
    * @returns {void}
    */
   applyBossPoison(directDmg, dps, durationSec) {

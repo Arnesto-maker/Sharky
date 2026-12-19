@@ -12,15 +12,23 @@ class Controller {
   cycleMode = false;
   modeKey = 0;
   pointerActive = false;
-  pointerX = 0;
-  pointerY = 0;
-  deadzoneRadius = 18;
-  arrivalRadius = 140;
-  virtualJoystick = null;
+  pointerX = 0; pointerY = 0;
+  lastOriginX = 1024; lastOriginY = 640;
+  touchDx = 0;
+  touchDy = 0;
+  touchStrength = 0;
+  touchActive = false;
+  moveX = 0;
+  moveY = 0;
+  moveStrength = 0;
+  moveActive = false;
+  activeSource = "none";
+  actionPulses = { dash: false, finSlap: false, range: false, cycleMode: false };
+  deadzoneRadius = 18; arrivalRadius = 140; virtualJoystick = null;
 
   /**
-   * Initialisiert Tastatur-, Canvas-Pointer- und 360-Grad-Touch-Joystick-Eingaben ohne addEventListener.
-   * @param {HTMLCanvasElement|null} [canvasElement=null] - Ziel-Canvas für 360-Grad-Pointer-Steuerung.
+   * Initializes keyboard, canvas pointer, and 360-degree touch joystick inputs without addEventListener.
+   * @param {HTMLCanvasElement|null} [canvasElement=null] - Target canvas for 360-degree pointer steering.
    */
   constructor(canvasElement = null) {
     this.canvasElement = canvasElement;
@@ -33,13 +41,13 @@ class Controller {
   }
 
   /**
-   * Bindet den optionalen 360-Grad-Touch-Joystick an das DOM-Element hud-touch-joystick.
+   * Binds the optional 360-degree touch joystick to the hud-touch-joystick DOM element.
    * @returns {void}
    */
   initVirtualJoystick() {
     if (typeof VirtualJoystick !== "function" || typeof document === "undefined") { return; }
     const pad = document.getElementById("hud-touch-joystick");
-    if (pad) { this.virtualJoystick = new VirtualJoystick(pad); }
+    if (pad) { this.virtualJoystick = new VirtualJoystick(pad, this); }
   }
 
   /**
@@ -47,63 +55,115 @@ class Controller {
    * @returns {void}
    */
   bindPointerEvents() {
-    if (!this.canvasElement) {
-      return;
-    }
+    if (!this.canvasElement) { return; }
     this.canvasElement.onpointerdown = this.handlePointerDown.bind(this);
     this.canvasElement.onpointermove = this.handlePointerMove.bind(this);
     this.canvasElement.onpointerup = this.handlePointerUp.bind(this);
     this.canvasElement.onpointercancel = this.handlePointerUp.bind(this);
+    this.canvasElement.onpointerleave = this.handlePointerUp.bind(this);
   }
 
   /**
-   * Clears all held directional, pointer, and dash input flags.
+   * Clears all held directional, touch, pointer, and action pulse states and centers the knob.
    * @returns {void}
    */
   resetStates() {
-    this.left = false;
-    this.right = false;
-    this.up = false;
-    this.down = false;
-    this.dash = false;
-    this.finSlap = false;
-    this.range = false;
-    this.cycleMode = false;
-    this.modeKey = 0;
-    this.pointerActive = false;
-    if (this.virtualJoystick) { this.virtualJoystick.reset(); }
+    this.left = false; this.right = false; this.up = false; this.down = false;
+    this.dash = false; this.finSlap = false; this.range = false; this.cycleMode = false;
+    this.modeKey = 0; this.pointerActive = false;
+    this.touchDx = 0; this.touchDy = 0; this.touchStrength = 0; this.touchActive = false;
+    this.actionPulses = { dash: false, finSlap: false, range: false, cycleMode: false };
+    if (this.virtualJoystick) { this.virtualJoystick.activePointerId = null; }
+    this.syncMoveSource();
   }
 
   /**
-   * Checks whether directional keys, virtual joystick, or pointer steering are active.
+   * Applies the normalized touch joystick vector to the canonical single source of truth.
+   * @param {number} dx - Normalized touch X direction.
+   * @param {number} dy - Normalized touch Y direction.
+   * @param {number} strength - Touch strength in [0, 1].
+   * @param {boolean} active - True while the thumb is steering outside the deadzone.
+   * @returns {void}
+   */
+  setTouchVector(dx, dy, strength, active) {
+    this.touchDx = dx; this.touchDy = dy;
+    this.touchStrength = strength; this.touchActive = Boolean(active);
+    this.syncMoveSource();
+  }
+
+  /**
+   * Queues an edge-triggered one-shot action pulse (touch/HUD button) in the single source of truth.
+   * @param {string} action - Action key ("dash", "finSlap", "range", or "cycleMode").
+   * @returns {void}
+   */
+  pulseAction(action) {
+    if (Object.prototype.hasOwnProperty.call(this.actionPulses, action)) {
+      this.actionPulses[action] = true;
+    }
+  }
+
+  /**
+   * Consumes a pending one-shot action pulse exactly once per simulation tick.
+   * @param {string} action - Action key ("dash", "finSlap", "range", or "cycleMode").
+   * @returns {boolean} True when a pending pulse was consumed.
+   */
+  consumeAction(action) {
+    if (!this.actionPulses[action]) { return false; }
+    this.actionPulses[action] = false;
+    return true;
+  }
+
+  /**
+   * Checks whether the canonical movement source or pointer steering is currently active.
    * @returns {boolean} True when any movement input is active.
    */
   isMoving() {
-    const joy = Boolean(this.virtualJoystick && this.virtualJoystick.active);
-    return this.left || this.right || this.up || this.down || this.pointerActive || joy;
+    return this.moveActive || this.left || this.right || this.up || this.down || this.touchActive || this.pointerActive;
   }
 
   /**
-   * Activates 360-degree pointer steering on pointer press and maps coordinates.
+   * Checks whether Mouse-as-Knob mode is active (Mouse Mode ON with cursor OFF or fullscreen active).
+   * @returns {boolean} True when the mouse steers directly as a 360-degree knob on the canvas.
+   */
+  isMouseKnobMode() {
+    if (typeof isMouseModeEnabled !== "function" || !isMouseModeEnabled()) { return false; }
+    if (typeof isFullscreenActiveDom === "function" && isFullscreenActiveDom()) { return true; }
+    return typeof isMouseCursorEnabled === "function" && !isMouseCursorEnabled();
+  }
+
+  /**
+   * Checks whether a canvas pointer event may steer (mouse only in Mouse-as-Knob mode, touch always).
+   * @param {PointerEvent} event - Browser pointer event.
+   * @returns {boolean} True when the canvas pointer is allowed to steer.
+   */
+  isPointerInputAllowed(event) {
+    if (event && event.pointerType === "mouse") { return this.isMouseKnobMode(); }
+    return true;
+  }
+
+  /**
+   * Activates 360-degree pointer steering on touch or Mouse-as-Knob canvas press.
    * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerDown(event) {
     if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
+    if (!this.isPointerInputAllowed(event)) { return; }
     this.pointerActive = true;
     this.updatePointerPosition(event);
   }
 
   /**
-   * Updates 360-degree pointer target while pointer steering is active.
+   * Updates 360-degree pointer target (activates live on mouse hover when Mouse-as-Knob is active).
    * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerMove(event) {
-    if (!this.pointerActive) {
-      return;
-    }
+    if (!this.isPointerInputAllowed(event)) { return; }
+    if (event && event.pointerType === "mouse" && this.isMouseKnobMode()) { this.pointerActive = true; }
+    if (!this.pointerActive) { return; }
     this.updatePointerPosition(event);
+    this.syncMoveSource(this.lastOriginX, this.lastOriginY);
   }
 
   /**
@@ -112,6 +172,7 @@ class Controller {
    */
   handlePointerUp() {
     this.pointerActive = false;
+    this.syncMoveSource();
   }
 
   /**
@@ -120,13 +181,9 @@ class Controller {
    * @returns {void}
    */
   updatePointerPosition(event) {
-    if (!this.canvasElement || typeof this.canvasElement.getBoundingClientRect !== "function") {
-      return;
-    }
+    if (!this.canvasElement || typeof this.canvasElement.getBoundingClientRect !== "function") { return; }
     const rect = this.canvasElement.getBoundingClientRect();
-    if (!rect || rect.width <= 0 || rect.height <= 0) {
-      return;
-    }
+    if (!rect || rect.width <= 0 || rect.height <= 0) { return; }
     this.pointerX = ((event.clientX - rect.left) / rect.width) * this.canvasElement.width;
     this.pointerY = ((event.clientY - rect.top) / rect.height) * this.canvasElement.height;
   }
@@ -136,16 +193,11 @@ class Controller {
    * @returns {{dx: number, dy: number, strength: number, active: boolean}} Normalized keyboard direction.
    */
   getKeyboardDirection() {
-    let rawX = 0;
-    let rawY = 0;
-    if (this.right) { rawX += 1; }
-    if (this.left) { rawX -= 1; }
-    if (this.down) { rawY += 1; }
-    if (this.up) { rawY -= 1; }
+    let rawX = 0; let rawY = 0;
+    if (this.right) { rawX += 1; } if (this.left) { rawX -= 1; }
+    if (this.down) { rawY += 1; } if (this.up) { rawY -= 1; }
     const len = Math.hypot(rawX, rawY);
-    if (len === 0) {
-      return { dx: 0, dy: 0, strength: 0, active: false };
-    }
+    if (len === 0) { return { dx: 0, dy: 0, strength: 0, active: false }; }
     return { dx: rawX / len, dy: rawY / len, strength: 1, active: true };
   }
 
@@ -155,7 +207,9 @@ class Controller {
    * @returns {number} Smooth throttle strength in [0, 1].
    */
   computeArrivalStrength(dist) {
-    const span = this.arrivalRadius - this.deadzoneRadius;
+    let sens = 1;
+    if (typeof getMouseSensitivityRatio === "function") { sens = getMouseSensitivityRatio(); }
+    const span = (this.arrivalRadius - this.deadzoneRadius) / Math.max(0.25, sens);
     const u = Math.max(0, Math.min(1, (dist - this.deadzoneRadius) / span));
     return u * u * (3 - 2 * u);
   }
@@ -167,31 +221,56 @@ class Controller {
    * @returns {{dx: number, dy: number, strength: number, active: boolean}} Normalized pointer direction.
    */
   getPointerDirection(originX, originY) {
-    if (!this.pointerActive) {
-      return { dx: 0, dy: 0, strength: 0, active: false };
-    }
-    const dx = this.pointerX - originX;
-    const dy = this.pointerY - originY;
+    if (!this.pointerActive) { return { dx: 0, dy: 0, strength: 0, active: false }; }
+    const dx = this.pointerX - originX; const dy = this.pointerY - originY;
     const dist = Math.hypot(dx, dy);
-    if (dist <= this.deadzoneRadius) {
-      return { dx: 0, dy: 0, strength: 0, active: false };
-    }
+    if (dist <= this.deadzoneRadius) { return { dx: 0, dy: 0, strength: 0, active: false }; }
     return { dx: dx / dist, dy: dy / dist, strength: this.computeArrivalStrength(dist), active: true };
   }
 
   /**
-   * Resolves normalized unit direction (|d| = 1) preferring keyboard, then 360-degree pointer.
+   * Resolves keyboard, touch joystick, and canvas pointer into a single source of truth and syncs the knob.
+   * @param {number|null} [originX=null] - Optional canvas origin X coordinate for pointer steering.
+   * @param {number|null} [originY=null] - Optional canvas origin Y coordinate for pointer steering.
+   * @returns {{dx: number, dy: number, strength: number, active: boolean, source: string}} Canonical vector.
+   */
+  syncMoveSource(originX = null, originY = null) {
+    if (originX !== null && originY !== null) { this.lastOriginX = originX; this.lastOriginY = originY; }
+    const resolved = this.resolveCanonicalVector(originX, originY);
+    this.moveX = resolved.dx; this.moveY = resolved.dy;
+    this.moveStrength = resolved.strength; this.moveActive = resolved.active;
+    this.activeSource = resolved.source;
+    if (this.virtualJoystick) { this.virtualJoystick.syncKnobFromVector(this.moveX, this.moveY, this.moveStrength, this.moveActive); }
+    return resolved;
+  }
+
+  /**
+   * Determines the active unit vector by priority (keyboard -> touch -> pointer -> neutral).
+   * @param {number|null} originX - Optional canvas origin X coordinate.
+   * @param {number|null} originY - Optional canvas origin Y coordinate.
+   * @returns {{dx: number, dy: number, strength: number, active: boolean, source: string}} Resolved vector.
+   */
+  resolveCanonicalVector(originX, originY) {
+    const keyDir = this.getKeyboardDirection();
+    if (keyDir.active) { return { dx: keyDir.dx, dy: keyDir.dy, strength: keyDir.strength, active: true, source: "keyboard" }; }
+    if (this.touchActive) { return { dx: this.touchDx, dy: this.touchDy, strength: this.touchStrength, active: true, source: "touch" }; }
+    if (this.pointerActive) {
+      let ox = this.lastOriginX; let oy = this.lastOriginY;
+      if (originX !== null && originY !== null) { ox = originX; oy = originY; }
+      const pDir = this.getPointerDirection(ox, oy);
+      if (pDir.active) { return { dx: pDir.dx, dy: pDir.dy, strength: pDir.strength, active: true, source: "pointer" }; }
+    }
+    return { dx: 0, dy: 0, strength: 0, active: false, source: "none" };
+  }
+
+  /**
+   * Resolves normalized unit direction (|d| = 1) through the canonical Single Source of Truth.
    * @param {number} originX - Origin X coordinate in canvas space.
    * @param {number} originY - Origin Y coordinate in canvas space.
-   * @returns {{dx: number, dy: number, active: boolean}} Active unit direction vector.
+   * @returns {{dx: number, dy: number, strength: number, active: boolean, source: string}} Active unit direction vector.
    */
   getNormalizedDirection(originX, originY) {
-    const keyDir = this.getKeyboardDirection();
-    if (keyDir.active) { return keyDir; }
-    if (this.virtualJoystick && this.virtualJoystick.active) {
-      return this.virtualJoystick.getDirection();
-    }
-    return this.getPointerDirection(originX, originY);
+    return this.syncMoveSource(originX, originY);
   }
 
   /**
@@ -200,15 +279,13 @@ class Controller {
    * @returns {boolean} True when key was consumed by the overlay.
    */
   dispatchOverlayKey(event) {
-    if (typeof handlePauseOverlayKey === "function") {
-      return handlePauseOverlayKey(event);
-    }
+    if (typeof handlePauseOverlayKey === "function") { return handlePauseOverlayKey(event); }
     return false;
   }
 
   /**
-   * Verarbeitet Keydown-Ereignisse für Overlays, Schwimmrichtung und Kampf-Skills (Q/Shift, Space, E, 1/2/3).
-   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
+   * Handles keydown events for overlays, swim direction, and combat skills (Q/Shift, Space, E, 1/2/3).
+   * @param {KeyboardEvent} event - Browser keyboard event.
    * @returns {void}
    */
   handleKeyDown(event) {
@@ -219,8 +296,8 @@ class Controller {
   }
 
   /**
-   * Verarbeitet Keyup-Ereignisse zum Freigeben gehaltener Richtungs- und Kampf-Tasten.
-   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
+   * Handles keyup events to release held movement and combat keys.
+   * @param {KeyboardEvent} event - Browser keyboard event.
    * @returns {void}
    */
   handleKeyUp(event) {
@@ -229,27 +306,38 @@ class Controller {
   }
 
   /**
-   * Ordnet Q (DASH), Space (FIN SLAP), E (RANGE), Shift (Projektil-Wechsel) und 1/2/3 zu.
-   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
-   * @param {boolean} pressed - True bei keydown, false bei keyup.
+   * Checks whether a KeyboardEvent code matches the MAIN or ALT binding for an action.
+   * @param {string} action - Action key ("up", "dash", "finSlap", etc.).
+   * @param {string} code - Pressed KeyboardEvent code.
+   * @returns {boolean} True when the code triggers this action.
+   */
+  matchesActionKey(action, code) {
+    if (typeof getKeyBindingCode !== "function") { return false; }
+    return getKeyBindingCode(action, "main") === code || getKeyBindingCode(action, "alt") === code;
+  }
+
+  /**
+   * Maps customizable combat key bindings (MAIN & ALT) and 1/2/3 mode keys.
+   * @param {KeyboardEvent} event - Browser keyboard event.
+   * @param {boolean} pressed - True on keydown, false on keyup.
    * @returns {void}
    */
   setCombatKey(event, pressed) {
     const code = event.code;
-    if (code === "KeyQ") { this.dash = pressed; }
-    if (code === "ShiftLeft" || code === "ShiftRight") { this.cycleMode = pressed; }
-    if (code === "Space") {
+    if (this.matchesActionKey("dash", code)) { this.dash = pressed; }
+    if (this.matchesActionKey("cycleMode", code)) { this.cycleMode = pressed; }
+    if (this.matchesActionKey("finSlap", code)) {
       if (pressed && typeof event.preventDefault === "function") { event.preventDefault(); }
       this.finSlap = pressed;
     }
-    if (code === "KeyE") { this.range = pressed; }
+    if (this.matchesActionKey("range", code)) { this.range = pressed; }
     this.setRangeModeKey(code, pressed);
   }
 
   /**
-   * Setzt das Modus-Key-Signal für Digit1 (STUN), Digit2 (POISON) und Digit3 (DEATHLY).
-   * @param {string} code - KeyboardEvent-Code.
-   * @param {boolean} pressed - True bei keydown, false bei keyup.
+   * Sets the range mode key signal for Digit1 (STUN), Digit2 (POISON), and Digit3 (DEATHLY).
+   * @param {string} code - KeyboardEvent code.
+   * @param {boolean} pressed - True on keydown, false on keyup.
    * @returns {void}
    */
   setRangeModeKey(code, pressed) {
@@ -263,20 +351,16 @@ class Controller {
   }
 
   /**
-   * Maps Arrow and WASD codes to horizontal and vertical input flags.
+   * Maps custom key bindings and Arrow fallbacks to horizontal and vertical input flags.
    * @param {string} code - KeyboardEvent code string.
    * @param {boolean} pressed - True on keydown, false on keyup.
    * @returns {void}
    */
   setDirectionKey(code, pressed) {
-    if (code === "ArrowRight" || code === "KeyD") {
-      this.right = pressed;
-    } else if (code === "ArrowLeft" || code === "KeyA") {
-      this.left = pressed;
-    } else if (code === "ArrowUp" || code === "KeyW") {
-      this.up = pressed;
-    } else if (code === "ArrowDown" || code === "KeyS") {
-      this.down = pressed;
-    }
+    if (this.matchesActionKey("right", code)) { this.right = pressed; }
+    else if (this.matchesActionKey("left", code)) { this.left = pressed; }
+    else if (this.matchesActionKey("up", code)) { this.up = pressed; }
+    else if (this.matchesActionKey("down", code)) { this.down = pressed; }
+    this.syncMoveSource();
   }
 }

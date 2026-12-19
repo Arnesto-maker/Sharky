@@ -1,8 +1,9 @@
 /**
- * Ergonomischer 360-Grad-Virtual-Joystick für den linken Daumen auf Touch-Geräten (ohne addEventListener).
+ * Touch adapter and knob view for the 360-degree joystick: writes to Controller and mirrors its single source.
  */
 class VirtualJoystick {
   padElement = null;
+  controller = null;
   activePointerId = null;
   dx = 0;
   dy = 0;
@@ -12,16 +13,18 @@ class VirtualJoystick {
   deadzoneRatio = 0.14;
 
   /**
-   * Bindet den Joystick optional an das DOM-Element hud-touch-joystick.
-   * @param {HTMLElement|null} [padElement=null] - Äußeres Joystick-Pad-Element.
+   * Optionally binds the joystick to the hud-touch-joystick DOM element and central Controller.
+   * @param {HTMLElement|null} [padElement=null] - Outer joystick pad element.
+   * @param {Controller|null} [controller=null] - Central single-source-of-truth instance.
    */
-  constructor(padElement = null) {
+  constructor(padElement = null, controller = null) {
     this.padElement = padElement;
+    this.controller = controller;
     this.bindPadEvents();
   }
 
   /**
-   * Verdrahtet Pointer-Handler direkt über Eigenschaften ohne addEventListener.
+   * Wires pointer handlers directly via element properties without addEventListener.
    * @returns {void}
    */
   bindPadEvents() {
@@ -33,8 +36,8 @@ class VirtualJoystick {
   }
 
   /**
-   * Aktiviert den 360-Grad-Joystick beim Aufsetzen des linken Daumens und sperrt Canvas-Bubbling.
-   * @param {PointerEvent} event - Browser-Pointer-Ereignis.
+   * Activates the 360-degree joystick on left-thumb press and blocks canvas bubbling.
+   * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerDown(event) {
@@ -49,8 +52,8 @@ class VirtualJoystick {
   }
 
   /**
-   * Aktualisiert Richtungsvektor und Knopflage während der Daumen gezogen wird.
-   * @param {PointerEvent} event - Browser-Pointer-Ereignis.
+   * Updates the direction vector and knob position while dragging the thumb.
+   * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerMove(event) {
@@ -60,8 +63,8 @@ class VirtualJoystick {
   }
 
   /**
-   * Zentriert den Joystick beim Loslassen oder Abbrechen des Daumens sofort wieder auf (0, 0).
-   * @param {PointerEvent} event - Browser-Pointer-Ereignis.
+   * Immediately re-centers the joystick to (0, 0) on thumb release or pointer cancel.
+   * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerUp(event) {
@@ -70,7 +73,7 @@ class VirtualJoystick {
   }
 
   /**
-   * Setzt Vektor, Stärke und visuelle Knob-Position deterministisch auf Ruhestellung zurück.
+   * Resets raw touch values and reports the neutral state to the central controller source.
    * @returns {void}
    */
   reset() {
@@ -79,13 +82,28 @@ class VirtualJoystick {
     this.dy = 0;
     this.strength = 0;
     this.active = false;
-    if (typeof renderJoystickKnobDom === "function") { renderJoystickKnobDom(0, 0, false); }
+    if (this.controller) { this.controller.setTouchVector(0, 0, 0, false); return; }
+    this.syncKnobFromVector(0, 0, 0, false);
   }
 
   /**
-   * Berechnet normierten 360-Grad-Einheitsvektor und geglättete Stärke aus Client-Koordinaten.
-   * @param {number} clientX - Viewport-X-Koordinate.
-   * @param {number} clientY - Viewport-Y-Koordinate.
+   * Computes the effective deflection radius of the joystick pad in CSS pixels.
+   * @returns {number} Active maximum radius in CSS pixels.
+   */
+  getEffectiveRadius() {
+    if (this.padElement && typeof this.padElement.getBoundingClientRect === "function") {
+      const rect = this.padElement.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        return Math.max(24, Math.min(this.maxRadiusPx, rect.width * 0.36));
+      }
+    }
+    return this.maxRadiusPx;
+  }
+
+  /**
+   * Computes the normalized 360-degree unit vector and smoothed strength from client coordinates.
+   * @param {number} clientX - Viewport X coordinate.
+   * @param {number} clientY - Viewport Y coordinate.
    * @returns {void}
    */
   updateFromClientPoint(clientX, clientY) {
@@ -94,46 +112,59 @@ class VirtualJoystick {
     if (!rect || rect.width <= 0 || rect.height <= 0) { return; }
     const ox = clientX - (rect.left + rect.width * 0.5);
     const oy = clientY - (rect.top + rect.height * 0.5);
-    const radius = Math.max(24, Math.min(this.maxRadiusPx, rect.width * 0.36));
-    this.applyOffsetVector(ox, oy, radius);
+    this.applyOffsetVector(ox, oy, this.getEffectiveRadius());
   }
 
   /**
-   * Klemmt den Daumen-Versatz auf den Maximalradius und aktualisiert Deadzone sowie Knob-DOM.
-   * @param {number} ox - Horizontaler Abstand zur Pad-Mitte.
-   * @param {number} oy - Vertikaler Abstand zur Pad-Mitte.
-   * @param {number} radius - Maximaler Ausschlagradius in CSS-Pixeln.
+   * Clamps thumb offset to the max radius and feeds the central controller source.
+   * @param {number} ox - Horizontal distance from pad center.
+   * @param {number} oy - Vertical distance from pad center.
+   * @param {number} radius - Maximum deflection radius in CSS pixels.
    * @returns {void}
    */
   applyOffsetVector(ox, oy, radius) {
     const dist = Math.hypot(ox, oy);
-    const clamped = Math.min(dist, radius);
-    const ratio = clamped / radius;
-    if (dist <= 0.001 || ratio <= this.deadzoneRatio) {
-      this.applyDeadzoneState(ox * 0.5, oy * 0.5);
-      return;
-    }
-    this.dx = ox / dist;
-    this.dy = oy / dist;
-    this.strength = Math.min(1, (ratio - this.deadzoneRatio) / (1 - this.deadzoneRatio));
+    const ratio = Math.min(dist, radius) / radius;
+    if (dist <= 0.001 || ratio <= this.deadzoneRatio) { this.applyDeadzoneState(ox * 0.5, oy * 0.5); return; }
+    let sens = 1;
+    if (typeof getMouseSensitivityRatio === "function") { sens = getMouseSensitivityRatio(); }
+    this.dx = ox / dist; this.dy = oy / dist;
+    this.strength = Math.min(1, ((ratio - this.deadzoneRatio) / (1 - this.deadzoneRatio)) * sens);
     this.active = true;
-    if (typeof renderJoystickKnobDom === "function") { renderJoystickKnobDom(this.dx * clamped, this.dy * clamped, true); }
+    if (this.controller) { this.controller.setTouchVector(this.dx, this.dy, this.strength, true); return; }
+    this.syncKnobFromVector(this.dx, this.dy, this.strength, true);
   }
 
   /**
-   * Hält den Richtungsvektor innerhalb der Deadzone neutral bei sanfter Knob-Rückmeldung.
-   * @param {number} kx - Gedämpfter Knob-Versatz X.
-   * @param {number} ky - Gedämpfter Knob-Versatz Y.
+   * Keeps the direction vector neutral inside the deadzone with subtle knob feedback.
+   * @param {number} kx - Damped knob offset X.
+   * @param {number} ky - Damped knob offset Y.
    * @returns {void}
    */
   applyDeadzoneState(kx, ky) {
     this.dx = 0; this.dy = 0; this.strength = 0; this.active = false;
+    if (this.controller) { this.controller.setTouchVector(0, 0, 0, false); }
     if (typeof renderJoystickKnobDom === "function") { renderJoystickKnobDom(kx, ky, true); }
   }
 
   /**
-   * Liefert den aktuellen normierten Richtungsdeskriptor für Controller.getNormalizedDirection.
-   * @returns {{dx: number, dy: number, strength: number, active: boolean}} Normierter Richtungsvektor.
+   * Projects the canonical controller direction vector (keyboard, touch, or pointer) onto the knob.
+   * @param {number} dx - Normalized X direction in [-1, 1].
+   * @param {number} dy - Normalized Y direction in [-1, 1].
+   * @param {number} strength - Active strength in [0, 1].
+   * @param {boolean} active - True while any input source is actively steering.
+   * @returns {void}
+   */
+  syncKnobFromVector(dx, dy, strength, active) {
+    const mag = Math.max(0, Math.min(1, strength)) * this.getEffectiveRadius();
+    if (typeof renderJoystickKnobDom === "function") {
+      renderJoystickKnobDom(dx * mag, dy * mag, Boolean(active));
+    }
+  }
+
+  /**
+   * Returns the current normalized direction descriptor for Controller.getNormalizedDirection.
+   * @returns {{dx: number, dy: number, strength: number, active: boolean}} Normalized direction vector.
    */
   getDirection() {
     return { dx: this.dx, dy: this.dy, strength: this.strength, active: this.active };

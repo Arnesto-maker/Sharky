@@ -79,7 +79,7 @@
                   <span id="hud-veil-slap" class="hud-skill-veil" aria-hidden="true"></span>
                   <span id="hud-fill-slap" class="hud-skill-fill" aria-hidden="true"></span>
                 </button>
-                <span class="hud-skill-key">SPC</span>
+                <span id="hud-key-slap" class="hud-skill-key">SPC</span>
               </div>
               <div class="hud-arc-slot hud-arc-slot--dash">
                 <button type="button" id="hud-skill-dash" class="hud-skill-tile" aria-label="Dash" onclick="triggerHudSkillAction('dash')">
@@ -87,7 +87,7 @@
                   <span id="hud-veil-dash" class="hud-skill-veil" aria-hidden="true"></span>
                   <span id="hud-fill-dash" class="hud-skill-fill" aria-hidden="true"></span>
                 </button>
-                <span class="hud-skill-key">Q</span>
+                <span id="hud-key-dash" class="hud-skill-key">Q</span>
               </div>
               <div class="hud-arc-slot hud-arc-slot--range">
                 <button type="button" id="hud-skill-range" class="hud-skill-tile hud-skill-tile--mode-stun" aria-label="Projectile attack: STUN" onclick="triggerHudSkillAction('range')">
@@ -96,9 +96,9 @@
                   <span id="hud-fill-range" class="hud-skill-fill" aria-hidden="true"></span>
                 </button>
                 <span id="hud-ammo-badge" class="hud-ammo-pill d-none" aria-label="Poison count">0</span>
-                <span class="hud-skill-key">E</span>
+                <span id="hud-key-range" class="hud-skill-key">E</span>
                 <button type="button" id="hud-shift-hint" class="hud-shift-hint d-none" aria-label="Switch projectile type (Shift)" onclick="triggerHudSkillAction('cycleMode')">
-                  <span>SHIFT</span>
+                  <span id="hud-key-cycle">SHIFT</span>
                   <svg class="hud-paren-svg" viewBox="0 0 18 18" aria-hidden="true">
                     <path d="M 6.5 15 A 6.5 6.5 0 0 1 6.5 3" />
                     <path d="M 3.8 4.8 L 6.6 2.8 L 7.6 5.8" />
@@ -147,10 +147,10 @@
                 <span class="hud-skill-key">U</span>
               </div>
               <div class="hud-menu-slot">
-                <button type="button" id="hud-pause-btn" class="hud-menu-orb" aria-label="Open pause menu (Escape)" onclick="togglePauseOverlay()">
+                <button type="button" id="hud-pause-btn" class="hud-menu-orb" aria-label="Open pause menu (Tab)" onclick="togglePauseOverlay()">
                   <img class="hud-menu-icon" src="assets/hud/icons/menu/pause.png" alt="" />
                 </button>
-                <span class="hud-skill-key">ESC</span>
+                <span class="hud-skill-key">TAB</span>
               </div>
             </div>
           </div>
@@ -317,8 +317,14 @@
 
         <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
           <div class="ingame-frame-card" onclick="stopPauseCardEvent(event)">
-            <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
-            <div class="ingame-frame-menu">
+            <header class="pause-frame-header">
+              <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
+              <div class="pause-tab-strip" role="tablist" aria-label="Settings categories">
+                <button type="button" id="pause-tab-audio" class="pause-tab-btn pause-tab-btn--active" role="tab" aria-selected="true" onclick="switchPauseTab('audio')">AUDIO &amp; DISPLAY</button>
+                <button type="button" id="pause-tab-controls" class="pause-tab-btn" role="tab" aria-selected="false" onclick="switchPauseTab('controls')">CONTROLS</button>
+              </div>
+            </header>
+            <div id="pause-panel-audio" class="ingame-frame-menu">
               <div class="audio-row">
                 <div class="audio-row-head">
                   <label class="audio-label" for="music-volume-slider">Music</label>
@@ -351,6 +357,37 @@
                   </button>
                 </div>
               </div>
+            </div>
+            <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings">
+              <div class="mouse-mode-row">
+                <div class="audio-row-head">
+                  <span id="mouse-mode-toggle-label" class="audio-label">Mouse Mode</span>
+                  <button type="button" id="mouse-mode-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="mouse-mode-toggle-label" onclick="toggleMouseModeControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="audio-row-head">
+                  <span id="mouse-cursor-toggle-label" class="audio-label">Cursor</span>
+                  <button type="button" id="mouse-cursor-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-labelledby="mouse-cursor-toggle-label" onclick="toggleMouseCursorControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <button type="button" id="pause-keybind-reset" class="keybind-reset-btn" onclick="resetControllerKeyBindings()">RESET DEFAULTS</button>
+              </div>
+              <div class="audio-slider-row">
+                <label class="audio-label" for="mouse-sensitivity-slider">Sensitivity</label>
+                <input id="mouse-sensitivity-slider" class="audio-slider" type="range" min="25" max="200" step="5" value="100" aria-label="Mouse sensitivity" oninput="handleMouseSensitivityInput(this)" />
+                <span id="mouse-sensitivity-percent" class="audio-percent">100%</span>
+              </div>
+              <p id="pause-keybind-status" class="keybind-status" role="status" aria-live="polite">Click MAIN or ALT to rebind (ESC cancels)</p>
+              <div class="keybind-head-row" aria-hidden="true">
+                <span class="keybind-col-head">ACTION</span>
+                <div class="keybind-slots">
+                  <span class="keybind-col-slot">MAIN</span>
+                  <span class="keybind-col-slot">ALT</span>
+                </div>
+              </div>
+              <div id="pause-keybind-list" class="keybind-grid"></div>
             </div>
             <button type="button" id="pause-continue-btn" class="ingame-frame-continue" onclick="closePauseOverlay()">Tap / Enter / Click = Continue</button>
           </div>
@@ -407,6 +444,7 @@
     <script src="js/engine/collisionManager.class.js"></script>
     <script src="js/engine/corpseLevelingSystem.class.js"></script>
     <script src="js/engine/combatManager.class.js"></script>
+    <script src="js/engine/viewportManager.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/template.js"></script>
     <script src="js/appFunctions/data.js"></script>

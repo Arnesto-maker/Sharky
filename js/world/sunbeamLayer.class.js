@@ -45,7 +45,7 @@ class SunbeamLayer extends DrawableObject {
   buildRibbonTiles(group, startShift) {
     const list = [];
     const span = this.canvasWidth;
-    const maxX = this.worldWidth + span;
+    const maxX = this.worldWidth + span * 2;
     let index = 0;
     for (let x = -span - startShift; x <= maxX; x += span) {
       const path = this.IMAGE_PATHS[index % this.IMAGE_PATHS.length];
@@ -122,7 +122,7 @@ class SunbeamLayer extends DrawableObject {
    */
   isTileOnScreen(tileX, totalShift) {
     const screenX = tileX + totalShift;
-    return screenX + this.width > 0 && screenX < this.canvasWidth;
+    return screenX + this.width > 0 && screenX < DrawableObject.viewportWidth;
   }
 
   /**

@@ -1,5 +1,5 @@
 /**
- * Verwaltet das dynamische Boss-Fight-HUD (Bubble-Armor-Layer vor Rot-HP, ms-Timer, Icons & +15.000 Bonus).
+ * Manages the dynamic boss fight HUD (bubble armor layer over red HP, ms timer, icons, and +15,000 bonus).
  */
 class BossHud {
   active = false;
@@ -16,17 +16,17 @@ class BossHud {
   stunSec = 0;
 
   /**
-   * Initialisiert das Boss-HUD im Normalspiel versteckt (display: none).
+   * Initializes the boss HUD hidden during normal gameplay (display: none).
    */
   constructor() {
     this.syncDom();
   }
 
   /**
-   * Aktiviert den Bosskampf mit Bubble-Armor-Schicht über den vollen roten HP und +15.000 Bonus.
-   * @param {string} [name="PREDATOR BOSS"] - Zentrierter Anzeigename des Endbosses.
-   * @param {number} [maxHp=300] - Maximale rote Boss-HP unter der Rüstung.
-   * @param {number} [maxArmor=150] - Maximale Bubble-Armor-Schicht vor dem roten Balken.
+   * Activates the boss fight with a bubble armor layer over full red HP and a +15,000 bonus.
+   * @param {string} [name="PREDATOR BOSS"] - Centered display name of the final boss.
+   * @param {number} [maxHp=300] - Maximum red boss HP underneath the armor.
+   * @param {number} [maxArmor=150] - Maximum bubble armor layer over the red bar.
    * @returns {void}
    */
   activate(name = "PREDATOR BOSS", maxHp = 300, maxArmor = 150) {
@@ -40,9 +40,9 @@ class BossHud {
   }
 
   /**
-   * Setzt maximale und aktuelle Bubble-Armor- sowie Rot-HP-Werte deterministisch zurück.
-   * @param {number} maxHp - Maximale rote HP.
-   * @param {number} maxArmor - Maximale Bubble-Armor.
+   * Deterministically resets maximum and current bubble armor and red HP values.
+   * @param {number} maxHp - Maximum red HP.
+   * @param {number} maxArmor - Maximum bubble armor.
    * @returns {void}
    */
   resetVitals(maxHp, maxArmor) {
@@ -54,7 +54,7 @@ class BossHud {
   }
 
   /**
-   * Deaktiviert das Boss-HUD und stellt 100 % Opacity auf den Menü-Orbs wieder her.
+   * Deactivates the boss HUD and restores 100% opacity on the menu orbs.
    * @returns {void}
    */
   deactivate() {
@@ -65,8 +65,8 @@ class BossHud {
   }
 
   /**
-   * Schaltet die [F9]-Live-Vorschau des Boss-HUDs mit 52 % Bubble-Armor über Rot-HP um.
-   * @returns {boolean} Neuer Aktiv-Status des Boss-HUDs.
+   * Toggles the [F9] live preview of the boss HUD with 52% bubble armor over red HP.
+   * @returns {boolean} New active state of the boss HUD.
    */
   togglePreview() {
     if (this.active) {
@@ -83,9 +83,9 @@ class BossHud {
   }
 
   /**
-   * Verarbeitet Debug-Instrument-Aktionen (Toggle, Treffer auf Bubble-Armor/HP, Status-Icons).
-   * @param {string} action - Aktionsschlüssel ("toggleBossHud", "bossHit" oder "bossDebuff").
-   * @returns {boolean} True wenn eine Boss-Aktion ausgeführt wurde.
+   * Handles debug tool actions (toggle, hit on bubble armor/HP, status icons).
+   * @param {string} action - Action key ("toggleBossHud", "bossHit", or "bossDebuff").
+   * @returns {boolean} True if a boss action was executed.
    */
   runDebugAction(action) {
     if (action === "toggleBossHud") { this.togglePreview(); return true; }
@@ -95,8 +95,8 @@ class BossHud {
   }
 
   /**
-   * Wendet einen Testtreffer an (schält erst Bubble-Armor ab, danach Rot-HP, Reset bei 0).
-   * @param {number} amount - Schadenswert.
+   * Applies a test hit (strips bubble armor first, then red HP, resetting at 0).
+   * @param {number} amount - Damage amount.
    * @returns {void}
    */
   applyPreviewHit(amount) {
@@ -109,7 +109,7 @@ class BossHud {
   }
 
   /**
-   * Aktiviert Poison- und Stun-Status-Icons gleichzeitig für die Live-Vorschau.
+   * Activates poison and stun status icons simultaneously for the live preview.
    * @returns {void}
    */
   applyPreviewDebuff() {
@@ -120,8 +120,8 @@ class BossHud {
   }
 
   /**
-   * Absorbiert Schaden zuerst in der Bubble-Armor-Schicht und zieht nur Überschuss von Rot-HP ab.
-   * @param {number} amount - Eingehender Schadenswert.
+   * Absorbs damage in the bubble armor layer first and subtracts only overflow from red HP.
+   * @param {number} amount - Incoming damage amount.
    * @returns {void}
    */
   applyDamage(amount) {
@@ -136,9 +136,9 @@ class BossHud {
   }
 
   /**
-   * Setzt die Restdauer eines Boss-Status-Icons (Poison oder Stun).
-   * @param {string} kind - Statusart ("poison" oder "stun").
-   * @param {number} durationSec - Wirkungsdauer in Sekunden.
+   * Sets the remaining duration of a boss status icon (poison or stun).
+   * @param {string} kind - Status type ("poison" or "stun").
+   * @param {number} durationSec - Effect duration in seconds.
    * @returns {void}
    */
   applyStatus(kind, durationSec) {
@@ -147,8 +147,8 @@ class BossHud {
   }
 
   /**
-   * Aktualisiert ms-Timer, Ghost-Damage-Dämpfung, Status-Timer und sinkenden +15.000 Bonus.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Updates the ms timer, ghost damage damping, status timers, and decaying +15,000 bonus.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   update(dtSec) {
@@ -163,8 +163,8 @@ class BossHud {
   }
 
   /**
-   * Berechnet den aktuell verbleibenden Zeitbonus ab +15.000 Punkten.
-   * @returns {number} Aktueller ganzzahliger Boss-Bonus >= 0.
+   * Calculates the currently remaining time bonus starting from +15,000 points.
+   * @returns {number} Current integer boss bonus >= 0.
    */
   getCurrentBonus() {
     const decayed = (this.elapsedMs / 1000) * this.bonusDecayPerSec;
@@ -172,9 +172,9 @@ class BossHud {
   }
 
   /**
-   * Formatiert die verstrichene Kampfzeit deterministisch als MM:SS.mmm.
-   * @param {number} totalMs - Gesamtzeit in Millisekunden.
-   * @returns {string} Formatierte Zeitzeichenkette (z. B. "01:14.285").
+   * Deterministically formats the elapsed fight time as MM:SS.mmm.
+   * @param {number} totalMs - Total time in milliseconds.
+   * @returns {string} Formatted time string (e.g. "01:14.285").
    */
   formatTimeMs(totalMs) {
     const safe = Math.max(0, Math.floor(totalMs));
@@ -185,10 +185,10 @@ class BossHud {
   }
 
   /**
-   * Füllt eine positive Ganzzahl links mit Nullen auf die gewünschte Stellenanzahl auf.
-   * @param {number} value - Positive Ganzzahl.
-   * @param {number} digits - Zielstellenanzahl (2 oder 3).
-   * @returns {string} Null-gefüllter Zahlenstring.
+   * Left-pads a positive integer with zeros to the desired digit count.
+   * @param {number} value - Positive integer.
+   * @param {number} digits - Target digit count (2 or 3).
+   * @returns {string} Zero-padded number string.
    */
   padInt(value, digits) {
     let text = String(value);
@@ -197,8 +197,8 @@ class BossHud {
   }
 
   /**
-   * Erzeugt das normierte Ansichtsmodell inklusive armorPct für renderBossHudDom.
-   * @returns {Object} Aktueller Darstellungszustand des Boss-HUDs.
+   * Builds the normalized view model including armorPct for renderBossHudDom.
+   * @returns {Object} Current display state of the boss HUD.
    */
   buildViewState() {
     const hpPct = Math.max(0, Math.min(100, Math.round((this.hp / this.maxHp) * 100)));
@@ -212,7 +212,7 @@ class BossHud {
   }
 
   /**
-   * Übergibt den aktuellen Boss-HUD-Zustand lose an render.js und ui.js.
+   * Loosely passes the current boss HUD state to render.js and ui.js.
    * @returns {void}
    */
   syncDom() {

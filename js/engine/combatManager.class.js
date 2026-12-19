@@ -1,5 +1,5 @@
 /**
- * Orchestriert Fin-Slap, Range-Projektile (STUN/POISON/DEATHLY), Dash-Rammen und Kadaver-Leveling.
+ * Orchestrates Fin Slap, ranged projectiles (STUN/POISON/DEATHLY), dash ramming, and corpse leveling.
  */
 class CombatManager {
   world = null;
@@ -17,11 +17,11 @@ class CombatManager {
   lastModeKey = 0;
 
   /**
-   * Initialisiert den CombatManager mit Welt-, HUD-, Audio-, Haptik- und Kadaver-Komposition.
-   * @param {World} world - Aktive Spielwelt mit Spawner und Barrieren.
-   * @param {PlayerHud|null} [hud=null] - Komponierte PlayerHud-Instanz.
-   * @param {AudioManager|null} [audioManager=null] - Komponierter AudioManager.
-   * @param {HapticManager|null} [hapticManager=null] - Komponierter HapticManager.
+   * Initializes CombatManager with composed world, HUD, audio, haptic, and corpse systems.
+   * @param {World} world - Active game world with spawner and barriers.
+   * @param {PlayerHud|null} [hud=null] - Composed PlayerHud instance.
+   * @param {AudioManager|null} [audioManager=null] - Composed AudioManager.
+   * @param {HapticManager|null} [hapticManager=null] - Composed HapticManager.
    */
   constructor(world, hud = null, audioManager = null, hapticManager = null) {
     this.world = world;
@@ -34,11 +34,11 @@ class CombatManager {
   }
 
   /**
-   * Führt einen deterministischen Kampf-Tick für Eingaben, Projektile, Kadaver und HUD aus.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Controller} controller - Aktiver Eingabe-Controller.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Executes one deterministic combat tick for inputs, projectiles, corpses, and HUD.
+   * @param {Character} char - Playable Sharky.
+   * @param {Controller} controller - Active input controller.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   stepCombat(char, controller, dtSec, nowMs) {
@@ -50,13 +50,14 @@ class CombatManager {
   }
 
   /**
-   * Verarbeitet flankengesteuerte Projektil-Wechsel über Shift sowie Direktwahl 1/2/3.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Controller} controller - Aktiver Eingabe-Controller.
+   * Processes edge-triggered projectile mode cycling via Shift and direct selection via 1/2/3.
+   * @param {Character} char - Playable Sharky.
+   * @param {Controller} controller - Active input controller.
    * @returns {void}
    */
   stepModeSwitch(char, controller) {
-    const freshShift = Boolean(controller.cycleMode) && !this.cycleModeWasHeld;
+    const pulsed = typeof controller.consumeAction === "function" && controller.consumeAction("cycleMode");
+    const freshShift = (Boolean(controller.cycleMode) && !this.cycleModeWasHeld) || pulsed;
     this.cycleModeWasHeld = Boolean(controller.cycleMode);
     if (freshShift) { this.cycleUnlockedRangeMode(char); }
     const key = controller.modeKey || 0;
@@ -69,8 +70,8 @@ class CombatManager {
   }
 
   /**
-   * Schaltet zyklisch durch alle freigeschalteten Projektil-Arten (STUN -> POISON -> DEATHLY).
-   * @param {Character} char - Spielbarer Sharky.
+   * Cycles through all unlocked projectile modes (STUN -> POISON -> DEATHLY).
+   * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   cycleUnlockedRangeMode(char) {
@@ -83,15 +84,17 @@ class CombatManager {
   }
 
   /**
-   * Prüft flankengesteuerte Auslöser für FIN SLAP (Space) und RANGE (E).
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Controller} controller - Aktiver Eingabe-Controller.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Checks edge-triggered inputs for FIN SLAP (Space) and RANGE (E).
+   * @param {Character} char - Playable Sharky.
+   * @param {Controller} controller - Active input controller.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   stepSkillInputs(char, controller, nowMs) {
-    const freshSlap = Boolean(controller.finSlap) && !this.finSlapWasHeld;
-    const freshRange = Boolean(controller.range) && !this.rangeWasHeld;
+    const pSlap = typeof controller.consumeAction === "function" && controller.consumeAction("finSlap");
+    const pRange = typeof controller.consumeAction === "function" && controller.consumeAction("range");
+    const freshSlap = (Boolean(controller.finSlap) && !this.finSlapWasHeld) || pSlap;
+    const freshRange = (Boolean(controller.range) && !this.rangeWasHeld) || pRange;
     this.finSlapWasHeld = Boolean(controller.finSlap);
     this.rangeWasHeld = Boolean(controller.range);
     if (char.isDead || char.isStunned()) { return; }
@@ -100,10 +103,10 @@ class CombatManager {
   }
 
   /**
-   * Führt FIN SLAP (2 % Stamina) aus: 0 % gegen Ungestunnte, Sofort-Tod gegen gestunnte Normale.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
-   * @returns {boolean} True wenn der Schlag ausgelöst wurde.
+   * Executes FIN SLAP (2% stamina): 0% damage vs unstunned, instant kill vs stunned regular enemies.
+   * @param {Character} char - Playable Sharky.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when the slap was triggered.
    */
   executeFinSlap(char, nowMs) {
     if (char.finSlapCooldownSec > 0 || !char.consumeStamina(CombatConfig.FIN_SLAP_STAMINA)) {
@@ -117,9 +120,9 @@ class CombatManager {
   }
 
   /**
-   * Berechnet die gespiegelte Fin-Slap-Hitbox direkt vor Sharkys Maul (0.8 SL bis 1.2 SL).
-   * @param {Character} char - Spielbarer Sharky.
-   * @returns {{left: number, right: number, top: number, bottom: number}} Fin-Slap-AABB.
+   * Computes the mirrored Fin Slap hitbox directly in front of Sharky's mouth (0.8 SL to 1.2 SL).
+   * @param {Character} char - Playable Sharky.
+   * @returns {{left: number, right: number, top: number, bottom: number}} Fin Slap AABB.
    */
   computeFinSlapBox(char) {
     const mouth = char.getMouthPosition();
@@ -132,11 +135,11 @@ class CombatManager {
   }
 
   /**
-   * Prüft alle Gegner gegen die Fin-Slap-Hitbox und bestraft nur gestunnte Ziele.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {{left: number, right: number, top: number, bottom: number}} box - Fin-Slap-AABB.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
-   * @returns {number} Anzahl wirksamer Treffer.
+   * Tests all enemies against the Fin Slap hitbox and affects only stunned targets.
+   * @param {Character} char - Playable Sharky.
+   * @param {{left: number, right: number, top: number, bottom: number}} box - Fin Slap AABB.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {number} Count of effective hits.
    */
   evaluateFinSlapHits(char, box, nowMs) {
     const enemies = this.world.spawner.getAllEnemies();
@@ -151,10 +154,10 @@ class CombatManager {
   }
 
   /**
-   * Wendet Sofort-Tod auf gestunnte Normalgegner oder skalierten 150-Basis-Schaden auf Bosse an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Enemy} enemy - Getroffener gestunnter Gegner.
-   * @param {number} nowMs - Aktuelle Simulationszeit in Millisekunden.
+   * Applies instant defeat to stunned regular enemies or scaled 150-base damage to bosses.
+   * @param {Character} char - Playable Sharky.
+   * @param {Enemy} enemy - Hit stunned enemy.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
    * @returns {void}
    */
   applyFinSlapToStunned(char, enemy, nowMs) {
@@ -167,9 +170,9 @@ class CombatManager {
   }
 
   /**
-   * Erzeugt den gerichteten Meshy Fin-Slap-Wasserschlag-VFX am Mittelpunkt des Gegners.
-   * @param {Enemy} enemy - Getroffener Gegner.
-   * @param {number} dirX - Horizontale Schlagrichtung (+1 oder -1).
+   * Spawns the directional Meshy Fin Slap water-strike VFX at the enemy's center.
+   * @param {Enemy} enemy - Hit enemy.
+   * @param {number} dirX - Horizontal strike direction (+1 or -1).
    * @returns {void}
    */
   spawnFinSlapVfx(enemy, dirX) {
@@ -179,9 +182,9 @@ class CombatManager {
   }
 
   /**
-   * Feuert ein Range-Projektil im aktiven Modus (STUN, POISON mit Ammo-Check oder DEATHLY) ab.
-   * @param {Character} char - Spielbarer Sharky.
-   * @returns {boolean} True wenn ein Projektil erzeugt wurde.
+   * Fires a ranged projectile in the active mode (STUN, POISON with ammo check, or DEATHLY).
+   * @param {Character} char - Playable Sharky.
+   * @returns {boolean} True when a projectile was spawned.
    */
   executeRangeShot(char) {
     const mode = char.activeRangeMode;
@@ -195,9 +198,9 @@ class CombatManager {
   }
 
   /**
-   * Startet die passende Blasen-Animation, spielt Schuss-SFX und legt das Projektil an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {string} mode - Aktiver Projektil-Modus ("STUN", "POISON" oder "DEATHLY").
+   * Triggers the matching bubble animation, plays shoot SFX, and spawns the projectile.
+   * @param {Character} char - Playable Sharky.
+   * @param {string} mode - Active projectile mode ("STUN", "POISON", or "DEATHLY").
    * @returns {void}
    */
   spawnRangeProjectile(char, mode) {
@@ -211,9 +214,9 @@ class CombatManager {
   }
 
   /**
-   * Bewegt aktive Projektile, prüft Barrieren sowie Gegner-Treffer und räumt inaktive ab.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
+   * Advances active projectiles, checks barrier and enemy hits, and removes inactive entries.
+   * @param {Character} char - Playable Sharky.
+   * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepProjectiles(char, dtSec) {
@@ -228,10 +231,10 @@ class CombatManager {
   }
 
   /**
-   * Prüft ein Projektil gegen alle aktiven Gegner und wendet STUN, POISON oder DEATHLY an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Projectile} proj - Aktives Spieler-Projektil.
-   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
+   * Tests one projectile against all active enemies and applies STUN, POISON, or DEATHLY.
+   * @param {Character} char - Playable Sharky.
+   * @param {Projectile} proj - Active player projectile.
+   * @param {Array<Enemy>} enemies - Active enemy list.
    * @returns {void}
    */
   checkProjectileEnemyHit(char, proj, enemies) {
@@ -246,10 +249,10 @@ class CombatManager {
   }
 
   /**
-   * Wendet die exakte Modus-Wirkung eines Projektil-Treffers auf den getroffenen Gegner an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {string} mode - Projektil-Modus ("STUN", "POISON" oder "DEATHLY").
-   * @param {Enemy} enemy - Getroffener Gegner.
+   * Applies the exact mode effect of a projectile impact to the hit enemy.
+   * @param {Character} char - Playable Sharky.
+   * @param {string} mode - Projectile mode ("STUN", "POISON", or "DEATHLY").
+   * @param {Enemy} enemy - Hit enemy.
    * @returns {void}
    */
   applyProjectileImpact(char, mode, enemy) {
@@ -264,9 +267,9 @@ class CombatManager {
   }
 
   /**
-   * Wendet POISON-Soforttod bei Normalgegnern oder Direkt- + DoT-Schaden bei Bossen an.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Enemy} enemy - Getroffener Gegner.
+   * Applies instant POISON defeat to regular enemies or direct + DoT damage to bosses.
+   * @param {Character} char - Playable Sharky.
+   * @param {Enemy} enemy - Hit enemy.
    * @returns {void}
    */
   applyPoisonImpact(char, enemy) {
@@ -277,10 +280,10 @@ class CombatManager {
   }
 
   /**
-   * Verarbeitet Sharky-Gegner-Kontakt: Dash-Rammen, Bubble-Armor-Kollision (Armor weniger + Stun) oder HP-Schaden.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Enemy} enemy - Kollidierender Gegner.
-   * @returns {string} Ergebnis-Token ("DASH_RAM", "ARMOR_BLOCK", "ARMOR_POP", "DAMAGED", "DEAD" oder "NONE").
+   * Handles Sharky-vs-enemy contact: dash ram, Bubble Armor soak + stun, or HP damage.
+   * @param {Character} char - Playable Sharky.
+   * @param {Enemy} enemy - Colliding enemy.
+   * @returns {string} Outcome token ("DASH_RAM", "ARMOR_BLOCK", "ARMOR_POP", "DAMAGED", "DEAD", or "NONE").
    */
   handleSharkyContact(char, enemy) {
     if (enemy.isStunned()) { return "NONE"; }
@@ -297,9 +300,9 @@ class CombatManager {
   }
 
   /**
-   * Löst bei 0 HP die passende finale Todesanimation (Elektro oder Gift) auf Sharky aus.
-   * @param {Character} char - Spielbarer Sharky.
-   * @param {Enemy} enemy - Letzter schädigender Gegner.
+   * Triggers the matching final death animation (electric or poison) on Sharky at 0 HP.
+   * @param {Character} char - Playable Sharky.
+   * @param {Enemy} enemy - Last damaging enemy.
    * @returns {void}
    */
   triggerDeathAnimation(char, enemy) {
@@ -311,9 +314,9 @@ class CombatManager {
   }
 
   /**
-   * Delegiert Kadaver-Erzeugung mit optionalem Rückstoß und Drops an CorpseLevelingSystem.
-   * @param {Enemy} enemy - Besiegter Gegner.
-   * @param {number} [knockDirX=0] - Horizontale Fin-Slap-Schlagrichtung (+1, -1 oder 0).
+   * Delegates corpse spawning with optional knockback and drops to CorpseLevelingSystem.
+   * @param {Enemy} enemy - Defeated enemy.
+   * @param {number} [knockDirX=0] - Horizontal Fin Slap strike direction (+1, -1, or 0).
    * @returns {void}
    */
   defeatEnemy(enemy, knockDirX = 0) {
@@ -321,9 +324,9 @@ class CombatManager {
   }
 
   /**
-   * Prüft eine AABB auf Überschneidung mit beliebigen Felsen-Barrieren der Spielwelt.
-   * @param {{left: number, right: number, top: number, bottom: number}} box - Zu prüfende AABB.
-   * @returns {boolean} True bei Kollision mit einer Barriere.
+   * Tests whether an AABB overlaps any solid rock barrier in the world.
+   * @param {{left: number, right: number, top: number, bottom: number}} box - AABB to test.
+   * @returns {boolean} True on barrier collision.
    */
   hitsAnyBarrier(box) {
     const barriers = this.world.barriers;
@@ -337,18 +340,18 @@ class CombatManager {
   }
 
   /**
-   * Führt einen allokationsfreien 2D-AABB-Überschneidungstest zweier Rechtecke aus.
-   * @param {{left: number, right: number, top: number, bottom: number}} a - Erstes Rechteck.
-   * @param {{left: number, right: number, top: number, bottom: number}} b - Zweites Rechteck.
-   * @returns {boolean} True bei Überlappung.
+   * Performs a zero-allocation 2D AABB overlap test between two rectangles.
+   * @param {{left: number, right: number, top: number, bottom: number}} a - First rectangle.
+   * @param {{left: number, right: number, top: number, bottom: number}} b - Second rectangle.
+   * @returns {boolean} True when overlapping.
    */
   isBoxOverlap(a, b) {
     return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   }
 
   /**
-   * Synchronisiert HP, Stamina, EXP, Bubble Armor und Kampf-HUD-Daten mit PlayerHud.
-   * @param {Character} char - Spielbarer Sharky.
+   * Synchronizes HP, stamina, EXP, Bubble Armor, and combat HUD state with PlayerHud.
+   * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   syncHudVitals(char) {
@@ -363,8 +366,8 @@ class CombatManager {
   }
 
   /**
-   * Spielt einen deterministischen Kampf-Ton über den komponierten AudioManager.
-   * @param {string} kind - Klangschlüssel ("finSlap" oder "shoot").
+   * Plays a deterministic combat tone through the composed AudioManager.
+   * @param {string} kind - Sound key ("finSlap" or "shoot").
    * @returns {void}
    */
   playTone(kind) {
@@ -374,10 +377,10 @@ class CombatManager {
   }
 
   /**
-   * Zeichnet alle aktiven Kadaver, Projektile und Level-Up-Schockwellen im Canvas-Vordergrund.
-   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
-   * @param {number} camX - Aktiver Kamera-X-Versatz.
-   * @param {number} alpha - Sub-Frame-Interpolationsfaktor.
+   * Draws all active corpses, projectiles, and level-up shockwaves in the canvas foreground.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} camX - Active camera X offset.
+   * @param {number} alpha - Sub-frame interpolation factor.
    * @returns {void}
    */
   drawCombatLayer(ctx, camX, alpha) {

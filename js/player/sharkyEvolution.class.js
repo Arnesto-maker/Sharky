@@ -1,5 +1,5 @@
 /**
- * Steuert Sharkys 5-stufige Evolution (Level 1 Gen-Z Reef Sharky bis Level 10 Ur-Megalodon) ueber alle 16 States.
+ * Controls Sharky's 5-stage evolution (Level 1 Reef Sharky to Level 10 Megalodon) across all 16 states.
  */
 class SharkyEvolution {
   static BASE_W = 290;
@@ -18,8 +18,8 @@ class SharkyEvolution {
   stageSprites = {};
 
   /**
-   * Bindet das Evolutionssystem an Character und laedt alle Stufen-Sequenzen in imageCache vor.
-   * @param {Character} owner - Spielbarer Sharky.
+   * Binds the evolution system to Character and preloads all stage sequences into imageCache.
+   * @param {Character} owner - Playable Sharky instance.
    */
   constructor(owner) {
     this.owner = owner;
@@ -28,7 +28,7 @@ class SharkyEvolution {
   }
 
   /**
-   * Registriert fuer die Morph-Stufen 2 bis 5 alle 11 Animations-Sequenzen exakt nach Bestands-Sharky.
+   * Registers all 11 animation sequences for morph stages 2 through 5 matching baseline Sharky.
    * @returns {void}
    */
   registerAllStageCatalogs() {
@@ -39,9 +39,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Erzeugt Basis- (8), Schlaf- (14), Schwimm- (12), Fress- (4) und Fin-Slap-Listen (8) einer Stufe.
-   * @param {string} base - Basisordner der Stufe.
-   * @returns {Object} Katalogobjekt aller Zustands-Frame-Arrays.
+   * Builds idle (8), long-idle (14), swim (12), eat (4), and fin-slap (8) frame lists for one stage.
+   * @param {string} base - Base asset folder for the stage.
+   * @returns {Object} Catalog object mapping state keys to frame arrays.
    */
   buildStageCatalog(base) {
     const r = this.owner;
@@ -57,9 +57,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Ergaenzt Blasen-, Treffer- und Todes-Frame-Listen im Stufenkatalog.
-   * @param {Object} cat - Ziel-Stufenkatalog.
-   * @param {string} base - Basisordner der Stufe.
+   * Attaches bubble, hurt, and death frame lists to the stage catalog.
+   * @param {Object} cat - Target stage catalog.
+   * @param {string} base - Base asset folder for the stage.
    * @returns {void}
    */
   attachCombatCatalogs(cat, base) {
@@ -73,8 +73,8 @@ class SharkyEvolution {
   }
 
   /**
-   * Sammelt alle Evolutions-Sprite-Pfade aller 4 Stufen zum einmaligen Preloading.
-   * @returns {Array<string>} Flache Liste aller Evolutions-PNG-Pfade.
+   * Collects all evolution sprite paths across all four evolved stages for one-time preloading.
+   * @returns {Array<string>} Flat list of all evolution PNG paths.
    */
   getAllEvolutionPaths() {
     const paths = [];
@@ -85,9 +85,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Haengt alle Frame-Pfade eines einzelnen Stufenkatalogs per klassischer for-Schleife an.
-   * @param {Array<string>} out - Ziel-Array fuer Pfade.
-   * @param {Object} cat - Stufenkatalog.
+   * Appends every frame path from a single stage catalog using classic for loops.
+   * @param {Array<string>} out - Target path array.
+   * @param {Object} cat - Stage catalog.
    * @returns {void}
    */
   appendCatalogPaths(out, cat) {
@@ -101,9 +101,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Ermittelt die aktive Morph-Stufe (1 bis 5) fuer ein gegebenes Spielerlevel (1 bis 10).
-   * @param {number} level - Aktuelles Spielerlevel.
-   * @returns {number} Morph-Stufe von 1 bis 5.
+   * Resolves the active morph stage (1 to 5) for a given player level (1 to 10).
+   * @param {number} level - Current player level.
+   * @returns {number} Morph stage from 1 to 5.
    */
   getStageForLevel(level) {
     const clamped = Math.max(1, Math.min(10, Math.round(level || 1)));
@@ -111,17 +111,17 @@ class SharkyEvolution {
   }
 
   /**
-   * Liefert den englischen Kurznamen der aktuellen Evolutionsform fuer HUD und Debug-Anzeige.
-   * @returns {string} Englischer Stufenname.
+   * Returns the short English name of the current evolution form for HUD and debug display.
+   * @returns {string} English stage label.
    */
   getStageLabel() {
     return SharkyEvolution.STAGE_LABELS[this.stage] || "REEF";
   }
 
   /**
-   * Synchronisiert Morph-Stufe, 2025-Koerperproportionen und Hitboxen bei Level-Aenderung.
-   * @param {number} level - Aktuelles Spielerlevel (1 bis 10).
-   * @returns {boolean} True wenn ein sichtbarer Morph-Stufenwechsel ausgeloest wurde.
+   * Synchronizes morph stage, scaled body proportions, and hitboxes on level changes.
+   * @param {number} level - Current player level (1 to 10).
+   * @returns {boolean} True if a visible morph stage change occurred.
    */
   syncToLevel(level) {
     const clamped = Math.max(1, Math.min(10, Math.round(level || 1)));
@@ -139,8 +139,8 @@ class SharkyEvolution {
   }
 
   /**
-   * Skaliert Breite, Hoehe, Hitbox-Offsets und Kollisionsradius zentriert ohne Boden-Clipping.
-   * @param {number} level - Geklemmtes Spielerlevel (1 bis 10).
+   * Scales width, height, hitbox offsets, and collision radius around center without floor clipping.
+   * @param {number} level - Clamped player level (1 to 10).
    * @returns {void}
    */
   applyScaledGeometry(level) {
@@ -157,9 +157,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Passt Hitbox-Raender und Kreiskollisions-Radius proportional zur aktuellen Morph-Groesse an.
-   * @param {number} ws - Horizontaler Wachstumsfaktor.
-   * @param {number} hs - Vertikaler Wachstumsfaktor.
+   * Adjusts hitbox margins and circular collision radius proportionally to the current morph scale.
+   * @param {number} ws - Horizontal scale factor.
+   * @param {number} hs - Vertical scale factor.
    * @returns {void}
    */
   applyScaledOffsets(ws, hs) {
@@ -171,8 +171,8 @@ class SharkyEvolution {
   }
 
   /**
-   * Liest und quittiert ein ausstehendes Morph-Ereignis zum Starten des Evolution-VFX-Bursts.
-   * @returns {boolean} True wenn gerade ein Formwandel stattgefunden hat.
+   * Reads and clears a pending morph event to trigger the evolution VFX burst.
+   * @returns {boolean} True if a form transformation just occurred.
    */
   consumeMorphTrigger() {
     if (!this.morphPending) { return false; }
@@ -181,9 +181,9 @@ class SharkyEvolution {
   }
 
   /**
-   * Synchronisiert Level und ueberschreibt owner.img ab Stufe 2 taktsynchron zu CharacterAnimations.
-   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
-   * @param {number} speed - Aktuelle Schwimmgeschwindigkeit in px/s.
+   * Synchronizes level and overrides owner.img from stage 2 onward in lockstep with CharacterAnimations.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} speed - Current swim speed in px/s.
    * @returns {void}
    */
   stepAndApplySprite(dtSec, speed) {
@@ -199,10 +199,10 @@ class SharkyEvolution {
   }
 
   /**
-   * Ordnet einen CharacterAnimations-Basis- oder Angriffs-State der passenden Stufen-Frame-Liste zu.
-   * @param {Object} cat - Aktiver Stufenkatalog.
-   * @param {string} state - Aktiver CharacterAnimations-State-Key.
-   * @returns {Array<string>} Geordnete PNG-Pfadliste fuer diesen Zustand.
+   * Maps a CharacterAnimations base or attack state key to the matching stage frame list.
+   * @param {Object} cat - Active stage catalog.
+   * @param {string} state - Active CharacterAnimations state key.
+   * @returns {Array<string>} Ordered PNG path list for this state.
    */
   resolveStateFrames(cat, state) {
     if (state === "swim") { return cat.swim; }
@@ -214,10 +214,10 @@ class SharkyEvolution {
   }
 
   /**
-   * Ordnet Blasen-, Treffer- und Todes-States der passenden Stufen-Frame-Liste zu.
-   * @param {Object} cat - Aktiver Stufenkatalog.
-   * @param {string} state - Aktiver CharacterAnimations-State-Key.
-   * @returns {Array<string>} Geordnete PNG-Pfadliste fuer diesen Zustand.
+   * Maps bubble, hurt, and death state keys to the matching stage frame list.
+   * @param {Object} cat - Active stage catalog.
+   * @param {string} state - Active CharacterAnimations state key.
+   * @returns {Array<string>} Ordered PNG path list for this state.
    */
   resolveActionFrames(cat, state) {
     if (state === "bubbleNormalWith" || state === "bubbleNormalWithout") { return cat.bubbleNormal; }
@@ -230,10 +230,10 @@ class SharkyEvolution {
   }
 
   /**
-   * Berechnet den aktiven Frame-Index aus owner.imageCounter fuer Loops, One-Shots und Terminal-States.
-   * @param {string} state - Aktiver State-Key.
-   * @param {number} len - Anzahl der Frames in der Stufen-Liste.
-   * @returns {number} Gueltiger 0-basierter Frame-Index.
+   * Computes the active frame index from owner.imageCounter for loops, one-shots, and terminal states.
+   * @param {string} state - Active state key.
+   * @param {number} len - Number of frames in the stage frame list.
+   * @returns {number} Valid zero-based frame index.
    */
   resolveFrameIndex(state, len) {
     const raw = Math.max(0, this.owner.imageCounter - 1);
@@ -244,8 +244,8 @@ class SharkyEvolution {
   }
 
   /**
-   * Schaltet im Debug-Modus zyklisch durch alle 5 Evolutionsformen (Lvl 1 -> 3 -> 5 -> 7 -> 10 -> 1).
-   * @returns {number} Neu gesetztes Spielerlevel.
+   * Cycles through all five evolution forms in debug mode (Lvl 1 -> 3 -> 5 -> 7 -> 10 -> 1).
+   * @returns {number} Newly applied player level.
    */
   cycleToNextForm() {
     const nextIdx = this.stage % SharkyEvolution.STAGE_LEVELS.length;
@@ -260,8 +260,8 @@ class SharkyEvolution {
   }
 
   /**
-   * Setzt Level, EXP-Schwelle, Max-HP und Max-Armor konsistent fuer einen direkten Formwechsel.
-   * @param {number} targetLvl - Ziellevel (1 bis 10).
+   * Updates level, EXP threshold, max HP, and max armor consistently for a direct form switch.
+   * @param {number} targetLvl - Target player level (1 to 10).
    * @returns {void}
    */
   applyDebugLevelState(targetLvl) {

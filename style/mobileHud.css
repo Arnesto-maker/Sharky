@@ -264,8 +264,21 @@
 .hud-touch-cycle:focus-visible,
 .hud-touch-btn:focus-visible { outline: 3px solid var(--ui-hp-cyan); outline-offset: 2px; }
 
+.mouse-mode--active .hud-touch-joystick {
+  display: flex;
+  left: auto;
+  right: 1.25rem;
+  bottom: 1rem;
+  pointer-events: none;
+}
+
+.mouse-mode--active.mouse-mode--cursor .hud-touch-joystick {
+  pointer-events: auto;
+}
+
 @media (hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 560px) {
   .hud-corner-module { display: none; }
+  .mouse-mode--active .hud-touch-joystick { left: 0.75rem; right: auto; bottom: 0.7rem; pointer-events: auto; }
   .hud-mobile-score,
   .hud-touch-joystick,
   .hud-mobile-menus,

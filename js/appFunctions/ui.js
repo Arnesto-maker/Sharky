@@ -1,11 +1,4 @@
-const PAUSE_FOCUS_ORDER = [
-  "music-toggle-btn",
-  "music-volume-slider",
-  "sfx-toggle-btn",
-  "sfx-volume-slider",
-  "fullscreen-toggle-btn",
-  "pause-continue-btn",
-];
+const PAUSE_FOCUS_ORDER = ["music-toggle-btn", "music-volume-slider", "sfx-toggle-btn", "sfx-volume-slider", "fullscreen-toggle-btn", "pause-continue-btn"];
 
 /**
  * Shows or hides a DOM element by toggling the d-none utility class.
@@ -16,11 +9,7 @@ const PAUSE_FOCUS_ORDER = [
 const setElementVisibilityDom = (elementId, isVisible) => {
   const el = document.getElementById(elementId);
   if (!el || !el.classList) { return; }
-  if (isVisible) {
-    el.classList.remove("d-none");
-  } else {
-    el.classList.add("d-none");
-  }
+  if (isVisible) { el.classList.remove("d-none"); } else { el.classList.add("d-none"); }
 };
 
 /**
@@ -33,11 +22,7 @@ const setElementVisibilityDom = (elementId, isVisible) => {
 const setElementClassStateDom = (elementId, className, enabled) => {
   const el = document.getElementById(elementId);
   if (!el || !el.classList) { return; }
-  if (enabled) {
-    el.classList.add(className);
-  } else {
-    el.classList.remove(className);
-  }
+  if (enabled) { el.classList.add(className); } else { el.classList.remove(className); }
 };
 
 /**
@@ -88,14 +73,14 @@ const isReducedMotionActive = () => {
 };
 
 /**
- * Checks whether a small mobile viewport is currently held in portrait orientation.
- * @returns {boolean} True when portrait lock should pause simulation.
+ * Checks whether the current viewport is portrait or square (matching CSS orientation: portrait).
+ * @returns {boolean} True when the landscape lock pauses the simulation.
  */
 const isLandscapeLocked = () => {
   if (typeof window === "undefined") {
     return false;
   }
-  return window.innerWidth < 680 && window.innerHeight > window.innerWidth;
+  return window.innerWidth > 0 && window.innerHeight >= window.innerWidth;
 };
 
 /**
@@ -178,9 +163,7 @@ const bindFullscreenSyncDom = (callback) => {
  * @returns {PausePopup|null} Active PausePopup instance or null.
  */
 const getActivePausePopup = () => {
-  if (window.gameEngine && window.gameEngine.pausePopup) {
-    return window.gameEngine.pausePopup;
-  }
+  if (window.gameEngine && window.gameEngine.pausePopup) { return window.gameEngine.pausePopup; }
   return null;
 };
 
@@ -189,9 +172,7 @@ const getActivePausePopup = () => {
  * @returns {void}
  */
 const unlockBackgroundMusic = () => {
-  if (window.gameEngine && window.gameEngine.audioManager) {
-    window.gameEngine.audioManager.unlockMusic();
-  }
+  if (window.gameEngine && window.gameEngine.audioManager) { window.gameEngine.audioManager.unlockMusic(); }
 };
 
 /**
@@ -218,9 +199,7 @@ const closePauseOverlay = () => {
  * @returns {void}
  */
 const handlePauseBackdropClick = (event) => {
-  if (event && event.target === event.currentTarget) {
-    closePauseOverlay();
-  }
+  if (event && event.target === event.currentTarget) { closePauseOverlay(); }
 };
 
 /**
@@ -260,6 +239,7 @@ const trapPauseFocusDom = (event) => {
 const handlePauseOverlayKey = (event) => {
   const popup = getActivePausePopup();
   if (!popup) { return false; }
+  if (popup.isOpen && popup.listeningAction) { event.preventDefault(); popup.captureKeyBinding(event.code); return true; }
   if (!popup.isOpen && typeof handleCombatModalKey === "function" && handleCombatModalKey(event)) { return true; }
   const action = popup.resolveKeyAction(event.code, isSwitchElementFocusedDom());
   if (action === "none") { return false; }
@@ -314,4 +294,97 @@ const handleMusicSliderInput = (slider) => {
 const handleSfxSliderInput = (slider) => {
   const popup = getActivePausePopup();
   if (popup && slider) { popup.setSfxVolume(Number(slider.value)); }
+};
+
+/**
+ * Switches between the Audio/Display and Controls sub-menus inside the pause settings frame.
+ * @param {string} tab - Target tab ("audio" or "controls").
+ * @returns {void}
+ */
+const switchPauseTab = (tab) => {
+  const popup = getActivePausePopup();
+  if (popup) { popup.switchTab(tab); }
+};
+
+/**
+ * Syncs Mouse Mode (desktop knob), fullscreen cursor hiding, and the Sharky pointer.
+ * @param {boolean} [isOverlayOpen=false] - True while pause or another modal is open.
+ * @returns {void}
+ */
+const syncMouseModeCursorDom = (isOverlayOpen = false) => {
+  const eng = window.gameEngine;
+  const modalOpen = Boolean(eng && ((eng.pausePopup && eng.pausePopup.isOpen) || (eng.hubPopup && eng.hubPopup.isOpen)));
+  const anyOpen = Boolean(isOverlayOpen) || modalOpen;
+  const isMouse = Boolean(typeof isMouseModeEnabled === "function" && isMouseModeEnabled());
+  const hideCursor = !anyOpen && (isFullscreenActiveDom() || (isMouse && (typeof isMouseCursorEnabled !== "function" || !isMouseCursorEnabled())));
+  const showSharky = isMouse && !hideCursor && typeof isMouseCursorEnabled === "function" && isMouseCursorEnabled();
+  setElementClassStateDom("game-stage", "mouse-mode--active", isMouse);
+  setElementClassStateDom("game-stage", "mouse-mode--cursor", showSharky);
+  setElementClassStateDom("game-stage", "mouse-mode--hidden-cursor", hideCursor);
+};
+
+/**
+ * Toggles Mouse Mode (ON/OFF) in the Controls sub-menu through PausePopup.
+ * @returns {void}
+ */
+const toggleMouseModeControl = () => {
+  const popup = getActivePausePopup();
+  if (popup) { popup.toggleMouseMode(); }
+};
+
+/**
+ * Toggles cursor mode (ON = Sharky pointer, OFF = mouse as knob) through PausePopup.
+ * @returns {void}
+ */
+const toggleMouseCursorControl = () => {
+  const popup = getActivePausePopup();
+  if (popup) { popup.toggleMouseCursor(); }
+};
+
+/**
+ * Forwards mouse sensitivity slider input (25-200%) to PausePopup.setMouseSensitivity.
+ * @param {HTMLInputElement} slider - Mouse sensitivity range input element.
+ * @returns {void}
+ */
+const handleMouseSensitivityInput = (slider) => {
+  const popup = getActivePausePopup();
+  if (popup && slider) { popup.setMouseSensitivity(Number(slider.value)); }
+};
+
+/**
+ * Activates live key rebinding for a controller action's MAIN or ALT slot.
+ * @param {string} action - Action key ("up", "dash", "finSlap", etc.).
+ * @param {string} [slot="main"] - Target slot ("main" or "alt").
+ * @returns {void}
+ */
+const startKeyRebind = (action, slot = "main") => {
+  const popup = getActivePausePopup();
+  if (popup) { popup.startKeyRebind(action, slot); }
+};
+
+/**
+ * Resets all controller key bindings to defaults through PausePopup.
+ * @returns {void}
+ */
+const resetControllerKeyBindings = () => {
+  const popup = getActivePausePopup();
+  if (popup) { popup.resetKeyBindings(); }
+};
+
+/**
+ * Returns current browser window dimensions for the dynamic ViewportManager.
+ * @returns {{width: number, height: number}} Current CSS viewport dimensions.
+ */
+const getViewportMetricsDom = () => {
+  if (typeof window === "undefined") { return { width: 1280, height: 800 }; }
+  return { width: window.innerWidth, height: window.innerHeight };
+};
+
+/**
+ * Registers the resize handler directly on window.onresize without addEventListener.
+ * @param {Function} callback - Synchronization callback from ViewportManager.
+ * @returns {void}
+ */
+const bindViewportResizeDom = (callback) => {
+  if (typeof window !== "undefined") { window.onresize = callback; }
 };

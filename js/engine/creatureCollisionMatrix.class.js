@@ -50,9 +50,9 @@ class CreatureCollisionMatrix {
   }
 
   /**
-   * Liefert den effektiven Kollisionsradius einer Entität inklusive aktiver Bubble-Armor-Hülle.
-   * @param {Enemy|Character} entity - Zielentität mit Kollisionsradius.
-   * @returns {number} Effektiver Kollisionsradius in Design-Pixeln.
+   * Returns an entity's effective collision radius including any active Bubble Armor shell.
+   * @param {Enemy|Character} entity - Target entity with a collision radius.
+   * @returns {number} Effective collision radius in design pixels.
    */
   getEntityRadius(entity) {
     if (typeof entity.getActiveCollisionRadius === "function") {

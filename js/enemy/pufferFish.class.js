@@ -61,16 +61,16 @@ class PufferFish extends Enemy {
   }
 
   /**
-   * Meldet true im aufgeblasenen Stachel-Zustand eines Solo-Pufferfischs (blockiert Dash-Rammen).
-   * @returns {boolean} True bei ausgefahrenen Stacheln.
+   * Returns true while a solo pufferfish is inflated with spikes (blocks dash ramming).
+   * @returns {boolean} True when spikes are extended.
    */
   isSpiked() {
     return !this.isColonyMember && (this.stateName === "puffed" || this.stateName === "inflate");
   }
 
   /**
-   * Liefert die 3 originalen Kugelfisch-Todes-Sprites (<color>/die/1..3.png) für die Todesphase.
-   * @returns {Array<string>} Geordnete Liste der Todes-Sprite-Pfade.
+   * Returns the three original pufferfish death sprites (<color>/die/1..3.png) for the death phase.
+   * @returns {Array<string>} Ordered list of death sprite paths.
    */
   getDeathSpritePaths() {
     const base = "assets/enemies/puffer-fish/" + this.color + "/die/";

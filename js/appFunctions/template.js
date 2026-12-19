@@ -1,27 +1,45 @@
 /**
- * Builds the normalized default application settings data template.
- * @returns {{hapticsEnabled: boolean, cameraKickEnabled: boolean, musicEnabled: boolean, musicVolume: number, sfxEnabled: boolean, sfxVolume: number}} Default settings object.
+ * Returns the normalized default key bindings template (main & alt) for all 8 actions.
+ * @returns {Object} Default key codes with main and alt slots each.
  */
-const setDefaultSettingsTemplate = () => {
+const setDefaultKeyBindingsTemplate = () => {
   let template;
   template = {
-    hapticsEnabled: true,
-    cameraKickEnabled: true,
-    musicEnabled: true,
-    musicVolume: 50,
-    sfxEnabled: true,
-    sfxVolume: 65,
+    up: { main: "KeyW", alt: "ArrowUp" },
+    down: { main: "KeyS", alt: "ArrowDown" },
+    left: { main: "KeyA", alt: "ArrowLeft" },
+    right: { main: "KeyD", alt: "ArrowRight" },
+    dash: { main: "KeyQ", alt: "" },
+    finSlap: { main: "Space", alt: "" },
+    range: { main: "KeyE", alt: "" },
+    cycleMode: { main: "ShiftLeft", alt: "ShiftRight" },
   };
   return template;
 };
 
 /**
- * Erzeugt den Kaufbutton für eine Markt-Karte (Gold CTA, Ice-Cyan Bottle CTA oder Slate-Lock).
- * @param {string} id - Angebots-ID.
- * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
- * @param {string} label - Englischer Button-Text.
- * @param {string} lock - Sperrgrund oder leerer String.
- * @returns {string} WCAG-konformer HTML-Button-String.
+ * Builds the normalized default application settings data template.
+ * @returns {Object} Default settings object including mouseModeEnabled, mouseSensitivity, and keyBindings.
+ */
+const setDefaultSettingsTemplate = () => {
+  let template;
+  template = {
+    hapticsEnabled: true, cameraKickEnabled: true,
+    musicEnabled: true, musicVolume: 50,
+    sfxEnabled: true, sfxVolume: 65,
+    mouseModeEnabled: false, mouseCursorEnabled: true, mouseSensitivity: 100,
+    keyBindings: setDefaultKeyBindingsTemplate(),
+  };
+  return template;
+};
+
+/**
+ * Builds the purchase button for a market card (gold CTA, ice-cyan bottle CTA, or slate lock).
+ * @param {string} id - Offer ID.
+ * @param {string} currency - Payment currency ("coins" or "bottles").
+ * @param {string} label - English button label.
+ * @param {string} lock - Lock reason or empty string.
+ * @returns {string} WCAG-compliant HTML button string.
  */
 const setMarketBuyBtnTemplate = (id, currency, label, lock) => {
   let template;
@@ -36,9 +54,9 @@ const setMarketBuyBtnTemplate = (id, currency, label, lock) => {
 };
 
 /**
- * Liefert das passende SVG-Icon-Template für eine Marketplace-Angebotskarte.
- * @param {string} id - Angebots-ID aus MarketPopup.
- * @returns {string} Kompaktes inline SVG-Icon.
+ * Returns the matching SVG icon template for a marketplace offer card.
+ * @param {string} id - Offer ID from MarketPopup.
+ * @returns {string} Compact inline SVG icon.
  */
 const setMarketCardIconTemplate = (id) => {
   let template;
@@ -55,9 +73,9 @@ const setMarketCardIconTemplate = (id) => {
 };
 
 /**
- * Liefert die prägnante englische Effekt-Unterzeile einer Marketplace-Karte.
- * @param {Object} row - Zeilen-Ansichtsmodell aus MarketPopup.
- * @returns {string} Unterzeile für die Angebotskarte.
+ * Returns the concise English effect subtitle for a marketplace card.
+ * @param {Object} row - Row view model from MarketPopup.
+ * @returns {string} Offer card subtitle.
  */
 const setMarketCardSubTemplate = (row) => {
   let template;
@@ -69,13 +87,13 @@ const setMarketCardSubTemplate = (row) => {
 };
 
 /**
- * Erzeugt eine moderne Glass-Marketplace-Karte mit Icon, Effektzeile und 1–2 Währungsbuttons.
- * @param {Object} row - Zeilen-Ansichtsmodell aus MarketPopup.
- * @param {string} iconHtml - Vorgefertigtes SVG-Icon-Template.
- * @param {string} subText - Englische Effekt-Unterzeile.
- * @param {string} coinBtnHtml - Vorgefertigter Gold-Coin-Button.
- * @param {string} bottleBtnHtml - Optionaler Ice-Cyan-Bottle-Button.
- * @returns {string} HTML-Karten-Template für den Marketplace.
+ * Builds a modern glass marketplace card with icon, effect line, and 1-2 currency buttons.
+ * @param {Object} row - Row view model from MarketPopup.
+ * @param {string} iconHtml - Pre-built SVG icon template.
+ * @param {string} subText - English effect subtitle.
+ * @param {string} coinBtnHtml - Pre-built gold coin button.
+ * @param {string} bottleBtnHtml - Optional ice-cyan bottle button.
+ * @returns {string} HTML card template for the marketplace.
  */
 const setMarketRowTemplate = (row, iconHtml, subText, coinBtnHtml, bottleBtnHtml) => {
   let template;
@@ -84,9 +102,9 @@ const setMarketRowTemplate = (row, iconHtml, subText, coinBtnHtml, bottleBtnHtml
 };
 
 /**
- * Erzeugt die 4 Fortschritts-Pips (0 bis 4 gefüllt) für eine Skill-Upgrade-Karte ohne Schleifen.
- * @param {number} tier - Aktuelle Ausbaustufe (0 bis 4).
- * @returns {string} HTML-Container mit 4 Pip-Indikatoren.
+ * Builds the 4 progress pips (0 to 4 filled) for a skill upgrade card without loops.
+ * @param {number} tier - Current upgrade tier (0 to 4).
+ * @returns {string} HTML container with 4 pip indicators.
  */
 const setSkillPipsTemplate = (tier) => {
   let template;
@@ -99,10 +117,10 @@ const setSkillPipsTemplate = (tier) => {
 };
 
 /**
- * Erzeugt den Aktions-Button (+1 SKILL oder Slate-Lock) einer Skill-Upgrade-Karte.
- * @param {string} id - Spezialisierungs-ID.
- * @param {string} lock - Sperrgrund ("0 POINTS", "MAX TIER") oder leerer String.
- * @returns {string} HTML-Button-Template.
+ * Builds the action button (+1 SKILL or slate lock) for a skill upgrade card.
+ * @param {string} id - Specialization ID.
+ * @param {string} lock - Lock reason ("0 POINTS", "MAX TIER") or empty string.
+ * @returns {string} HTML button template.
  */
 const setSkillActionBtnTemplate = (id, lock) => {
   let template;
@@ -115,14 +133,46 @@ const setSkillActionBtnTemplate = (id, lock) => {
 };
 
 /**
- * Erzeugt eine moderne Skill-Upgrade-Karte mit Titel, 4 Pips und Aktions-Button.
- * @param {Object} row - Zeilen-Ansichtsmodell aus SkillUpgradePopup.
- * @param {string} pipsHtml - Vorgefertigtes 4-Pip-HTML-Template.
- * @param {string} btnHtml - Vorgefertigtes Button-HTML-Template.
- * @returns {string} HTML-Karten-Template für Skill Upgrades.
+ * Builds a modern skill upgrade card with title, 4 pips, and action button.
+ * @param {Object} row - Row view model from SkillUpgradePopup.
+ * @param {string} pipsHtml - Pre-built 4-pip HTML template.
+ * @param {string} btnHtml - Pre-built button HTML template.
+ * @returns {string} HTML card template for skill upgrades.
  */
 const setSkillRowTemplate = (row, pipsHtml, btnHtml) => {
   let template;
   template = `<article class="hub-skill-card"><div class="hub-skill-info"><span class="hub-card-title">${row.label}</span>${pipsHtml}</div>${btnHtml}</article>`;
+  return template;
+};
+
+/**
+ * Builds a single rebind button for a MAIN or ALT key slot.
+ * @param {string} action - Action key ("up", "dash", etc.).
+ * @param {string} slot - Slot key ("main" or "alt").
+ * @param {string} label - English action label.
+ * @param {string} keyLabel - Formatted key label.
+ * @param {boolean} isListening - True while this slot waits for key input.
+ * @returns {string} HTML button template.
+ */
+const setKeyBindingSlotBtnTemplate = (action, slot, label, keyLabel, isListening) => {
+  let template;
+  if (isListening) {
+    template = `<button type="button" id="keybind-btn-${action}-${slot}" class="keybind-btn keybind-btn--listening" aria-label="Press new ${slot} key for ${label}" onclick="startKeyRebind('${action}', '${slot}')">PRESS...</button>`;
+  } else {
+    template = `<button type="button" id="keybind-btn-${action}-${slot}" class="keybind-btn" aria-label="Change ${slot} key for ${label}: ${keyLabel}" onclick="startKeyRebind('${action}', '${slot}')">${keyLabel}</button>`;
+  }
+  return template;
+};
+
+/**
+ * Builds a WCAG-compliant controls row with action label plus MAIN and ALT slots.
+ * @param {string} label - English action label.
+ * @param {string} mainBtnHtml - Pre-built MAIN button.
+ * @param {string} altBtnHtml - Pre-built ALT button.
+ * @returns {string} HTML row for the 2-slot controller matrix.
+ */
+const setKeyBindingRowTemplate = (label, mainBtnHtml, altBtnHtml) => {
+  let template;
+  template = `<div class="keybind-row"><span class="keybind-label">${label}</span><div class="keybind-slots">${mainBtnHtml}${altBtnHtml}</div></div>`;
   return template;
 };

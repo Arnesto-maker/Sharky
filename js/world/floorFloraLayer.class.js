@@ -33,7 +33,7 @@ class FloorFloraLayer extends DrawableObject {
    */
   buildWorldTileSlots() {
     const slots = [];
-    const maxX = this.worldWidth + this.tileWidth;
+    const maxX = this.worldWidth + this.tileWidth * 2;
     for (let x = -this.tileWidth; x <= maxX; x += this.tileWidth) {
       const idx = (((Math.round(x / this.tileWidth)) % 2) + 2) % 2;
       slots.push({ x: x, def: this.tileDefs[idx] });
@@ -50,7 +50,7 @@ class FloorFloraLayer extends DrawableObject {
    */
   isSpanVisible(worldX, width, cameraX) {
     const screenX = worldX + cameraX;
-    return screenX + width > 0 && screenX < this.canvasWidth;
+    return screenX + width > 0 && screenX < DrawableObject.viewportWidth;
   }
 
   /**
@@ -151,19 +151,19 @@ class FloorFloraLayer extends DrawableObject {
   }
 
   /**
-   * Checks sheared screen visibility and excludes clusters buried inside floor boulders.
-   * @param {Object} c - Cluster descriptor.
-   * @param {number} tileX - Parent tile world X origin.
-   * @param {number} topShift - Active horizontal top-edge shift in pixels.
+   * Checks sheared screen visibility across the dynamic viewport width while excluding floor rock cores.
+   * @param {Object} c - Floor flora cluster descriptor.
+   * @param {number} tileX - World X origin of the parent tile.
+   * @param {number} topShift - Active horizontal top-edge shear in pixels.
    * @param {number} cameraX - Active camera X offset.
    * @param {Array<Barrier>} barriers - Active level barriers.
-   * @returns {boolean} True when visible on screen and outside solid floor boulder cores.
+   * @returns {boolean} True when visible in the dynamic viewport and clear of solid floor rocks.
    */
   isClusterRenderable(c, tileX, topShift, cameraX, barriers) {
     const wx = tileX + c.x;
     const left = wx + cameraX + Math.min(0, topShift);
     const right = wx + c.w + cameraX + Math.max(0, topShift);
-    if (right <= 0 || left >= this.canvasWidth || !this.isCachedReady(c.path)) { return false; }
+    if (right <= 0 || left >= DrawableObject.viewportWidth || !this.isCachedReady(c.path)) { return false; }
     return !this.isBuriedByFloorRock(wx, c.w, barriers);
   }
 
