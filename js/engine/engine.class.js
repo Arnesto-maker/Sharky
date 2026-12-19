@@ -27,7 +27,7 @@ class GameEngine {
     this.audioManager = new AudioManager();
     this.hapticManager = new HapticManager();
     this.hud = new PlayerHud();
-    this.collisionManager = new CollisionManager(2, this.hud, this.audioManager);
+    this.collisionManager = new CollisionManager(2, this.hud, this.audioManager, this.hapticManager);
     this.creatureMatrix = new CreatureCollisionMatrix();
     this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager, this.hapticManager);
     this.pausePopup = new PausePopup(this);
@@ -216,71 +216,12 @@ class GameEngine {
   }
 
   /**
-   * Resolves AABB collisions against all rock barriers.
+   * Delegates Sharkie AABB barrier collision resolution to the composed CollisionManager.
    * @param {Character} char - Playable Sharkie instance.
    * @returns {void}
    */
   resolveBarrierCollisions(char) {
-    const barriers = this.world.barriers;
-    for (let i = 0; i < barriers.length; i++) {
-      this.resolveSingleBarrier(char, barriers[i]);
-    }
-  }
-
-  /**
-   * Tests Sharkie against every hitbox of one barrier.
-   * @param {Character} char - Playable Sharkie instance.
-   * @param {Barrier} barrier - Target barrier entity.
-   * @returns {void}
-   */
-  resolveSingleBarrier(char, barrier) {
-    const boxes = barrier.getHitboxes();
-    for (let i = 0; i < boxes.length; i++) {
-      const charBox = char.getHitboxBounds();
-      if (char.isBoxColliding(charBox, boxes[i])) {
-        this.applySeparationBounce(char, charBox, boxes[i]);
-      }
-    }
-  }
-
-  /**
-   * Separates Sharkie from colliding hitbox and triggers barrier burst, haptic, and SFX.
-   * @param {Character} char - Playable Sharkie instance.
-   * @param {Object} charBox - Sharkie world hitbox.
-   * @param {Object} wallBox - Barrier world hitbox.
-   * @returns {void}
-   */
-  applySeparationBounce(char, charBox, wallBox) {
-    const push = this.computeBoxPush(charBox, wallBox);
-    char.x += push.dx;
-    char.y += push.dy;
-    char.prevX += push.dx;
-    char.prevY += push.dy;
-    char.applyBarrierBounce(push.nx, push.ny);
-    const hitX = char.x + char.width * 0.5;
-    const hitY = char.y + char.height * 0.55;
-    this.world.particleSystem.spawnBarrierBurst(hitX, hitY, push.nx);
-    this.triggerHapticEvent("barrier", push.nx, push.ny);
-    this.audioManager.playBarrierHit(this.simTimeMs);
-  }
-
-  /**
-   * Computes minimum AABB penetration push vector and rebound normal.
-   * @param {Object} boxA - Moving entity hitbox.
-   * @param {Object} boxB - Static barrier hitbox.
-   * @returns {{dx: number, dy: number, nx: number, ny: number}} Separation vector.
-   */
-  computeBoxPush(boxA, boxB) {
-    const lp = boxA.right - boxB.left;
-    const rp = boxB.right - boxA.left;
-    const tp = boxA.bottom - boxB.top;
-    const bp = boxB.bottom - boxA.top;
-    if (Math.min(lp, rp) <= Math.min(tp, bp)) {
-      if (lp < rp) { return { dx: -lp, dy: 0, nx: -1, ny: 0 }; }
-      return { dx: rp, dy: 0, nx: 1, ny: 0 };
-    }
-    if (tp < bp) { return { dx: 0, dy: -tp, nx: 0, ny: -1 }; }
-    return { dx: 0, dy: bp, nx: 0, ny: 1 };
+    this.collisionManager.resolveBarrierCollisions(char, this.world.barriers, this.world.particleSystem, this.simTimeMs);
   }
 
   /**

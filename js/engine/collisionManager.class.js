@@ -1,21 +1,24 @@
 /**
- * Evaluates Circle-vs-AABB collectible collisions and dispatches OOP PlayerHud and AudioManager updates.
+ * Evaluates Circle-vs-AABB collectible and Sharkie AABB barrier collisions with HUD/audio/haptic dispatch.
  */
 class CollisionManager {
   buyThreshold = 2;
   hud = null;
   audioManager = null;
+  hapticManager = null;
 
   /**
-   * Initializes collectible collision manager thresholds and composed HUD and AudioManager references.
+   * Initializes collectible and barrier collision thresholds and composed manager references.
    * @param {number} [buyThreshold=2] - Minimum coin count to activate the blinking buy hint.
    * @param {PlayerHud|null} [hud=null] - Composed PlayerHud instance.
    * @param {AudioManager|null} [audioManager=null] - Composed AudioManager instance.
+   * @param {HapticManager|null} [hapticManager=null] - Composed HapticManager instance.
    */
-  constructor(buyThreshold = 2, hud = null, audioManager = null) {
+  constructor(buyThreshold = 2, hud = null, audioManager = null, hapticManager = null) {
     this.buyThreshold = buyThreshold;
     this.hud = hud;
     this.audioManager = audioManager;
+    this.hapticManager = hapticManager;
   }
 
   /**
@@ -117,5 +120,77 @@ class CollisionManager {
     if (this.audioManager) {
       this.audioManager.playSfx(kind);
     }
+  }
+
+  /**
+   * Resolves Sharkie AABB collisions against all active rock barriers.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {Array<Barrier>} barriers - Active level barriers.
+   * @param {AmbientParticleSystem|null} particleSystem - Particle emitter for barrier bursts.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {void}
+   */
+  resolveBarrierCollisions(char, barriers, particleSystem, nowMs) {
+    for (let i = 0; i < barriers.length; i++) {
+      this.resolveSingleBarrier(char, barriers[i], particleSystem, nowMs);
+    }
+  }
+
+  /**
+   * Tests Sharkie against every hitbox of one rock barrier.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {Barrier} barrier - Target barrier entity.
+   * @param {AmbientParticleSystem|null} particleSystem - Particle emitter for barrier bursts.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {void}
+   */
+  resolveSingleBarrier(char, barrier, particleSystem, nowMs) {
+    const boxes = barrier.getHitboxes();
+    for (let i = 0; i < boxes.length; i++) {
+      const charBox = char.getHitboxBounds();
+      if (char.isBoxColliding(charBox, boxes[i])) {
+        this.applySeparationBounce(char, charBox, boxes[i], particleSystem, nowMs);
+      }
+    }
+  }
+
+  /**
+   * Separates Sharkie from a colliding barrier hitbox and triggers burst, haptic, and SFX.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {Object} charBox - Sharkie world hitbox.
+   * @param {Object} wallBox - Barrier world hitbox.
+   * @param {AmbientParticleSystem|null} particleSystem - Particle emitter for barrier bursts.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {void}
+   */
+  applySeparationBounce(char, charBox, wallBox, particleSystem, nowMs) {
+    const push = this.computeBoxPush(charBox, wallBox);
+    char.x += push.dx; char.y += push.dy;
+    char.prevX += push.dx; char.prevY += push.dy;
+    char.applyBarrierBounce(push.nx, push.ny);
+    if (particleSystem) {
+      particleSystem.spawnBarrierBurst(char.x + char.width * 0.5, char.y + char.height * 0.55, push.nx);
+    }
+    if (this.hapticManager) { this.hapticManager.triggerEvent("barrier", nowMs, push.nx, push.ny); }
+    if (this.audioManager) { this.audioManager.playBarrierHit(nowMs); }
+  }
+
+  /**
+   * Computes minimum AABB penetration push vector and rebound normal.
+   * @param {Object} boxA - Moving entity hitbox.
+   * @param {Object} boxB - Static barrier hitbox.
+   * @returns {{dx: number, dy: number, nx: number, ny: number}} Separation vector.
+   */
+  computeBoxPush(boxA, boxB) {
+    const lp = boxA.right - boxB.left;
+    const rp = boxB.right - boxA.left;
+    const tp = boxA.bottom - boxB.top;
+    const bp = boxB.bottom - boxA.top;
+    if (Math.min(lp, rp) <= Math.min(tp, bp)) {
+      if (lp < rp) { return { dx: -lp, dy: 0, nx: -1, ny: 0 }; }
+      return { dx: rp, dy: 0, nx: 1, ny: 0 };
+    }
+    if (tp < bp) { return { dx: 0, dy: -tp, nx: 0, ny: -1 }; }
+    return { dx: 0, dy: bp, nx: 0, ny: 1 };
   }
 }

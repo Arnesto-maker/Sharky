@@ -1,7 +1,7 @@
 /**
- * Playable Sharkie character inheriting Euler-drag and drift physics from MovableObject.
+ * Playable Sharkie character extending CharacterHealth with control, dash, buoyancy, and camera.
  */
-class Character extends MovableObject {
+class Character extends CharacterHealth {
   dashCooldownSec = 0;
   dashTimerSec = 0;
   dashWasHeld = false;
@@ -10,16 +10,6 @@ class Character extends MovableObject {
   touchingSurface = false;
   isSwimmingAnim = false;
   animations = null;
-  coins = 0;
-  poisonBottles = 0;
-  affinityType = "NORMAL";
-  mass = 2.2;
-  collisionRadius = 64;
-  restitution = 0.82;
-  contactCooldownSec = 0;
-  stunTimerSec = 0;
-  poisonTimerSec = 0;
-  statusVisualSec = 0;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;
@@ -79,16 +69,6 @@ class Character extends MovableObject {
     }
     const idx = (this.imageCounter - 1) % this.IDLE_FRAME_DY.length;
     return -(this.IDLE_FRAME_DY[idx] * this.height) / 1000;
-  }
-
-  /**
-   * Computes deterministic horizontal shock jitter or poison wobble offset in pixels.
-   * @returns {number} Visual horizontal status offset in pixels.
-   */
-  getStatusOffsetX() {
-    if (this.stunTimerSec > 0) { return Math.sin(this.statusVisualSec * 58) * 5.5; }
-    if (this.poisonTimerSec > 0) { return Math.sin(this.statusVisualSec * 14) * 3.5; }
-    return 0;
   }
 
   /**
@@ -340,43 +320,12 @@ class Character extends MovableObject {
   }
 
   /**
-   * Returns Sharkie world-space hitbox center for circular creature collision checks.
-   * @returns {{cx: number, cy: number}} Hitbox center coordinates in design pixels.
-   */
-  getCollisionCenter() {
-    const b = this.getHitboxBounds();
-    return { cx: (b.left + b.right) * 0.5, cy: (b.top + b.bottom) * 0.5 };
-  }
-
-  /**
    * Polymorphic water-bounds clamp bridge for CreatureCollisionMatrix pair resolution.
    * @returns {void}
    */
-  clampToWaterBounds() { this.clampWorldBounds(); }
-
-  /**
-   * Linearly decrements Sharkie collision cooldown and visual stun/poison timers without HP loss.
-   * @param {number} dtSec - Fixed simulation step in seconds.
-   * @returns {void}
-   */
-  stepStatusTimers(dtSec) {
-    this.statusVisualSec += dtSec;
-    this.contactCooldownSec = Math.max(0, this.contactCooldownSec - dtSec);
-    this.stunTimerSec = Math.max(0, this.stunTimerSec - dtSec);
-    this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+  clampToWaterBounds() {
+    this.clampWorldBounds();
   }
-
-  /**
-   * Checks whether Sharkie is currently stunned from an electric creature collision.
-   * @returns {boolean} True while stunTimerSec is positive.
-   */
-  isStunned() { return this.stunTimerSec > 0; }
-
-  /**
-   * Checks whether Sharkie is currently displaying a non-damaging poison collision status.
-   * @returns {boolean} True while poisonTimerSec is positive.
-   */
-  isPoisoned() { return this.poisonTimerSec > 0; }
 
   /**
    * Smoothly glides camera X offset toward Sharkie using exponential damping.
