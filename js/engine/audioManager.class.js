@@ -7,14 +7,23 @@ class AudioManager {
   defaultMusicVolume = 0.5;
   barrierCooldownMs = 240;
   sandCooldownMs = 320;
+  creatureSfxCooldownMs = 260;
   lastBarrierAtMs = -9999;
   lastSandAtMs = -9999;
+  lastCreatureSfxAtMs = {
+    creatureBump: -9999,
+    creatureElectro: -9999,
+    creaturePoison: -9999,
+  };
   lightMusicPath = "assets/sounds/coral-reef-light-loop.mp3";
   soundPaths = {
     coin: "assets/sounds/coin-pickup.wav",
     poison: "assets/sounds/poison-pickup.wav",
     barrier: "assets/sounds/barrier-hit.wav",
     sand: "assets/sounds/sand-touch.wav",
+    creatureBump: "assets/sounds/creature-bump.wav",
+    creatureElectro: "assets/sounds/creature-electro.wav",
+    creaturePoison: "assets/sounds/creature-poison.wav",
   };
   soundTrackPool = {};
   soundPoolCursor = {};
@@ -37,12 +46,15 @@ class AudioManager {
   ignorePlayError() {}
 
   /**
-   * Resets deterministic simulation cooldown timestamps for barrier and sand SFX.
+   * Resets deterministic simulation cooldown timestamps for barrier, sand, and creature SFX.
    * @returns {void}
    */
   resetCooldowns() {
     this.lastBarrierAtMs = -9999;
     this.lastSandAtMs = -9999;
+    this.lastCreatureSfxAtMs.creatureBump = -9999;
+    this.lastCreatureSfxAtMs.creatureElectro = -9999;
+    this.lastCreatureSfxAtMs.creaturePoison = -9999;
   }
 
   /**
@@ -157,7 +169,7 @@ class AudioManager {
 
   /**
    * Plays the next pooled SFX voice for a registered sound kind when SFX gain is positive.
-   * @param {string} kind - Registered SFX key ("coin", "poison", "barrier", or "sand").
+   * @param {string} kind - Registered SFX key ("coin", "poison", "barrier", "sand", or creature collision keys).
    * @returns {void}
    */
   playSfx(kind) {
@@ -197,6 +209,43 @@ class AudioManager {
     this.lastSandAtMs = nowMs;
     this.playSfx("sand");
     return true;
+  }
+
+  /**
+   * Plays one creature collision SFX channel protected by a deterministic 260ms cooldown.
+   * @param {string} key - Registered creature SFX key ("creatureBump", "creatureElectro", or "creaturePoison").
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when the SFX channel fired.
+   */
+  playCooldownedCreatureSfx(key, nowMs) {
+    const lastAt = this.lastCreatureSfxAtMs[key];
+    if (typeof lastAt !== "number" || nowMs - lastAt < this.creatureSfxCooldownMs) {
+      return false;
+    }
+    this.lastCreatureSfxAtMs[key] = nowMs;
+    this.playSfx(key);
+    return true;
+  }
+
+  /**
+   * Maps a creature-vs-creature matrix VFX kind to its matching cooldowned collision SFX.
+   * @param {string} vfxKind - Matrix VFX token ("NONE", "ELECTRO_SPARK", "SHORT_CIRCUIT", "POISON_BUBBLE", "ACID_BUBBLE", "DUAL_CLASH").
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when at least one creature collision SFX fired.
+   */
+  playCreatureCollisionSfx(vfxKind, nowMs) {
+    if (vfxKind === "ELECTRO_SPARK" || vfxKind === "SHORT_CIRCUIT") {
+      return this.playCooldownedCreatureSfx("creatureElectro", nowMs);
+    }
+    if (vfxKind === "POISON_BUBBLE" || vfxKind === "ACID_BUBBLE") {
+      return this.playCooldownedCreatureSfx("creaturePoison", nowMs);
+    }
+    if (vfxKind === "DUAL_CLASH") {
+      const eFired = this.playCooldownedCreatureSfx("creatureElectro", nowMs);
+      const pFired = this.playCooldownedCreatureSfx("creaturePoison", nowMs);
+      return eFired || pFired;
+    }
+    return this.playCooldownedCreatureSfx("creatureBump", nowMs);
   }
 
   /**

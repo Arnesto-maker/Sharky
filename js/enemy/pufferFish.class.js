@@ -34,12 +34,26 @@ class PufferFish extends Enemy {
     if (this.isColonyMember) {
       this.width = 112;
       this.height = 92;
+      this.affinityType = "NORMAL";
+      this.mass = 0.85;
+      this.collisionRadius = 38;
       this.applyCreatureProfile("school");
       this.setCascadedSpeed(0.3);
       return;
     }
+    this.initSoloPufferProfile();
+  }
+
+  /**
+   * Configures solo toxic pufferfish dimensions, mass, poison affinity, and puff cycle.
+   * @returns {void}
+   */
+  initSoloPufferProfile() {
     this.width = 146;
     this.height = 120;
+    this.affinityType = "POISON";
+    this.mass = 1.6;
+    this.collisionRadius = 54;
     this.updatePuffState();
   }
 
@@ -141,6 +155,20 @@ class PufferFish extends Enemy {
   }
 
   /**
+   * Computes active patrol propulsion vector, returning zero while stunned.
+   * @returns {{ax: number, ay: number}} Patrol propulsion acceleration.
+   */
+  computeDriveAccel() {
+    if (this.isStunned()) {
+      return { ax: 0, ay: 0 };
+    }
+    return {
+      ax: this.patrolDirX * this.baseAccel,
+      ay: Math.max(-240, Math.min(240, (this.homeY - this.y) * 4.5)),
+    };
+  }
+
+  /**
    * Advances solo pufferfish puff cycle, flow physics, bounds, facing, and animation.
    * @param {FlowField} flowField - Active underwater flow field.
    * @param {Array<Barrier>} barriers - Active level barriers.
@@ -151,9 +179,8 @@ class PufferFish extends Enemy {
     this.cycleTime += dtSec;
     this.updatePuffState();
     this.updatePatrolDirectionX();
-    const aCharX = this.patrolDirX * this.baseAccel;
-    const aCharY = Math.max(-240, Math.min(240, (this.homeY - this.y) * 4.5));
-    this.stepFlowPhysics(aCharX, aCharY, flowField, barriers, dtSec);
+    const drive = this.computeDriveAccel();
+    this.stepFlowPhysics(drive.ax, drive.ay, flowField, barriers, dtSec);
     this.clampToWaterBounds();
     this.alignHeadingToVelocity();
     this.updateStateAnimation(dtSec * 60);
@@ -167,5 +194,19 @@ class PufferFish extends Enemy {
   updateColonyPostStep(dtSec) {
     this.clampToWaterBounds();
     this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 8);
+  }
+
+  /**
+   * Reverses horizontal patrol direction and updates heading when bouncing off a rock wall.
+   * @param {number} nx - Outward barrier unit normal X.
+   * @param {number} ny - Outward barrier unit normal Y.
+   * @returns {void}
+   */
+  onBarrierBounce(nx, ny) {
+    if (!this.isColonyMember && Math.abs(nx) >= Math.abs(ny)) {
+      if (nx > 0) { this.patrolDirX = 1; }
+      else if (nx < 0) { this.patrolDirX = -1; }
+    }
+    this.alignHeadingToVelocity();
   }
 }

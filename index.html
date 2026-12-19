@@ -20,17 +20,17 @@
               <img id="hud-health-img" class="hud-health-img" src="assets/hud/status-bars/purple/life/100.png" alt="Health status bar" />
             </div>
             <div class="hud-bar-row">
-              <span class="hud-bar-badge hud-exp-label" aria-hidden="true">exp</span>
-              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
-                <div id="hud-exp-fill" class="hud-css-fill hud-css-fill--exp"></div>
-              </div>
-            </div>
-            <div class="hud-bar-row">
               <span class="hud-bar-badge" aria-hidden="true">
                 <img class="hud-stamina-icon" src="assets/hud/icons/stamina.png" alt="" />
               </span>
               <div id="hud-stamina-bar" class="hud-css-track" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
                 <div id="hud-stamina-fill" class="hud-css-fill hud-css-fill--stamina"></div>
+              </div>
+            </div>
+            <div class="hud-bar-row">
+              <span class="hud-bar-badge hud-exp-label" aria-hidden="true">exp</span>
+              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
+                <div id="hud-exp-fill" class="hud-css-fill hud-css-fill--exp"></div>
               </div>
             </div>
           </div>
@@ -124,6 +124,8 @@
     <script src="js/world/world.class.js"></script>
     <script src="js/engine/audioManager.class.js"></script>
     <script src="js/engine/hapticManager.class.js"></script>
+    <script src="js/engine/creatureCollisionMatrix.class.js"></script>
+    <script src="js/engine/creatureStatusSystem.class.js"></script>
     <script src="js/engine/collisionManager.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/template.js"></script>

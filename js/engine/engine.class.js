@@ -28,6 +28,8 @@ class GameEngine {
     this.hapticManager = new HapticManager();
     this.hud = new PlayerHud();
     this.collisionManager = new CollisionManager(2, this.hud, this.audioManager);
+    this.creatureMatrix = new CreatureCollisionMatrix();
+    this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager);
     this.pausePopup = new PausePopup(this);
     this.wasInSunbeam = false;
   }
@@ -168,10 +170,20 @@ class GameEngine {
     this.processDashFeedback(char);
     this.resolveWorldCollisions(char);
     this.processEnvironmentFeedback(char);
-    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
-    this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
+    this.updateEnemiesAndParticles(dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
     this.hapticManager.updateKick(dtSec);
+  }
+
+  /**
+   * Advances enemy patrols, creature-vs-creature collision matrix, and ambient particles.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  updateEnemiesAndParticles(dtSec) {
+    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
+    this.creatureStatus.stepAll(this.world.spawner.getAllEnemies(), dtSec, this.world.barriers, this.simTimeMs, this.world.character.cameraX);
+    this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
   }
 
   /**
@@ -339,7 +351,21 @@ class GameEngine {
   }
 
   /**
-   * Renders visible barriers, culled interpolated particles, and Sharkie at parallax 1.00.
+   * Draws all viewport-visible barriers in camera-translated foreground space.
+   * @param {number} camX - Subpixel camera X offset with micro-kick.
+   * @returns {void}
+   */
+  drawVisibleBarriers(camX) {
+    for (let i = 0; i < this.world.barriers.length; i++) {
+      const b = this.world.barriers[i];
+      if (b.x + camX + b.width > 0 && b.x + camX < this.designCanvas.width) {
+        b.draw(this.ctx);
+      }
+    }
+  }
+
+  /**
+   * Renders visible barriers, culled interpolated particles, enemies, VFX, and Sharkie.
    * @param {Character} char - Playable Sharkie instance.
    * @param {number} camX - Subpixel camera X offset with micro-kick.
    * @param {number} alpha - Sub-frame interpolation factor in [0, 1].
@@ -348,14 +374,10 @@ class GameEngine {
   drawForegroundWorld(char, camX, alpha) {
     this.ctx.save();
     this.ctx.translate(camX, 0);
-    for (let i = 0; i < this.world.barriers.length; i++) {
-      const b = this.world.barriers[i];
-      if (b.x + camX + b.width > 0 && b.x + camX < this.designCanvas.width) {
-        b.draw(this.ctx);
-      }
-    }
+    this.drawVisibleBarriers(camX);
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
     this.world.spawner.drawEnemies(this.ctx, camX, alpha);
+    this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha);
     char.drawInterpolated(this.ctx, alpha);
     this.ctx.restore();
   }

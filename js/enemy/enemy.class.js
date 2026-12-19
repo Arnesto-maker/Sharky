@@ -12,6 +12,15 @@ class Enemy extends MovableObject {
   speedRatio = 0.2;
   baseAccel = 533.25;
   cycleTime = 0;
+  affinityType = "NORMAL";
+  mass = 1.0;
+  collisionRadius = 48;
+  restitution = 0.8;
+  maxHp = 100;
+  hp = 100;
+  contactCooldownSec = 0;
+  stunTimerSec = 0;
+  poisonTimerSec = 0;
 
   /**
    * Initializes shared enemy physics, world water bounds, and cascaded speed.
@@ -97,6 +106,83 @@ class Enemy extends MovableObject {
   }
 
   /**
+   * Returns world-space center coordinates for circular creature-vs-creature collision checks.
+   * @returns {{cx: number, cy: number}} Center coordinates in design pixels.
+   */
+  getCollisionCenter() {
+    return {
+      cx: this.x + this.width * 0.5,
+      cy: this.y + this.height * 0.5,
+    };
+  }
+
+  /**
+   * Returns an AABB bounding box around the collision circle for broadphase pair pruning.
+   * @returns {{left: number, right: number, top: number, bottom: number}} Broadphase AABB.
+   */
+  getCollisionBox() {
+    const c = this.getCollisionCenter();
+    const r = this.collisionRadius;
+    return { left: c.cx - r, right: c.cx + r, top: c.cy - r, bottom: c.cy + r };
+  }
+
+  /**
+   * Returns whether this creature is currently under ELECTRO_STUN propulsion lock.
+   * @returns {boolean} True while stunTimerSec is positive.
+   */
+  isStunned() {
+    return this.stunTimerSec > 0;
+  }
+
+  /**
+   * Returns whether this creature is currently taking POISON_DOT damage over time.
+   * @returns {boolean} True while poisonTimerSec is positive.
+   */
+  isPoisoned() {
+    return this.poisonTimerSec > 0;
+  }
+
+  /**
+   * Linearly decrements contact cooldown, stun, and poison timers and applies poison DOT.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} [poisonDps=6] - Poison damage per second while poisoned.
+   * @returns {void}
+   */
+  stepStatusTimers(dtSec, poisonDps = 6) {
+    if (this.contactCooldownSec > 0) {
+      this.contactCooldownSec = Math.max(0, this.contactCooldownSec - dtSec);
+    }
+    if (this.stunTimerSec > 0) {
+      this.stunTimerSec = Math.max(0, this.stunTimerSec - dtSec);
+    }
+    if (this.poisonTimerSec > 0) {
+      this.hp = Math.max(0, this.hp - poisonDps * dtSec);
+      this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+    }
+  }
+
+  /**
+   * Draws interpolated enemy sprite with deterministic electro shock jitter or poison wobble.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawInterpolated(ctx, alpha = 1) {
+    if (!this.isStunned() && !this.isPoisoned()) {
+      super.drawInterpolated(ctx, alpha);
+      return;
+    }
+    let jx = 0;
+    let jy = 0;
+    if (this.isStunned()) { jx = Math.sin(this.stunTimerSec * 68) * 5; }
+    if (this.isPoisoned()) { jy = Math.sin(this.poisonTimerSec * 14) * 3; }
+    ctx.save();
+    ctx.translate(jx, jy);
+    super.drawInterpolated(ctx, alpha);
+    ctx.restore();
+  }
+
+  /**
    * Template hook advancing enemy physics over one fixed simulation step.
    * @param {FlowField} flowField - Active underwater flow field.
    * @param {Array<Barrier>} barriers - Active level barriers.
@@ -107,4 +193,12 @@ class Enemy extends MovableObject {
     this.stepFlowPhysics(0, 0, flowField, barriers, dtSec);
     this.clampToWaterBounds();
   }
+
+  /**
+   * Template hook invoked after a normal physical bounce against a solid rock barrier.
+   * @param {number} nx - Outward barrier unit normal X.
+   * @param {number} ny - Outward barrier unit normal Y.
+   * @returns {void}
+   */
+  onBarrierBounce(nx, ny) {}
 }

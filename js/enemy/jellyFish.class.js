@@ -44,8 +44,14 @@ class JellyFish extends Enemy {
   initJellyProfile() {
     this.applyCreatureProfile("jellyfish");
     if (this.variant === "super-dangerous") {
+      this.affinityType = "ELECTRO";
+      this.mass = 1.2;
+      this.collisionRadius = 52;
       this.setCascadedSpeed(0.22);
     } else {
+      this.affinityType = "NORMAL";
+      this.mass = 1.0;
+      this.collisionRadius = 48;
       this.setCascadedSpeed(0.15);
     }
   }
@@ -99,11 +105,28 @@ class JellyFish extends Enemy {
   updateEnemy(flowField, barriers, dtSec) {
     this.cycleTime += dtSec;
     this.updatePatrolDirectionY();
-    const pulse = 1 - Math.cos(this.cycleTime * Math.PI * 3);
-    const aCharY = this.patrolDirY * this.baseAccel * pulse;
-    const aCharX = this.computeLeashAccelX();
+    let aCharX = 0;
+    let aCharY = 0;
+    if (!this.isStunned()) {
+      const pulse = 1 - Math.cos(this.cycleTime * Math.PI * 3);
+      aCharY = this.patrolDirY * this.baseAccel * pulse;
+      aCharX = this.computeLeashAccelX();
+    }
     this.stepFlowPhysics(aCharX, aCharY, flowField, barriers, dtSec);
     this.clampToWaterBounds();
     this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 10);
+  }
+
+  /**
+   * Reverses vertical bell patrol direction when bouncing off an upper or lower rock ledge.
+   * @param {number} nx - Outward barrier unit normal X.
+   * @param {number} ny - Outward barrier unit normal Y.
+   * @returns {void}
+   */
+  onBarrierBounce(nx, ny) {
+    if (Math.abs(ny) > Math.abs(nx)) {
+      if (ny > 0) { this.patrolDirY = 1; }
+      else if (ny < 0) { this.patrolDirY = -1; }
+    }
   }
 }
