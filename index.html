@@ -8,7 +8,10 @@
     <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
     <link rel="stylesheet" href="style/style.css" />
     <link rel="stylesheet" href="style/overlay.css" />
-    <link rel="stylesheet" href="style/combatHud.css" />
+    <link rel="stylesheet" href="style/hudCorner.css" />
+    <link rel="stylesheet" href="style/bossHud.css" />
+    <link rel="stylesheet" href="style/hubModal.css" />
+    <link rel="stylesheet" href="style/mobileHud.css" />
     <link rel="stylesheet" href="style/debugHud.css" />
   </head>
   <body onload="initGame()">
@@ -16,48 +19,220 @@
     <main class="main-container">
       <div id="game-stage" class="content-container">
         <canvas id="game-canvas" width="2048" height="1280" tabindex="0" aria-label="Sharky underwater game area"></canvas>
-        <section id="game-hud" class="game-hud" aria-label="Player status display">
-          <div class="hud-bars">
-            <div id="hud-health-bar" class="hud-health-frame" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-              <img id="hud-health-img" class="hud-health-img" src="assets/hud/status-bars/purple/life/100.png" alt="Health status bar" />
+
+        <section id="boss-hud-section" class="boss-hud-section d-none" aria-label="Boss fight status">
+          <div class="boss-hud-header">
+            <span id="boss-hud-name" class="boss-hud-name">PREDATOR BOSS</span>
+          </div>
+          <div id="boss-hp-track" class="boss-hp-track" role="progressbar" aria-label="Boss health and bubble armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="boss-ghost-fill" class="boss-ghost-fill"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+            <div id="boss-armor-fill" class="boss-armor-fill"></div>
+          </div>
+          <div class="boss-hud-subrow">
+            <div class="boss-sub-left">
+              <div class="boss-timer-pill" aria-label="Boss fight timer">
+                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span id="boss-timer-text" class="boss-timer-text">00:00.000</span>
+              </div>
+              <div id="hud-boss-bonus-pill" class="hud-boss-bonus-pill" aria-label="Boss time bonus">
+                <span id="hud-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
+                <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
+              </div>
             </div>
-            <div class="hud-bar-row">
-              <span class="hud-bar-badge" aria-hidden="true">
-                <img class="hud-stamina-icon" src="assets/hud/icons/stamina.png" alt="" />
+            <div class="boss-status-icons" aria-label="Boss status effects">
+              <span id="boss-icon-poison" class="boss-status-badge boss-status-badge--poison" aria-label="Poison active">
+                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4 4 0 0 0-3.5 5.9l1.8 3.1a2 2 0 1 0 3.4 0l1.8-3.1A4 4 0 0 0 12 2zm-5.5 9.5a4 4 0 1 0 3.5 6.8l1.2-2.1-3.5-2a4 4 0 0 0-1.2-2.7zm11 0a4 4 0 0 0-1.2 2.7l-3.5 2 1.2 2.1a4 4 0 1 0 3.5-6.8z"/></svg>
               </span>
-              <div id="hud-stamina-bar" class="hud-css-track" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-                <div id="hud-stamina-fill" class="hud-css-fill hud-css-fill--stamina"></div>
-              </div>
-            </div>
-            <div class="hud-bar-row">
-              <span class="hud-bar-badge hud-exp-label" aria-hidden="true">exp</span>
-              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div id="hud-exp-fill" class="hud-css-fill hud-css-fill--exp"></div>
-              </div>
+              <span id="boss-icon-stun" class="boss-status-badge boss-status-badge--stun" aria-label="Stun active">
+                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+              </span>
             </div>
           </div>
-          <div class="hud-slots">
-            <div class="hud-slot" aria-label="Collected coins">
-              <img class="hud-slot-icon" src="assets/hud/icons/coin.png" alt="Coins" />
-              <span id="hud-coin-count" class="hud-slot-count">0</span>
-            </div>
-            <div class="hud-slot" aria-label="Collected poison bottles">
-              <img class="hud-slot-icon" src="assets/hud/icons/poison.png" alt="Poison bottles" />
-              <span id="hud-poison-count" class="hud-slot-count">0</span>
-            </div>
-            <div id="hud-armour-slot" class="hud-slot hud-slot--armour" aria-label="Armour">
-              <img class="hud-slot-icon hud-slot-icon--armour" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="Armour" />
-            </div>
-            <span id="hud-armour-value" class="hud-armour-val" aria-label="Bubble Armor points">50/50</span>
-            <span id="hud-level-badge" class="hud-level-badge" aria-label="Player level">LVL 1</span>
-          </div>
-          <p id="hud-pause-hint" class="hud-pause-hint">Press Tab to pause</p>
-          <p id="hud-buy-hint" class="hud-buy-hint d-none" role="status" aria-live="polite">Press B to buy.</p>
         </section>
-        <div class="hud-top-right" aria-label="Combat menu triggers">
-          <button type="button" id="hud-skill-badge-btn" class="hud-trigger-btn hud-trigger-btn--skill d-none" aria-label="Open skill upgrades" onclick="toggleSkillOverlay()">+1 SKILL!</button>
-          <button type="button" id="hud-market-btn" class="hud-trigger-btn" aria-label="Open market" onclick="toggleMarketOverlay()">MARKET [B]</button>
+
+        <section id="hud-corner-module" class="hud-corner-module" aria-label="Player status and combat skills">
+          <div class="hud-corner-arc-shell">
+            <div id="hud-hp-meter" class="sr-only" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+            <div id="hud-stamina-meter" class="sr-only" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+            <svg class="hud-corner-svg" viewBox="0 0 286 254" aria-hidden="true">
+              <defs>
+                <linearGradient id="hud-hp-purple-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e9d5ff" />
+                  <stop offset="52%" stop-color="#9333ea" />
+                  <stop offset="100%" stop-color="#4c1d95" />
+                </linearGradient>
+              </defs>
+              <path class="hud-arc-reticle" d="M 34 10 A 228 228 0 0 1 262 238" />
+              <path class="hud-arc-bg" d="M 34 24 A 214 214 0 0 1 248 238" />
+              <path id="hud-arc-hp" class="hud-arc-fill hud-arc-fill--hp" d="M 34 24 A 214 214 0 0 1 248 238" />
+              <image href="assets/hud/icons/life.png" x="3" y="10" width="26" height="26" />
+              <path class="hud-arc-bg" d="M 34 52 A 186 186 0 0 1 220 238" />
+              <path id="hud-arc-stamina" class="hud-arc-fill hud-arc-fill--stamina" d="M 34 52 A 186 186 0 0 1 220 238" />
+              <image href="assets/hud/icons/stamina.png" x="5" y="40" width="23" height="23" />
+              <path class="hud-arc-reticle hud-arc-reticle--inner" d="M 34 74 A 164 164 0 0 1 198 238" />
+            </svg>
+            <div class="hud-corner-skills" aria-label="Active combat skills">
+              <div class="hud-arc-slot hud-arc-slot--slap">
+                <button type="button" id="hud-skill-slap" class="hud-skill-tile" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')">
+                  <img class="hud-skill-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" />
+                  <span id="hud-veil-slap" class="hud-skill-veil" aria-hidden="true"></span>
+                  <span id="hud-fill-slap" class="hud-skill-fill" aria-hidden="true"></span>
+                </button>
+                <span class="hud-skill-key">SPC</span>
+              </div>
+              <div class="hud-arc-slot hud-arc-slot--dash">
+                <button type="button" id="hud-skill-dash" class="hud-skill-tile" aria-label="Dash" onclick="triggerHudSkillAction('dash')">
+                  <img class="hud-skill-icon" src="assets/hud/icons/skills/dash.png" alt="" />
+                  <span id="hud-veil-dash" class="hud-skill-veil" aria-hidden="true"></span>
+                  <span id="hud-fill-dash" class="hud-skill-fill" aria-hidden="true"></span>
+                </button>
+                <span class="hud-skill-key">Q</span>
+              </div>
+              <div class="hud-arc-slot hud-arc-slot--range">
+                <button type="button" id="hud-skill-range" class="hud-skill-tile hud-skill-tile--mode-stun" aria-label="Projectile attack: STUN" onclick="triggerHudSkillAction('range')">
+                  <img id="hud-mode-icon" class="hud-skill-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+                  <span id="hud-veil-range" class="hud-skill-veil" aria-hidden="true"></span>
+                  <span id="hud-fill-range" class="hud-skill-fill" aria-hidden="true"></span>
+                </button>
+                <span id="hud-ammo-badge" class="hud-ammo-pill d-none" aria-label="Poison count">0</span>
+                <span class="hud-skill-key">E</span>
+                <button type="button" id="hud-shift-hint" class="hud-shift-hint d-none" aria-label="Switch projectile type (Shift)" onclick="triggerHudSkillAction('cycleMode')">
+                  <span>SHIFT</span>
+                  <svg class="hud-paren-svg" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M 6.5 15 A 6.5 6.5 0 0 1 6.5 3" />
+                    <path d="M 3.8 4.8 L 6.6 2.8 L 7.6 5.8" />
+                    <path d="M 11.5 3 A 6.5 6.5 0 0 1 11.5 15" />
+                    <path d="M 14.2 13.2 L 11.4 15.2 L 10.4 12.2" />
+                  </svg>
+                </button>
+              </div>
+              <div class="hud-arc-slot hud-arc-slot--coin">
+                <div id="hud-coin-orb" class="hud-coin-orb" aria-label="Collected coins">
+                  <img class="hud-coin-bg" src="assets/hud/icons/coin.png" alt="" />
+                  <span class="hud-coin-core">
+                    <span id="hud-coin-count" class="hud-coin-num">0</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-corner-footer">
+            <div id="hud-exp-bar" class="hud-roman-medallion" role="progressbar" aria-label="Experience and player stage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="hud-exp-fill" class="hud-orb-fill hud-orb-fill--exp" aria-hidden="true"></span>
+              <span id="hud-exp-veil" class="hud-orb-veil" aria-hidden="true"></span>
+              <span id="hud-roman-level" class="hud-roman-text">I</span>
+            </div>
+            <div id="hud-armor-group" class="hud-bubble-orb" role="progressbar" aria-label="Bubble armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span id="hud-armor-fill" class="hud-orb-fill hud-orb-fill--bubble" aria-hidden="true"></span>
+              <img class="hud-bubble-img" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="" />
+              <span id="hud-armor-veil" class="hud-orb-veil" aria-hidden="true"></span>
+            </div>
+            <div id="hud-score-card" class="hud-score-card" aria-label="Score">
+              <img class="hud-trophy-img" src="assets/hud/icons/menu/trophy.png" alt="" />
+              <span id="hud-score-val" class="hud-score-val">0</span>
+            </div>
+            <div id="hud-menu-strip" class="hud-menu-strip" aria-label="Game menus">
+              <div class="hud-menu-slot">
+                <button type="button" id="hud-market-btn" class="hud-menu-orb" aria-label="Open marketplace (B)" onclick="toggleMarketOverlay()">
+                  <img class="hud-menu-icon" src="assets/hud/icons/menu/market.png" alt="" />
+                </button>
+                <span class="hud-skill-key">B</span>
+              </div>
+              <div class="hud-menu-slot">
+                <button type="button" id="hud-skill-btn" class="hud-menu-orb" aria-label="Open skill upgrades (U)" onclick="toggleSkillOverlay()">
+                  <img class="hud-menu-icon" src="assets/hud/icons/menu/upgrade.png" alt="" />
+                </button>
+                <span id="hud-skill-badge" class="hud-plus-badge d-none" aria-hidden="true">+1</span>
+                <span class="hud-skill-key">U</span>
+              </div>
+              <div class="hud-menu-slot">
+                <button type="button" id="hud-pause-btn" class="hud-menu-orb" aria-label="Open pause menu (Escape)" onclick="togglePauseOverlay()">
+                  <img class="hud-menu-icon" src="assets/hud/icons/menu/pause.png" alt="" />
+                </button>
+                <span class="hud-skill-key">ESC</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="hud-mobile-score" class="hud-mobile-score" aria-label="Score">
+          <img class="hud-trophy-img" src="assets/hud/icons/menu/trophy.png" alt="" />
+          <span id="mob-score-val" class="mob-score-val">0</span>
         </div>
+
+        <div id="hud-touch-joystick" class="hud-touch-joystick" role="application" aria-label="Movement joystick">
+          <div id="hud-joystick-knob" class="hud-joystick-knob" aria-hidden="true"></div>
+        </div>
+
+        <nav id="hud-mobile-menus" class="hud-mobile-menus" aria-label="Mobile game menus">
+          <button type="button" id="mob-market-btn" class="mob-menu-orb" aria-label="Open marketplace" onclick="toggleMarketOverlay()">
+            <img class="hud-menu-icon" src="assets/hud/icons/menu/market.png" alt="" />
+          </button>
+          <div class="mob-menu-wrap">
+            <button type="button" id="mob-skill-btn" class="mob-menu-orb" aria-label="Open skill upgrades" onclick="toggleSkillOverlay()">
+              <img class="hud-menu-icon" src="assets/hud/icons/menu/upgrade.png" alt="" />
+            </button>
+            <span id="mob-skill-badge" class="hud-plus-badge d-none" aria-hidden="true">+1</span>
+          </div>
+          <button type="button" id="mob-pause-btn" class="mob-menu-orb" aria-label="Open pause menu" onclick="togglePauseOverlay()">
+            <img class="hud-menu-icon" src="assets/hud/icons/menu/pause.png" alt="" />
+          </button>
+        </nav>
+
+        <section id="hud-mobile-vitals" class="hud-mobile-vitals" aria-label="Mobile player status">
+          <div id="mob-exp-bar" class="mob-fill-orb mob-fill-orb--exp" role="progressbar" aria-label="Experience and player stage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="mob-exp-fill" class="hud-orb-fill hud-orb-fill--exp" aria-hidden="true"></span>
+            <span id="mob-exp-veil" class="hud-orb-veil" aria-hidden="true"></span>
+            <span id="mob-roman-level" class="mob-roman-text">I</span>
+          </div>
+          <div id="mob-hp-bar" class="mob-fill-orb mob-fill-orb--hp" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <span id="mob-hp-fill" class="hud-orb-fill hud-orb-fill--hp" aria-hidden="true"></span>
+            <img class="mob-orb-img" src="assets/hud/icons/menu/heart.png" alt="" />
+            <span id="mob-hp-veil" class="hud-orb-veil" aria-hidden="true"></span>
+          </div>
+          <div id="mob-stamina-bar" class="mob-fill-orb mob-fill-orb--stamina" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <span id="mob-stamina-fill" class="hud-orb-fill hud-orb-fill--stamina" aria-hidden="true"></span>
+            <img class="mob-orb-img" src="assets/hud/icons/menu/stamina.png" alt="" />
+            <span id="mob-stamina-veil" class="hud-orb-veil" aria-hidden="true"></span>
+          </div>
+          <div id="mob-armor-row" class="mob-fill-orb mob-fill-orb--bubble" role="progressbar" aria-label="Bubble armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <span id="mob-armor-fill" class="hud-orb-fill hud-orb-fill--bubble" aria-hidden="true"></span>
+            <img class="mob-orb-img mob-orb-img--bubble" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="" />
+            <span id="mob-armor-veil" class="hud-orb-veil" aria-hidden="true"></span>
+          </div>
+          <div id="mob-coin-orb" class="mob-coin-orb" aria-label="Collected coins">
+            <img class="hud-coin-bg" src="assets/hud/icons/coin.png" alt="" />
+            <span class="hud-coin-core">
+              <span id="mob-coin-count" class="hud-coin-num">0</span>
+            </span>
+          </div>
+        </section>
+
+        <div id="hud-touch-skills" class="hud-touch-skills" aria-label="Touch skill controls">
+          <button type="button" id="hud-touch-mode" class="hud-touch-cycle d-none" aria-label="Switch projectile type" onclick="triggerHudSkillAction('cycleMode')">
+            <svg class="hud-paren-svg hud-paren-svg--touch" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M 6.5 15 A 6.5 6.5 0 0 1 6.5 3" />
+              <path d="M 3.8 4.8 L 6.6 2.8 L 7.6 5.8" />
+              <path d="M 11.5 3 A 6.5 6.5 0 0 1 11.5 15" />
+              <path d="M 14.2 13.2 L 11.4 15.2 L 10.4 12.2" />
+            </svg>
+          </button>
+          <button type="button" id="hud-touch-slap" class="hud-touch-btn hud-touch-btn--slap hud-touch-btn--primary" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')">
+            <span class="hud-btn-clip" aria-hidden="true"><span id="hud-touch-veil-slap" class="hud-skill-veil"></span><span id="hud-touch-fill-slap" class="hud-skill-fill"></span></span>
+            <img class="hud-touch-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" />
+          </button>
+          <button type="button" id="hud-touch-dash" class="hud-touch-btn hud-touch-btn--dash" aria-label="Dash" onclick="triggerHudSkillAction('dash')">
+            <span class="hud-btn-clip" aria-hidden="true"><span id="hud-touch-veil-dash" class="hud-skill-veil"></span><span id="hud-touch-fill-dash" class="hud-skill-fill"></span></span>
+            <img class="hud-touch-icon" src="assets/hud/icons/skills/dash.png" alt="" />
+          </button>
+          <button type="button" id="hud-touch-range" class="hud-touch-btn hud-touch-btn--range hud-skill-tile--mode-stun" aria-label="Projectile attack: STUN" onclick="triggerHudSkillAction('range')">
+            <span class="hud-btn-clip" aria-hidden="true"><span id="hud-touch-veil-range" class="hud-skill-veil"></span><span id="hud-touch-fill-range" class="hud-skill-fill"></span></span>
+            <img id="hud-touch-mode-icon" class="hud-touch-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+            <span id="mob-ammo-badge" class="hud-ammo-pill d-none" aria-hidden="true">0</span>
+          </button>
+        </div>
+
         <aside id="debug-top-anchor" class="debug-top-anchor" aria-label="Debug instruments and parameters">
           <button type="button" id="debug-toggle-btn" class="debug-toggle-btn" aria-expanded="false" aria-controls="debug-drawer" onclick="toggleDebugPanel()">DEBUG [F9]</button>
           <div id="debug-drawer" class="debug-drawer d-none">
@@ -81,91 +256,65 @@
               <button type="button" id="dbg-btn-god" class="debug-btn" onclick="runDebugAction('toggleGod')">GOD: OFF</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('addExp')">+100 EXP</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('addLevel')">+1 LVL</button>
+              <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('nextForm')">NEXT FORM</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('addCoins')">+10 COINS</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('addBottles')">+5 BOTTLES</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('addAmmo')">+3 AMMO</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('unlockModes')">ALL MODES</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('stunNear')">STUN NEAR</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('spawnCorpse')">SLAP KILL</button>
+              <button type="button" id="dbg-btn-boss" class="debug-btn debug-btn--danger" onclick="runDebugAction('toggleBossHud')">BOSS HUD: OFF</button>
+              <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('bossHit')">BOSS -35</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('bossDebuff')">BOSS DEBUFF</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('resetCd')">RESET CD</button>
               <button type="button" id="dbg-btn-hitbox" class="debug-btn" onclick="runDebugAction('toggleHitbox')">HITBOX: OFF</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('resetPos')">RESET POS</button>
             </div>
           </div>
         </aside>
-        <div id="hud-bottom-cluster" class="hud-bottom-cluster" aria-label="Active combat skills">
-          <div class="hud-skill-slot">
-            <button type="button" id="hud-skill-dash" class="hud-skill-tile" aria-label="Dash" onclick="triggerHudSkillAction('dash')">
-              <img class="hud-skill-icon" src="assets/hud/icons/skills/dash.png" alt="" />
-              <span id="hud-veil-dash" class="hud-skill-veil" aria-hidden="true"></span>
-              <span id="hud-fill-dash" class="hud-skill-fill" aria-hidden="true"></span>
-            </button>
-            <span class="hud-skill-key">Q</span>
-          </div>
-          <div class="hud-skill-slot">
-            <button type="button" id="hud-skill-range" class="hud-skill-tile" aria-label="Range attack" onclick="triggerHudSkillAction('range')">
-              <img class="hud-skill-icon" src="assets/hud/icons/skills/range.png" alt="" />
-              <span id="hud-veil-range" class="hud-skill-veil" aria-hidden="true"></span>
-              <span id="hud-fill-range" class="hud-skill-fill" aria-hidden="true"></span>
-            </button>
-            <span class="hud-skill-key">E</span>
-          </div>
-          <div class="hud-skill-slot">
-            <button type="button" id="hud-skill-mode" class="hud-skill-tile hud-skill-tile--mode-stun" aria-label="Switch projectile type: STUN" onclick="triggerHudSkillAction('cycleMode')">
-              <img id="hud-mode-icon" class="hud-skill-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
-            </button>
-            <span class="hud-skill-key">SHIFT</span>
-          </div>
-          <div class="hud-skill-slot">
-            <button type="button" id="hud-skill-slap" class="hud-skill-tile" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')">
-              <img class="hud-skill-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" />
-              <span id="hud-veil-slap" class="hud-skill-veil" aria-hidden="true"></span>
-              <span id="hud-fill-slap" class="hud-skill-fill" aria-hidden="true"></span>
-            </button>
-            <span class="hud-skill-key">SPACE</span>
-          </div>
-        </div>
-        <div id="hud-touch-skills" class="hud-touch-skills" aria-label="Touch skill controls">
-          <div class="hud-touch-row">
-            <button type="button" id="hud-touch-mode" class="hud-touch-btn hud-skill-tile--mode-stun" aria-label="Switch projectile type: STUN" onclick="triggerHudSkillAction('cycleMode')"><img id="hud-touch-mode-icon" class="hud-touch-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" /></button>
-            <button type="button" id="hud-touch-range" class="hud-touch-btn" aria-label="Range attack" onclick="triggerHudSkillAction('range')"><img class="hud-touch-icon" src="assets/hud/icons/skills/range.png" alt="" /><span id="hud-touch-veil-range" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-range" class="hud-skill-fill" aria-hidden="true"></span></button>
-          </div>
-          <div class="hud-touch-row">
-            <button type="button" id="hud-touch-dash" class="hud-touch-btn" aria-label="Dash" onclick="triggerHudSkillAction('dash')"><img class="hud-touch-icon" src="assets/hud/icons/skills/dash.png" alt="" /><span id="hud-touch-veil-dash" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-dash" class="hud-skill-fill" aria-hidden="true"></span></button>
-            <button type="button" id="hud-touch-slap" class="hud-touch-btn hud-touch-btn--primary" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')"><img class="hud-touch-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" /><span id="hud-touch-veil-slap" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-slap" class="hud-skill-fill" aria-hidden="true"></span></button>
-          </div>
-        </div>
-        <section id="ingame-market-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="market-frame-title" onclick="handleMarketBackdropClick(event)">
-          <div class="combat-modal-card" onclick="stopPauseCardEvent(event)">
-            <h2 id="market-frame-title" class="ingame-frame-title">MARKET</h2>
-            <div class="modal-wallet-bar">
-              <span id="market-coins-readout" class="modal-wallet-item">COINS: 0</span>
-              <span id="market-bottles-readout" class="modal-wallet-item modal-wallet-item--bottle">BOTTLES: 0</span>
-              <div class="modal-armor-wrap">
-                <span id="market-armor-readout" class="modal-wallet-item">ARMOR: 0/50</span>
-                <div id="market-armor-track" class="modal-armor-track" role="progressbar" aria-label="Bubble Armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                  <div id="market-armor-fill" class="modal-armor-fill"></div>
+
+        <section id="ingame-hub-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="hub-tab-market" onclick="handleHubBackdropClick(event)">
+          <div class="hub-glass-card" onclick="stopPauseCardEvent(event)">
+            <header class="hub-glass-header">
+              <div class="hub-tab-strip" role="tablist" aria-label="Marketplace and skill upgrade tabs">
+                <button type="button" id="hub-tab-market" class="hub-tab-btn hub-tab--active" role="tab" aria-selected="true" onclick="switchHubTab('market')">
+                  <span class="hub-tab-key">B</span>
+                  <span>MARKETPLACE</span>
+                </button>
+                <button type="button" id="hub-tab-skills" class="hub-tab-btn" role="tab" aria-selected="false" onclick="switchHubTab('skills')">
+                  <span class="hub-tab-key">U</span>
+                  <span id="hub-tab-skill-label">SKILL UPGRADES</span>
+                </button>
+              </div>
+              <div class="hub-status-strip" aria-label="Current player stats">
+                <span id="hub-roman-badge" class="hub-roman-chip">I</span>
+                <span class="hub-stat-chip hub-stat-chip--gold"><img class="hub-stat-icon" src="assets/hud/icons/menu/trophy.png" alt="" /><strong id="hub-score-val">0</strong></span>
+                <span class="hub-stat-chip hub-stat-chip--hp"><img class="hub-stat-icon" src="assets/hud/icons/menu/heart.png" alt="" /><strong id="hub-hp-val">100/100</strong></span>
+                <span class="hub-stat-chip hub-stat-chip--armor"><img class="hub-stat-icon" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="" /><strong id="hub-armor-val">50/50</strong></span>
+                <span class="hub-stat-chip hub-stat-chip--gold"><img class="hub-stat-icon" src="assets/hud/icons/coin.png" alt="" /><strong id="hub-coins-val">0</strong></span>
+                <span class="hub-stat-chip hub-stat-chip--bottle"><img class="hub-stat-icon" src="assets/hud/icons/poison.png" alt="" /><strong id="hub-bottles-val">0</strong></span>
+              </div>
+            </header>
+            <div id="hub-columns" class="hub-columns">
+              <div id="hub-col-market" class="hub-col hub-col--market">
+                <h2 class="hub-section-title">MARKETPLACE &mdash; 1/10 SINGLE-COIN SCALE</h2>
+                <div id="market-offer-list" class="hub-market-grid"></div>
+              </div>
+              <div id="hub-col-skills" class="hub-col hub-col--skills">
+                <div class="hub-skills-head">
+                  <h2 class="hub-section-title">SKILL UPGRADES</h2>
+                  <span id="hub-skill-meta" class="hub-skill-meta">0 PTS &middot; SPENT 0/4</span>
                 </div>
+                <div id="skill-upgrade-list" class="hub-skill-list"></div>
               </div>
             </div>
-            <div id="market-offer-list" class="modal-offer-list"></div>
-            <p id="market-status-msg" class="modal-status-msg" role="status" aria-live="polite"></p>
-            <button type="button" id="market-continue-btn" class="ingame-frame-continue" onclick="closeMarketOverlay()">TAP / B / CLICK = CONTINUE</button>
+            <footer class="hub-glass-footer">
+              <p id="hub-status-msg" class="hub-status-msg" role="status" aria-live="polite"></p>
+              <button type="button" id="hub-continue-btn" class="hub-continue-btn" onclick="closeHubOverlay()">CONTINUE [B / U / ESC]</button>
+            </footer>
           </div>
         </section>
-        <section id="ingame-skill-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="skill-frame-title" onclick="handleSkillBackdropClick(event)">
-          <div class="combat-modal-card" onclick="stopPauseCardEvent(event)">
-            <h2 id="skill-frame-title" class="ingame-frame-title">SKILL UPGRADE</h2>
-            <div class="modal-wallet-bar">
-              <span id="skill-level-readout" class="modal-wallet-item">LEVEL: 1</span>
-              <span id="skill-points-readout" class="modal-wallet-item">SKILL POINTS: 0</span>
-              <span id="skill-spent-readout" class="modal-wallet-item">SPENT: 0/4</span>
-            </div>
-            <div id="skill-upgrade-list" class="modal-offer-list"></div>
-            <p id="skill-status-msg" class="modal-status-msg" role="status" aria-live="polite"></p>
-            <button type="button" id="skill-continue-btn" class="ingame-frame-continue" onclick="closeSkillOverlay()">TAP / U / CLICK = CONTINUE</button>
-          </div>
-        </section>
+
         <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
           <div class="ingame-frame-card" onclick="stopPauseCardEvent(event)">
             <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
@@ -232,6 +381,7 @@
     <script src="js/items/itemLayoutBuilder.class.js"></script>
     <script src="js/player/characterAnimations.class.js"></script>
     <script src="js/player/bubbleArmorEffect.class.js"></script>
+    <script src="js/player/sharkyEvolution.class.js"></script>
     <script src="js/player/characterHealth.class.js"></script>
     <script src="js/player/character.class.js"></script>
     <script src="js/enemy/enemy.class.js"></script>
@@ -239,10 +389,13 @@
     <script src="js/enemy/jellyFish.class.js"></script>
     <script src="js/enemy/pufferFish.class.js"></script>
     <script src="js/hud/playerHud.class.js"></script>
+    <script src="js/hud/bossHud.class.js"></script>
     <script src="js/hud/pausePopup.class.js"></script>
     <script src="js/hud/marketPopup.class.js"></script>
     <script src="js/hud/skillUpgradePopup.class.js"></script>
+    <script src="js/hud/unifiedHubPopup.class.js"></script>
     <script src="js/hud/debugPanel.class.js"></script>
+    <script src="js/input/virtualJoystick.class.js"></script>
     <script src="js/input/controller.class.js"></script>
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>

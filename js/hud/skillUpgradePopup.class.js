@@ -14,36 +14,36 @@ class SkillUpgradePopup extends BaseOverlayPopup {
    * @param {GameEngine} engine - Aktive GameEngine-Instanz.
    */
   constructor(engine) {
-    super(engine, "ingame-skill-overlay");
+    super(engine, "ingame-hub-overlay");
   }
 
   /**
-   * Pausiert die Simulation via super, aktualisiert alle 3 Skill-Zeilen und fokussiert Continue.
+   * Öffnet den Unified Glass-Hub auf dem Skill-Upgrades-Tab ([U]).
    * @returns {void}
    */
   openPopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.openTab("skills"); return; }
     if (this.engine && this.engine.pausePopup && this.engine.pausePopup.isOpen) { return; }
-    if (this.engine && this.engine.marketPopup && this.engine.marketPopup.isOpen) { return; }
     this.statusMessage = "";
     super.pauseAndShow();
     this.syncSkillUi();
-    if (typeof focusElementDom === "function") { focusElementDom("skill-continue-btn"); }
   }
 
   /**
-   * Schließt das SkillUpgradePopup, setzt lastFrameTime = 0 via super und fokussiert das Canvas.
+   * Schließt den Unified Glass-Hub und setzt lastFrameTime = 0 via BaseOverlayPopup.
    * @returns {void}
    */
   closePopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.closePopup(); return; }
     super.resumeAndHide();
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
   }
 
   /**
-   * Wechselt das SkillUpgradePopup flankengesteuert zwischen offen und geschlossen.
+   * Schaltet den Unified Glass-Hub flankengesteuert für den Skill-Upgrades-Tab ([U]).
    * @returns {void}
    */
   togglePopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.toggleTab("skills"); return; }
     if (this.isOpen) { this.closePopup(); } else { this.openPopup(); }
   }
 
@@ -97,7 +97,8 @@ class SkillUpgradePopup extends BaseOverlayPopup {
     this.statusMessage = "";
     this.playUpgradeSound();
     if (this.engine.hud && typeof this.engine.hud.syncCombatState === "function") { this.engine.hud.syncCombatState(char); }
-    this.syncSkillUi();
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.syncHubUi(); }
+    else { this.syncSkillUi(); }
     return true;
   }
 

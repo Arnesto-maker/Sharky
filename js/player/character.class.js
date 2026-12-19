@@ -11,6 +11,7 @@ class Character extends CharacterHealth {
   isSwimmingAnim = false;
   animations = null;
   bubbleEffect = null;
+  evolution = null;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;
@@ -59,7 +60,16 @@ class Character extends CharacterHealth {
     this.IMAGES_IDLE = this.animations.getStateFrames("idle");
     this.IMAGES_SWIM = this.animations.getStateFrames("swim");
     this.loadImages(this.animations.getAllSpritePaths());
+    this.evolution = new SharkyEvolution(this);
     this.img = this.imageCache[this.IMAGES_IDLE[0]];
+  }
+
+  /**
+   * Synchronisiert Evolutionsstufe und Körpermaße unmittelbar nach einem Level-Aufstieg.
+   * @returns {void}
+   */
+  onLevelChanged() {
+    if (this.evolution) { this.evolution.syncToLevel(this.level); }
   }
 
   /**
@@ -67,6 +77,7 @@ class Character extends CharacterHealth {
    * @returns {number} Visual Y offset in canvas pixels.
    */
   getSpriteVisualOffsetY() {
+    if (this.evolution && this.evolution.stage >= 2) { return 0; }
     if (this.currentAnimation !== this.IMAGES_IDLE || this.imageCounter <= 0) {
       return 0;
     }
@@ -313,6 +324,7 @@ class Character extends CharacterHealth {
     const speed = this.getResultantVelocity().magnitude;
     this.updateSwimHysteresis(isActiveInput, speed);
     this.animations.update(isActiveInput, this.isSwimmingAnim, speed, scale);
+    if (this.evolution) { this.evolution.stepAndApplySprite(scale / 60, speed); }
   }
 
   /**

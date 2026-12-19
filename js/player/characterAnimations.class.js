@@ -45,34 +45,32 @@ class CharacterAnimations {
   }
 
   /**
-   * Registers baseline idle, long-idle sleeping, and swim states.
+   * Registriert Idle, Schlaf-Long-Idle sowie rückschwung-symmetrische 8-Frame-Swim-Sequenz.
    * @returns {void}
    */
   registerBaseStates() {
     const idle = this.owner.loadSpriteRange("assets/sharkie/idle/", 1, 18);
     const longIdle = this.owner.loadSpriteRange("assets/sharkie/long-idle/", 1, 14);
-    const swim = this.owner.loadSpriteRange("assets/sharkie/swim/", 1, 6);
+    const s = this.owner.loadSpriteRange("assets/sharkie/swim/", 1, 6);
+    const swim = [s[0], s[1], s[2], s[1], s[3], s[4], s[5], s[4]];
     this.registerState("idle", idle, "loop", 6, 0);
     this.registerState("longIdle", longIdle, "loop", 8, 10);
-    this.registerState("swim", swim, "loop", 6.2, 0);
+    this.registerState("swim", swim, "loop", 4.65, 0);
   }
 
   /**
-   * Registers fin-slap and all bubble-trap one-shot attack states.
+   * Registriert Fin-Slap (mit Rückdreh-Frames gegen 180-Grad-Sprung) und alle Bubble-Trap-Angriffe.
    * @returns {void}
    */
   registerAttackStates() {
     const trap = "assets/sharkie/attack/bubble-trap/";
-    const slap = this.owner.loadSpriteRange("assets/sharkie/attack/fin-slap/", 1, 8);
-    const nw = this.owner.loadSpriteRange(trap + "normal-with-bubble/", 1, 8);
-    const nwo = this.owner.loadSpriteRange(trap + "normal-without-bubble/", 1, 7);
-    const pw = this.owner.loadSpriteRange(trap + "poisoned-with-bubble/", 1, 8);
-    const pwo = this.owner.loadSpriteRange(trap + "poisoned-without-bubble/", 1, 8);
-    this.registerState("finSlap", slap, "oneShot", 4, 0);
-    this.registerState("bubbleNormalWith", nw, "oneShot", 4.5, 0);
-    this.registerState("bubbleNormalWithout", nwo, "oneShot", 4.5, 0);
-    this.registerState("bubblePoisonedWith", pw, "oneShot", 4.5, 0);
-    this.registerState("bubblePoisonedWithout", pwo, "oneShot", 4.5, 0);
+    const sf = this.owner.loadSpriteRange("assets/sharkie/attack/fin-slap/", 1, 8);
+    const slap = [sf[0], sf[1], sf[2], sf[3], sf[4], sf[5], sf[6], sf[7], sf[3], sf[1]];
+    this.registerState("finSlap", slap, "oneShot", 3.5, 0);
+    this.registerState("bubbleNormalWith", this.owner.loadSpriteRange(trap + "normal-with-bubble/", 1, 8), "oneShot", 4.5, 0);
+    this.registerState("bubbleNormalWithout", this.owner.loadSpriteRange(trap + "normal-without-bubble/", 1, 7), "oneShot", 4.5, 0);
+    this.registerState("bubblePoisonedWith", this.owner.loadSpriteRange(trap + "poisoned-with-bubble/", 1, 8), "oneShot", 4.5, 0);
+    this.registerState("bubblePoisonedWithout", this.owner.loadSpriteRange(trap + "poisoned-without-bubble/", 1, 8), "oneShot", 4.5, 0);
   }
 
   /**
@@ -136,8 +134,8 @@ class CharacterAnimations {
   }
 
   /**
-   * Collects every sprite path across all registered Sharkie states for preloading.
-   * @returns {Array<string>} Combined list of 121 Sharkie PNG paths.
+   * Sammelt alle eindeutigen Sprite-Pfade über sämtliche Sharkie-Zustände zum Vorladen.
+   * @returns {Array<string>} Kombinierte Liste aller 129 eindeutigen Sharkie-PNG-Pfade.
    */
   getAllSpritePaths() {
     const keys = this.getStateKeys();
@@ -145,7 +143,9 @@ class CharacterAnimations {
     for (let i = 0; i < keys.length; i++) {
       const frames = this.states[keys[i]].frames;
       for (let j = 0; j < frames.length; j++) {
-        paths.push(frames[j]);
+        if (paths.indexOf(frames[j]) === -1) {
+          paths.push(frames[j]);
+        }
       }
     }
     return paths;
@@ -250,14 +250,42 @@ class CharacterAnimations {
   }
 
   /**
-   * Computes frame delay normalized to speed for swim or static spec delay otherwise.
-   * @param {Object} spec - Registered animation state descriptor.
-   * @param {number} speed - Resultant swim speed magnitude in px/s.
-   * @returns {number} 60-FPS tick delay between sprite frames.
+   * Prüft, ob Sharky aktuell eine evolvierte Morph-Stufe (>= 2) aktiv nutzt.
+   * @returns {boolean} True ab Evolutionsstufe 2.
+   */
+  isEvolvedStage() {
+    if (this.owner && this.owner.evolution && this.owner.evolution.stage >= 2) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Liefert die effektive Frame-Länge eines Zustands passend zur aktiven Evolutionsstufe.
+   * @param {Object} spec - Registrierter Zustandseintrag.
+   * @returns {number} Aktive Frame-Anzahl der Sequenz.
+   */
+  getEffectiveFrameCount(spec) {
+    if (spec.key === "finSlap" && this.isEvolvedStage()) {
+      return 8;
+    }
+    return spec.frames.length;
+  }
+
+  /**
+   * Berechnet das geschwindigkeits- und stufenabhängige Tick-Delay bei konstanter Schlagfrequenz.
+   * @param {Object} spec - Registrierter Animationszustand.
+   * @param {number} speed - Resultierende Schwimmgeschwindigkeit in px/s.
+   * @returns {number} 60-FPS-Tick-Delay zwischen zwei Frames.
    */
   resolveFrameDelay(spec, speed) {
     if (spec.key === "swim") {
-      return 6.2 - Math.min(1, speed / 640) * 3.2;
+      const base = 6.2 - Math.min(1, speed / 640) * 3.2;
+      if (this.isEvolvedStage()) { return base * 0.5; }
+      return base * 0.75;
+    }
+    if (spec.key === "finSlap" && this.isEvolvedStage()) {
+      return 4.2;
     }
     return spec.delay;
   }
@@ -313,21 +341,20 @@ class CharacterAnimations {
   }
 
   /**
-   * Steps managed one-shot, terminal death, and tail-looping sequences safely within frame bounds.
-   * @param {Object} spec - Active state descriptor.
-   * @param {number} delay - Effective 60-FPS frame delay.
-   * @param {number} scale - Normalized 60-FPS delta scale factor.
-   * @param {boolean} isSwimming - True when swim hysteresis is active.
+   * Führt One-Shot-, Terminal- und Tail-Loop-Sequenzen phasentreu innerhalb der Stufen-Framelänge fort.
+   * @param {Object} spec - Aktiver Zustandseintrag.
+   * @param {number} delay - Effektives 60-FPS-Frame-Delay.
+   * @param {number} scale - Normierter 60-FPS-Delta-Faktor.
+   * @param {boolean} isSwimming - True bei aktivem Schwimmzustand.
    * @returns {void}
    */
   advanceManagedState(spec, delay, scale, isSwimming) {
-    if (spec.mode === "terminal" && this.owner.imageCounter >= spec.frames.length) {
-      return;
-    }
+    const total = this.getEffectiveFrameCount(spec);
+    if (spec.mode === "terminal" && this.owner.imageCounter >= total) { return; }
     this.owner.frameTick += scale;
     if (this.owner.frameTick < delay) { return; }
-    this.owner.frameTick = 0;
-    if (this.owner.imageCounter < spec.frames.length) {
+    this.owner.frameTick = Math.min(delay, this.owner.frameTick - delay);
+    if (this.owner.imageCounter < total) {
       this.owner.applyAnimationFrame(spec.frames);
       return;
     }

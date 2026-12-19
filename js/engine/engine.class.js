@@ -36,13 +36,15 @@ class GameEngine {
   }
 
   /**
-   * Initialisiert komponierte Pause-, Markt-, Skill- und Debug-UI-Komponenten.
+   * Initialisiert komponierte Pause-, Boss-HUD-, Unified-Hub-, Markt-, Skill- und Debug-Komponenten.
    * @returns {void}
    */
   initPopups() {
     this.pausePopup = new PausePopup(this);
     this.marketPopup = new MarketPopup(this);
     this.skillPopup = new SkillUpgradePopup(this);
+    this.hubPopup = new UnifiedHubPopup(this, this.marketPopup, this.skillPopup);
+    this.bossHud = new BossHud();
     this.debugPanel = new DebugPanel(this);
     this.wasInSunbeam = false;
   }
@@ -202,6 +204,7 @@ class GameEngine {
       this.resolveBarrierCollisions(this.world.character);
     }
     this.combatManager.stepCombat(this.world.character, this.controller, dtSec, this.simTimeMs);
+    if (this.bossHud) { this.bossHud.update(dtSec); }
     this.hud.updateProximityFade(this.world.character, enemies, this.combatManager.corpses, this.world.character.cameraX);
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
   }

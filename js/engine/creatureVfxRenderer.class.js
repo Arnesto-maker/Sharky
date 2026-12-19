@@ -29,6 +29,12 @@ class CreatureVfxRenderer {
     "assets/vfx/combat/slap-1.png",
     "assets/vfx/combat/slap-2.png",
   ];
+  MORPH_FRAMES = [
+    "assets/vfx/evolution/morph-1.png",
+    "assets/vfx/evolution/morph-2.png",
+    "assets/vfx/evolution/morph-3.png",
+    "assets/vfx/evolution/morph-4.png",
+  ];
 
   /**
    * Preloads all 12 Meshy poison, electro, and normal-bump VFX sprites once during initialization.
@@ -47,6 +53,7 @@ class CreatureVfxRenderer {
     this.preloadFrameList(this.BUMP_FRAMES);
     this.preloadFrameList(this.STUN_FRAMES);
     this.preloadFrameList(this.SLAP_FRAMES);
+    this.preloadFrameList(this.MORPH_FRAMES);
   }
 
   /**
@@ -198,10 +205,11 @@ class CreatureVfxRenderer {
   drawSingleBurst(ctx, item) {
     const progress = Math.max(0, Math.min(0.999, item.ageSec / item.maxAgeSec));
     const fade = 1 - progress * 0.65;
-    if (item.kind === "FIN_SLAP_HIT") {
-      this.drawFinSlapBurst(ctx, item, progress, fade);
+    if (item.kind === "EVO_MORPH") {
+      this.drawCachedFrame(ctx, this.MORPH_FRAMES[Math.floor(progress * 4)], item.x, item.y, 270 + progress * 90, 1 - progress * 0.35);
       return;
     }
+    if (item.kind === "FIN_SLAP_HIT") { this.drawFinSlapBurst(ctx, item, progress, fade); return; }
     this.drawMatrixBurst(ctx, item, Math.floor(progress * 4), fade);
   }
 

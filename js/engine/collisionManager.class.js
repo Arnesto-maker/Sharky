@@ -79,6 +79,7 @@ class CollisionManager {
    */
   handleCoinPickup(char) {
     char.coins += 1;
+    if (typeof char.addScore === "function") { char.addScore(25); }
     if (this.hud) {
       this.hud.setCoins(char.coins);
     }
@@ -92,6 +93,7 @@ class CollisionManager {
    */
   handlePoisonPickup(char) {
     char.poisonBottles += 1;
+    if (typeof char.addScore === "function") { char.addScore(40); }
     if (this.hud) {
       this.hud.setPoison(char.poisonBottles);
     }

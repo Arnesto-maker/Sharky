@@ -53,7 +53,9 @@ class DebugPanel {
     renderTextById("dbg-hp", "HP: " + Math.round(ch.health) + "/" + ch.maxHealth);
     renderTextById("dbg-armor", "ARMOR: " + Math.round(ch.bubbleArmor) + "/" + ch.maxBubbleArmor);
     renderTextById("dbg-stamina", "STAM: " + Math.round(ch.stamina) + "%");
-    renderTextById("dbg-level", "LVL " + ch.level + " | EXP " + ch.exp + " | SP " + ch.skillPoints);
+    let form = "REEF";
+    if (ch.evolution) { form = ch.evolution.getStageLabel(); }
+    renderTextById("dbg-level", "LVL " + ch.level + " " + form + " | EXP " + ch.exp + " | SP " + ch.skillPoints);
     renderTextById("dbg-mode", "MODE: " + ch.activeRangeMode + " (AMMO " + ch.poisonAmmo + ")");
   }
 
@@ -162,6 +164,7 @@ class DebugPanel {
   applyEconomyAction(ch, action) {
     if (action === "addExp") { this.grantDebugExp(ch, 100); return true; }
     if (action === "addLevel") { this.grantNextLevel(ch); return true; }
+    if (action === "nextForm") { this.cycleSharkyForm(ch); return true; }
     if (action === "addCoins") { ch.coins += 10; return true; }
     if (action === "addBottles") { ch.poisonBottles += 5; return true; }
     if (action === "addAmmo") { ch.poisonAmmo += 3; return true; }
@@ -194,6 +197,17 @@ class DebugPanel {
   }
 
   /**
+   * Schaltet Sharky direkt zur nächsten Evolutionsform (Reef -> Mako -> Otodus -> Angustidens -> Megalodon).
+   * @param {Character} ch - Spielbarer Sharky.
+   * @returns {void}
+   */
+  cycleSharkyForm(ch) {
+    if (!ch.evolution) { return; }
+    ch.evolution.cycleToNextForm();
+    if (this.engine.creatureStatus) { this.engine.creatureStatus.checkEvolutionMorphVfx(ch); }
+  }
+
+  /**
    * Hebt Sharky mindestens auf Level 9 und vergibt Gift-Munition zum Test aller 3 Range-Modi.
    * @param {Character} ch - Spielbarer Sharky.
    * @returns {void}
@@ -213,6 +227,7 @@ class DebugPanel {
    * @returns {void}
    */
   applyCombatAndSystemAction(ch, action) {
+    if (this.engine.bossHud && this.engine.bossHud.runDebugAction(action)) { return; }
     if (action === "stunNear") { this.stunNearestEnemy(ch); return; }
     if (action === "spawnCorpse") { this.defeatNearestEnemy(ch); return; }
     if (action === "resetCd") { ch.dashCooldownSec = 0; ch.rangeCooldownSec = 0; ch.finSlapCooldownSec = 0; return; }
@@ -303,22 +318,34 @@ class DebugPanel {
   }
 
   /**
-   * Zeichnet Sharkys Körper-Hitbox (Cyan), Fin-Slap-Box (Gold) und passiven Fress-Radius (Grün).
+   * Zeichnet Sharkys Körper-Hitbox, Fin-Slap-Box, Fress-Radius und aktive Bubble-Armor-Hülle.
    * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
    * @param {Character} ch - Spielbarer Sharky.
    * @returns {void}
    */
   drawSharkyDebugBoxes(ctx, ch) {
-    const b = ch.getHitboxBounds();
-    const slap = this.engine.combatManager.computeFinSlapBox(ch);
+    const c = ch.getCollisionCenter();
     const mouth = ch.getMouthPosition();
-    this.strokeRectBox(ctx, b, "#62B8E8");
-    this.strokeRectBox(ctx, slap, "#FFE36E");
-    ctx.strokeStyle = "#38C96B";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(mouth.x, mouth.y, CombatConfig.EAT_RADIUS_PX, 0, Math.PI * 2);
-    ctx.stroke();
+    this.strokeRectBox(ctx, ch.getHitboxBounds(), "#62B8E8");
+    this.strokeRectBox(ctx, this.engine.combatManager.computeFinSlapBox(ch), "#FFE36E");
+    this.strokeCircle(ctx, mouth.x, mouth.y, CombatConfig.EAT_RADIUS_PX, "#38C96B");
+    if (ch.hasBubbleArmor && ch.bubbleArmor > 0) {
+      this.strokeCircle(ctx, c.cx, c.cy, ch.getActiveCollisionRadius(), "#7DF9FF");
+    }
+  }
+
+  /**
+   * Zeichnet einen einzelnen farbigen Debug-Kreis auf dem Canvas.
+   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * @param {number} cx - Mittelpunkt X.
+   * @param {number} cy - Mittelpunkt Y.
+   * @param {number} r - Radius in Design-Pixeln.
+   * @param {string} color - Hex-Linienfarbe.
+   * @returns {void}
+   */
+  strokeCircle(ctx, cx, cy, r, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
   }
 
   /**

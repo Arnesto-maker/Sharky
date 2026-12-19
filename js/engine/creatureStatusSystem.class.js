@@ -188,6 +188,7 @@ class CreatureStatusSystem {
    */
   stepSharkyCollisions(char, enemies, dtSec) {
     char.stepStatusTimers(dtSec);
+    this.checkEvolutionMorphVfx(char);
     let hits = 0;
     for (let i = 0; i < enemies.length; i++) {
       const res = this.matrix.resolvePair(char, enemies[i]);
@@ -200,7 +201,20 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Wendet Kampf-Kontakt (Dash-Rammen oder Armor/HP-Schaden), Animation, VFX und SFX auf Sharky an.
+   * Zündet beim Wechsel der Evolutionsstufe (Lvl 3/5/7/9) den leuchtenden Metamorphose-Burst.
+   * @param {Character} char - Spielbarer Sharky.
+   * @returns {void}
+   */
+  checkEvolutionMorphVfx(char) {
+    if (!char.evolution || !char.evolution.consumeMorphTrigger()) { return; }
+    if (this.vfxPool.length >= this.maxVfx) { return; }
+    const c = char.getCollisionCenter();
+    this.vfxSequence += 1;
+    this.vfxPool.push({ kind: "EVO_MORPH", x: c.cx, y: c.cy, dirX: 1, ageSec: 0, maxAgeSec: 0.78, phase: this.vfxSequence });
+  }
+
+  /**
+   * Wendet Kampf-Kontakt (Dash-Rammen, Bubble-Armor-Normal-Kollision oder HP-Schaden), VFX und SFX an.
    * @param {Character} char - Spielbarer Sharky.
    * @param {Enemy} enemy - Kollidierende Meereskreatur.
    * @param {{contact: Object, interaction: Object}} result - Ergebnis der Paar-Auflösung.
@@ -212,13 +226,30 @@ class CreatureStatusSystem {
     enemy.contactCooldownSec = this.contactCooldownDuration;
     let outcome = "NONE";
     if (this.combatManager) { outcome = this.combatManager.handleSharkyContact(char, enemy); }
+    const armorShielded = outcome === "ARMOR_BLOCK" || outcome === "ARMOR_POP";
     let vfx = result.interaction.vfx;
-    if (outcome === "DASH_RAM" || vfx === "NONE") { vfx = "NORMAL_BUMP"; }
+    if (outcome === "DASH_RAM" || armorShielded || vfx === "NONE") { vfx = "NORMAL_BUMP"; }
+    this.dispatchSharkyImpactFeedback(char, outcome, armorShielded, result);
+    if (!armorShielded) { this.spawnVfx(vfx, result.contact.midX, result.contact.midY); }
+    this.triggerCollisionAudio(vfx, result.contact.midX);
+  }
+
+  /**
+   * Löst bei Bubble-Armor-Block nur den Haptik-Kick aus; ohne Schutzblase greift die volle Hurt-Reaktion.
+   * @param {Character} char - Spielbarer Sharky.
+   * @param {string} outcome - Ergebnis-Token aus CombatManager.handleSharkyContact.
+   * @param {boolean} armorShielded - True wenn Bubble Armor die Normal-Kollision abgefangen hat.
+   * @param {{contact: Object, interaction: Object}} result - Ergebnis der Paar-Auflösung.
+   * @returns {void}
+   */
+  dispatchSharkyImpactFeedback(char, outcome, armorShielded, result) {
+    if (armorShielded) {
+      if (this.hapticManager) { this.hapticManager.triggerEvent("barrier", this.lastSimTimeMs, -result.contact.nx, -result.contact.ny); }
+      return;
+    }
     if (outcome !== "DASH_RAM" && outcome !== "DEAD") {
       this.applySharkyReaction(char, result.interaction.statusOnA, result.contact);
     }
-    this.spawnVfx(vfx, result.contact.midX, result.contact.midY);
-    this.triggerCollisionAudio(vfx, result.contact.midX);
   }
 
   /**

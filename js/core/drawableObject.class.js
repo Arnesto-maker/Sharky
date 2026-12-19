@@ -81,10 +81,10 @@ class DrawableObject {
   }
 
   /**
-   * Advances sprite animation frames immediately on state switch and normalized to dt scale.
-   * @param {Array<string>} pathsArray - Ordered animation image paths.
-   * @param {number} [scale=1] - Normalized 60-FPS delta scale factor.
-   * @param {number} [frameDelay=8] - Tick threshold between animation frames.
+   * Schaltet Animations-Frames phasenrest-treu im 60-FPS-Takt ohne Quantisierungssprünge weiter.
+   * @param {Array<string>} pathsArray - Geordnete Animations-Sprite-Pfade.
+   * @param {number} [scale=1] - Normierter 60-FPS-Delta-Skalierungsfaktor.
+   * @param {number} [frameDelay=8] - Tick-Schwelle zwischen zwei Frames.
    * @returns {void}
    */
   playAnimation(pathsArray, scale = 1, frameDelay = 8) {
@@ -94,7 +94,7 @@ class DrawableObject {
     }
     this.frameTick += scale;
     if (this.frameTick >= frameDelay) {
-      this.frameTick = 0;
+      this.frameTick = Math.min(frameDelay, this.frameTick - frameDelay);
       this.applyAnimationFrame(pathsArray);
     }
   }

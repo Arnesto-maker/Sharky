@@ -16,10 +16,11 @@ class Controller {
   pointerY = 0;
   deadzoneRadius = 18;
   arrivalRadius = 140;
+  virtualJoystick = null;
 
   /**
-   * Initializes keyboard handlers and optional canvas pointer handlers without addEventListener.
-   * @param {HTMLCanvasElement|null} [canvasElement=null] - Target game canvas for 360-degree pointer input.
+   * Initialisiert Tastatur-, Canvas-Pointer- und 360-Grad-Touch-Joystick-Eingaben ohne addEventListener.
+   * @param {HTMLCanvasElement|null} [canvasElement=null] - Ziel-Canvas für 360-Grad-Pointer-Steuerung.
    */
   constructor(canvasElement = null) {
     this.canvasElement = canvasElement;
@@ -28,6 +29,17 @@ class Controller {
     window.onkeydown = this.boundKeyDown;
     window.onkeyup = this.boundKeyUp;
     this.bindPointerEvents();
+    this.initVirtualJoystick();
+  }
+
+  /**
+   * Bindet den optionalen 360-Grad-Touch-Joystick an das DOM-Element hud-touch-joystick.
+   * @returns {void}
+   */
+  initVirtualJoystick() {
+    if (typeof VirtualJoystick !== "function" || typeof document === "undefined") { return; }
+    const pad = document.getElementById("hud-touch-joystick");
+    if (pad) { this.virtualJoystick = new VirtualJoystick(pad); }
   }
 
   /**
@@ -59,14 +71,16 @@ class Controller {
     this.cycleMode = false;
     this.modeKey = 0;
     this.pointerActive = false;
+    if (this.virtualJoystick) { this.virtualJoystick.reset(); }
   }
 
   /**
-   * Checks whether directional keys or pointer steering are active.
+   * Checks whether directional keys, virtual joystick, or pointer steering are active.
    * @returns {boolean} True when any movement input is active.
    */
   isMoving() {
-    return this.left || this.right || this.up || this.down || this.pointerActive;
+    const joy = Boolean(this.virtualJoystick && this.virtualJoystick.active);
+    return this.left || this.right || this.up || this.down || this.pointerActive || joy;
   }
 
   /**
@@ -173,8 +187,9 @@ class Controller {
    */
   getNormalizedDirection(originX, originY) {
     const keyDir = this.getKeyboardDirection();
-    if (keyDir.active) {
-      return keyDir;
+    if (keyDir.active) { return keyDir; }
+    if (this.virtualJoystick && this.virtualJoystick.active) {
+      return this.virtualJoystick.getDirection();
     }
     return this.getPointerDirection(originX, originY);
   }

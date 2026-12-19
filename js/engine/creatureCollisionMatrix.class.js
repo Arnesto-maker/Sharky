@@ -50,15 +50,27 @@ class CreatureCollisionMatrix {
   }
 
   /**
+   * Liefert den effektiven Kollisionsradius einer Entität inklusive aktiver Bubble-Armor-Hülle.
+   * @param {Enemy|Character} entity - Zielentität mit Kollisionsradius.
+   * @returns {number} Effektiver Kollisionsradius in Design-Pixeln.
+   */
+  getEntityRadius(entity) {
+    if (typeof entity.getActiveCollisionRadius === "function") {
+      return entity.getActiveCollisionRadius();
+    }
+    return entity.collisionRadius;
+  }
+
+  /**
    * Zero-allocation AABB broadphase overlap test using center coordinates and radii.
-   * @param {Enemy} a - First creature entity.
-   * @param {Enemy} b - Second creature entity.
+   * @param {Enemy|Character} a - First creature entity.
+   * @param {Enemy|Character} b - Second creature entity.
    * @returns {boolean} True when broadphase bounding boxes intersect.
    */
   broadphaseOverlap(a, b) {
     const ca = a.getCollisionCenter();
     const cb = b.getCollisionCenter();
-    const minDist = a.collisionRadius + b.collisionRadius;
+    const minDist = this.getEntityRadius(a) + this.getEntityRadius(b);
     const dx = cb.cx - ca.cx;
     if (dx >= minDist || dx <= -minDist) { return false; }
     const dy = cb.cy - ca.cy;
@@ -75,7 +87,7 @@ class CreatureCollisionMatrix {
     const ca = a.getCollisionCenter();
     const cb = b.getCollisionCenter();
     const dx = cb.cx - ca.cx; const dy = cb.cy - ca.cy;
-    const minDist = a.collisionRadius + b.collisionRadius;
+    const minDist = this.getEntityRadius(a) + this.getEntityRadius(b);
     const distSq = dx * dx + dy * dy;
     if (distSq >= (minDist - 1e-6) * (minDist - 1e-6)) { return null; }
     const dist = Math.sqrt(distSq);

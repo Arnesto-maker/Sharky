@@ -14,25 +14,28 @@
 </div>
 
 > [!NOTE]
-> **Current Stage (Playable Combat & Progression Preview):** **Sharky** now features the complete core underwater combat, stamina, Bubble Armor, leveling (Levels 1–10), Market (`[B]`), and Skill Upgrade (`[U]`) systems—paired with a 5-step combat loop (`Projectile Stun` → `Enemy Stun` → `Fin Slap [Space]` → `Enemy Death` → `Passive Eat`), animated Bubble Armor shield effects, an icon-only bottom skill bar with dark-to-bright cooldown loading and a live `SHIFT` projectile changer, and a collapsible top Debug UI (`[F9]`) for live parameter & hitbox inspection. Boss encounters, World 2, and persistent savegames are planned for upcoming milestones.
+> **Current Stage (Playable Evolution, Combat & Subnautica Holo-Glass UI Preview):** **Sharky** now features a 5-stage evolutionary transformation (Levels 1–10: *Reef → Mako → Otodus → Angustidens → Megalodon*) with 12-frame Cosine Swim and 8-frame Meshy Fin-Slap animations, the **Subnautica Holo-Glass HUD** across Desktop (v6), Boss Dual-Layer Bubble-Armor, and Mobile All-Icon (v7) layouts with Meshy underwater icons, a Unified Market (`[B]`) & Skill Upgrade (`[U]`) Hub, a 5-step combat loop (`Projectile Stun` → `Enemy Stun` → `Fin Slap [Space]` → `Enemy Death` → `Passive Eat`), a full **Bubble-Armor collision & creature-stun chain**, and a collapsible Debug UI (`[F9]`). Boss AI behaviors, World 2, and persistent savegames are planned for upcoming milestones.
 
 ---
 
 ## 🌊 Current Stage
 
-Dive into a bright, sunlit reef and guide **Sharky** through living tropical waters with a looping Light Mode soundtrack, shifting currents, swaying floor flora, collectible coins and poison bottles, interactive jellyfish and pufferfish, and full underwater combat. Stun patrolling sea creatures with bubble projectiles (`E`) or hydrodynamic dashes (`Q`), shatter them with a Fin Slap (`Space`) featuring Meshy water-impact VFX and knockback, watch their native death animations play out, and swim through defeated enemies to passively eat them for HP, EXP, and Stamina—leveling up with golden shockwaves, unlocking `POISON` and `DEATHLY` projectiles, buying upgrades in the Market (`B`), and specializing Sharky's abilities in the Skill Upgrade menu (`U`).
+Dive into a bright, sunlit reef and guide **Sharky** through living tropical waters with a looping Light Mode soundtrack, shifting currents, swaying floor flora, collectible coins and poison bottles, interactive jellyfish and pufferfish, and full underwater combat. Stun patrolling sea creatures with bubble projectiles (`E`), hydrodynamic dashes (`Q`), or Bubble Armor collisions, shatter them with a Fin Slap (`Space`) featuring Meshy water-impact VFX and knockback, watch their native death animations play out, and swim through defeated enemies to passively eat them for HP, EXP, and Stamina—evolving physically across 5 prehistoric shark stages, unlocking `POISON` and `DEATHLY` projectiles, and upgrading in the Unified Market (`[B]`) & Skill Hub (`[U]`).
 
 ---
 
 ## ✨ What's Currently in the World
 
-- ⚔️ **5-Step Combat Loop & Stamina System:** Execute `Projectile Stun (E)` → `Enemy Stun` (frozen swim + Meshy golden-cyan dizzy halo, no retaliation on contact) → `Fin Slap (Space)` (directional Meshy water-slash VFX + knockback) → `Enemy Death` (animated native jellyfish & pufferfish death sprites) → `Passive Eat` (`+HP`, `+EXP`, `+20% Stamina` after death phase). Includes stamina costs, 1.5s idle regen scaling, 0.5s post-hit i-frames, and Dash-Ramming (`Q`) against non-spiked enemies.
-- 🛡️ **Animated Bubble Armor (`idle`, `hit`, `pop`):** 100% damage absorption shield rendered directly around Sharky using 1:1 hardware-baked sprites (`815×1000` aligned) with damped collision jitter on hit and a pop animation + synthesized `bubblePop` SFX at `0`.
-- 📈 **Leveling (1–10), Market (`[B]`) & Skill Upgrades (`[U]`):** Earn EXP from defeated enemies to level up with an enemy-repelling `"LEVEL UP!"` shockwave, unlock `POISON` (Lvl 5, `+3` ammo) and `DEATHLY` (Lvl 8) projectiles, spend coins & poison bottles in the Market (`[B]`), and invest 4 earned Skill Points (Lvl 3/5/7/9) into Dash Range, Stun Duration, or Fin Slap Boss Damage (`[U]`).
-- 🎯 **Icon-Only Action Bar & `SHIFT` Projectile Changer:** Bottom HUD cluster with proximity fade (`0.75 → 0.30`), square skill tiles (`Q`, `E`, `SHIFT`, `SPACE`), smooth dark-to-bright cooldown fill sweeps (zero cluttering countdown text), and a live projectile icon switcher (`STUN` cyan bubble → `POISON` green bubble → `DEATHLY` golden bubble) on desktop and touch.
-- 🧪 **Collapsible Top Debug UI (`[F9]`):** Compact `DEBUG [F9]` toggle at top-center expanding into live telemetry (`ANIM`, `POS`, `HP`, `ARMOR`, `STAM`, `LVL/EXP/SP`, `MODE/AMMO`, `COINS/BOTTLES`, entity counts, cooldowns), instant parameter/combat-chain controls (`ARMOR`, `HIT -20`, `GOD MODE`, `ALL MODES`, `STUN NEAR`, `SLAP KILL`), and a live canvas Hitbox/Radius overlay.
-- 🦈 **Fluid Swimming, 16 Animation States & Creature Collision Matrix:** 129 cached Sharky sprites (including `eat`, `finSlap`, `bubbleTrap`, `hurtNormal`, `hurtElectricShock`, `hurtPoisoned`, `longIdle`, and terminal deaths), elastic 2D creature-vs-creature & barrier collisions, and deterministic Web-Audio synth + pooled underwater SFX.
-- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Tab` to pause and adjust persistent **Music** and **SFX** volume faders, animated pill switches, and **Fullscreen** mode.
+- 🦈 **5-Stage Sharky Evolution (Levels 1–10):** Morph across *Reef* (Lvl 1), *Mako* (Lvl 3), *Otodus* (Lvl 5), *Angustidens* (Lvl 7), and *Megalodon* (Lvl 10) with glowing metamorphosis VFX, 12-frame Cosine Swim & Pectoral-Fin animation, 8-frame Idle, 8-frame Meshy Fin-Slap, and phase-preserving `DrawableObject.playAnimation`.
+- 🌌 **Subnautica Holo-Glass HUD (Desktop v6, Boss Armor & Mobile All-Icon v7):**
+  - **Desktop v6:** 100% clear top-right ocean; 2 concentric SVG arcs (red heart + purple HP gradient, mint Stamina), integrated `[E]` projectile icon with bottom-left ammo badge & pulsing `SHIFT ( )` switcher, AAA-contrast inner-count Coin orb, vertical dark→bright fill Roman Stage (`I–X`) & Bubble-Armor orbs, icon-only `[[Trophy][Score]]`, and 3 Meshy icon menu orbs (`B`, `U`, `ESC`).
+  - **Boss Dual-Layer HUD:** Centered `PREDATOR BOSS` bar with shimmering icy-cyan Bubble Armor layered over red HP + Ghost-Damage trail, plus a live decreasing `+15,000 ▼` bonus beside the millisecond timer.
+  - **Mobile All-Icon v7:** Zero long meters; neutral crimson-glowing 360° touch joystick, 3 Meshy menu orbs beside the knob, 5 circular vertical-fill status orbs (with `<= 25%` HP critical red danger pulse & narrow-landscape thumb buffer down to `680×360`), and right-thumb Holo-Glass combat orbs + `( )` mode cycle orb.
+- 🛡️ **Bubble-Armor Collision & Stun Chain (`idle`, `hit`, `pop`):** Exact circular bubble hitbox (`0.39 × width`, `113 px` at Lvl 1, scaling with evolution) absorbing 100% of damage with **0 HP overflow** and **0 status effects** on Sharky; triggers barrier-style bubble jitter on hit (or pop animation + `bubblePop` SFX at `0`) while stunning colliding creatures (`BUBBLE`) for immediate Fin-Slap follow-ups.
+- ⚔️ **5-Step Combat Loop & Stamina System:** Execute `Projectile Stun (E)` → `Enemy Stun` (frozen swim + Meshy golden-cyan dizzy halo, no retaliation on contact) → `Fin Slap (Space)` (directional Meshy water-slash VFX + knockback) → `Enemy Death` (animated native jellyfish & pufferfish death sprites) → `Passive Eat` (`+HP`, `+EXP`, `+20% Stamina`). Includes stamina costs, 1.5s idle regen scaling, 0.5s post-hit i-frames, and Dash-Ramming (`Q`).
+- 🛒 **Unified Market (`[B]`) & Skill Upgrade Hub (`[U]`):** Dark Holo-Glass modal combining 1/10 single-coin Market purchases (Small/Large Armor, Poison Ammo, Poison Duration Upgrades) and 4-pip Skill Specializations (Dash Range, Stun Duration, Fin Slap Boss Damage) with delta-time-safe pause/resume.
+- 🧪 **Collapsible Debug UI (`[F9]`):** Live telemetry (`ANIM`, `POS`, `HP`, `ARMOR`, `STAM`, `LVL/EXP/SP`, `MODE/AMMO`, `COINS/BOTTLES`, entity counts, cooldowns), instant combat/evolution test triggers, and a live canvas Hitbox overlay (including the icy-cyan `#7DF9FF` Bubble-Armor collision circle).
+- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Esc` or `Tab` to pause and adjust persistent **Music** and **SFX** volume faders, animated pill switches, and **Fullscreen** mode.
 - 🌿 **Sunlit Reef Atmosphere & Mobile Landscape Support:** Swaying reef flora, shimmering sunbeams, underwater flow currents, wave-patterned collectibles, custom Sharky favicon, and responsive desktop/touch controls.
 
 ---
@@ -42,15 +45,15 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 | Input | Action |
 | :--- | :--- |
 | **`W` `A` `S` `D`** or **`Arrow Keys`** | Swim in any direction |
-| **`Mouse`** / **`Touch`** *(hold & drag)* | 360° free steering |
+| **`Mouse`** / **`Virtual 360° Joystick`** | 360° free steering (crimson glow on active touch) |
 | **`Q`** | Hydrodynamic Dash (5% Stamina, stuns non-spiked enemies on ram) |
 | **`E`** | Fire active Range Projectile (`STUN` / `POISON` / `DEATHLY`) |
 | **`Shift`** *(or `1` / `2` / `3`)* | Switch active Projectile Type (cycles unlocked modes) |
 | **`Space`** | Fin Slap (2% Stamina, finishes stunned enemies) |
-| **`B`** | Open / close Market modal |
-| **`U`** | Open / close Skill Upgrade modal |
-| **`Tab`** | Open Pause menu (Music, SFX & Fullscreen) |
-| **`F9`** | Toggle Top Debug UI & Hitbox Inspector |
+| **`B`** | Open / close Unified Hub on Market tab |
+| **`U`** | Open / close Unified Hub on Skill Upgrades tab |
+| **`Esc`** / **`Tab`** | Open Pause menu (Music, SFX & Fullscreen) |
+| **`F9`** | Toggle Debug UI & Hitbox Inspector |
 
 ---
 
@@ -58,7 +61,7 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 
 - **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD, `display: flex/none`, `>= 16px`, keyboard focus-trapped modals)*
 - **Vanilla JavaScript** *(zero external frameworks or runtime dependencies)*
-- **Modular Dual-Layer Architecture (48 JS Modules, 4 CSS Files, 42 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`) and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
+- **Modular Dual-Layer Architecture (52 JS Modules, 7 CSS Files, 46 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`) and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
 
 ---
 

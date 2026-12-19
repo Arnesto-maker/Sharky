@@ -15,36 +15,36 @@ class MarketPopup extends BaseOverlayPopup {
    * @param {GameEngine} engine - Aktive GameEngine-Instanz.
    */
   constructor(engine) {
-    super(engine, "ingame-market-overlay");
+    super(engine, "ingame-hub-overlay");
   }
 
   /**
-   * Pausiert die Simulation via super, aktualisiert alle Markt-Zeilen und fokussiert Continue.
+   * Öffnet den Unified Glass-Hub auf dem Marketplace-Tab oder fällt auf BaseOverlayPopup zurück.
    * @returns {void}
    */
   openPopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.openTab("market"); return; }
     if (this.engine && this.engine.pausePopup && this.engine.pausePopup.isOpen) { return; }
-    if (this.engine && this.engine.skillPopup && this.engine.skillPopup.isOpen) { return; }
     this.statusMessage = "";
     super.pauseAndShow();
     this.syncMarketUi();
-    if (typeof focusElementDom === "function") { focusElementDom("market-continue-btn"); }
   }
 
   /**
-   * Schließt das MarketPopup, setzt lastFrameTime = 0 via super und fokussiert das Canvas.
+   * Schließt den Unified Glass-Hub und setzt lastFrameTime = 0 via BaseOverlayPopup.
    * @returns {void}
    */
   closePopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.closePopup(); return; }
     super.resumeAndHide();
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
   }
 
   /**
-   * Wechselt das MarketPopup flankengesteuert zwischen offen und geschlossen.
+   * Schaltet den Unified Glass-Hub flankengesteuert für den Marketplace-Tab ([B]).
    * @returns {void}
    */
   togglePopup() {
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.toggleTab("market"); return; }
     if (this.isOpen) { this.closePopup(); } else { this.openPopup(); }
   }
 
@@ -122,7 +122,8 @@ class MarketPopup extends BaseOverlayPopup {
     this.statusMessage = "";
     this.playBuySound();
     this.syncLiveHud(char);
-    this.syncMarketUi();
+    if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.syncHubUi(); }
+    else { this.syncMarketUi(); }
   }
 
   /**
@@ -191,7 +192,7 @@ class MarketPopup extends BaseOverlayPopup {
     if (item.bottleCost > 0) { bottleLock = this.getLockReason(char, item, "bottles"); }
     return {
       id: item.id, label: item.label, coinCost: item.coinCost, bottleCost: item.bottleCost,
-      coinLock: coinLock, bottleLock: bottleLock,
+      coinLock: coinLock, bottleLock: bottleLock, tier: char.marketPoisonUpgradeTier,
     };
   }
 }

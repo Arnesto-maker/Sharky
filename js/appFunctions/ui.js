@@ -53,14 +53,14 @@ const setSwitchVisualDom = (btnId, enabled) => {
 };
 
 /**
- * Moves keyboard focus safely to a target DOM element by ID.
+ * Moves keyboard focus safely to a target DOM element without scrolling overflow containers.
  * @param {string} elementId - Target DOM element ID.
  * @returns {void}
  */
 const focusElementDom = (elementId) => {
   const el = document.getElementById(elementId);
   if (el && typeof el.focus === "function") {
-    el.focus();
+    el.focus({ preventScroll: true });
   }
 };
 
@@ -121,12 +121,15 @@ const isCameraKickAllowed = () => {
 };
 
 /**
- * Triggers hardware device vibration when supported by the browser.
+ * Triggers hardware device vibration when supported and unlocked by prior user gesture.
  * @param {number} durationMs - Vibration pulse duration in milliseconds.
  * @returns {boolean} True when navigator.vibrate accepted the pulse.
  */
 const runDeviceVibrationDom = (durationMs) => {
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
+    return false;
+  }
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
     return false;
   }
   return Boolean(navigator.vibrate(durationMs));

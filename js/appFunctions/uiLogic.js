@@ -1,4 +1,15 @@
 /**
+ * Liefert das aktive OOP-UnifiedHubPopup aus window.gameEngine.
+ * @returns {UnifiedHubPopup|null} Aktive UnifiedHubPopup-Instanz oder null.
+ */
+const getActiveHubPopup = () => {
+  if (window.gameEngine && window.gameEngine.hubPopup) {
+    return window.gameEngine.hubPopup;
+  }
+  return null;
+};
+
+/**
  * Liefert das aktive OOP-MarketPopup aus window.gameEngine.
  * @returns {MarketPopup|null} Aktive MarketPopup-Instanz oder null.
  */
@@ -21,7 +32,35 @@ const getActiveSkillPopup = () => {
 };
 
 /**
- * Wechselt das MARKET-Modal ([B]) über das OOP-MarketPopup.
+ * Wechselt im geöffneten Unified Glass-Hub auf den gewählten Tab ("market" oder "skills").
+ * @param {string} tab - Ziel-Tab-Schlüssel.
+ * @returns {void}
+ */
+const switchHubTab = (tab) => {
+  const hub = getActiveHubPopup();
+  if (hub) { hub.switchTab(tab); }
+};
+
+/**
+ * Schließt das Unified Glass-Hub-Overlay und setzt lastFrameTime = 0 via BaseOverlayPopup.
+ * @returns {void}
+ */
+const closeHubOverlay = () => {
+  const hub = getActiveHubPopup();
+  if (hub) { hub.closePopup(); }
+};
+
+/**
+ * Schließt das Unified Glass-Hub-Overlay bei Klick direkt auf den äußeren Backdrop.
+ * @param {Event} event - Klick- oder Tap-Ereignis.
+ * @returns {void}
+ */
+const handleHubBackdropClick = (event) => {
+  if (event && event.target === event.currentTarget) { closeHubOverlay(); }
+};
+
+/**
+ * Wechselt das Marketplace-Tab ([B]) über das OOP-UnifiedHubPopup.
  * @returns {void}
  */
 const toggleMarketOverlay = () => {
@@ -30,25 +69,15 @@ const toggleMarketOverlay = () => {
 };
 
 /**
- * Schließt das MARKET-Modal und setzt lastFrameTime = 0 via BaseOverlayPopup.
+ * Schließt den Unified Glass-Hub über die rückwärtskompatible Market-Brücke.
  * @returns {void}
  */
 const closeMarketOverlay = () => {
-  const popup = getActiveMarketPopup();
-  if (popup) { popup.closePopup(); }
+  closeHubOverlay();
 };
 
 /**
- * Schließt das MARKET-Modal bei Klick direkt auf den äußeren Backdrop.
- * @param {Event} event - Klick- oder Tap-Ereignis.
- * @returns {void}
- */
-const handleMarketBackdropClick = (event) => {
-  if (event && event.target === event.currentTarget) { closeMarketOverlay(); }
-};
-
-/**
- * Leitet einen Kaufklick im MARKET-Modal an MarketPopup.buyItem weiter.
+ * Leitet einen Kaufklick im MARKET-Bereich an MarketPopup.buyItem weiter.
  * @param {string} itemId - Angebots-ID.
  * @param {string} currency - Zahlungsmittel ("coins" oder "bottles").
  * @returns {void}
@@ -59,7 +88,7 @@ const buyMarketItem = (itemId, currency) => {
 };
 
 /**
- * Wechselt das SKILL-UPGRADE-Modal ([U] / +1 SKILL!) über SkillUpgradePopup.
+ * Wechselt das Skill-Upgrades-Tab ([U]) über das OOP-UnifiedHubPopup.
  * @returns {void}
  */
 const toggleSkillOverlay = () => {
@@ -68,21 +97,11 @@ const toggleSkillOverlay = () => {
 };
 
 /**
- * Schließt das SKILL-UPGRADE-Modal und setzt lastFrameTime = 0 via BaseOverlayPopup.
+ * Schließt den Unified Glass-Hub über die rückwärtskompatible Skill-Brücke.
  * @returns {void}
  */
 const closeSkillOverlay = () => {
-  const popup = getActiveSkillPopup();
-  if (popup) { popup.closePopup(); }
-};
-
-/**
- * Schließt das SKILL-UPGRADE-Modal bei Klick direkt auf den äußeren Backdrop.
- * @param {Event} event - Klick- oder Tap-Ereignis.
- * @returns {void}
- */
-const handleSkillBackdropClick = (event) => {
-  if (event && event.target === event.currentTarget) { closeSkillOverlay(); }
+  closeHubOverlay();
 };
 
 /**
@@ -96,38 +115,34 @@ const spendSkillUpgrade = (upgradeId) => {
 };
 
 /**
- * Verarbeitet F9 (DEBUG), KeyB (MARKET), KeyU (SKILL UPGRADE) sowie ESC für offene Kampf-Modals.
+ * Verarbeitet F9 (DEBUG), KeyB (MARKETPLACE), KeyU (SKILL UPGRADES) sowie ESC für den Glass-Hub.
  * @param {KeyboardEvent} event - Browser-Tastaturereignis.
  * @returns {boolean} True wenn die Taste konsumiert wurde.
  */
 const handleCombatModalKey = (event) => {
   if (event.code === "F9") { event.preventDefault(); toggleDebugPanel(); return true; }
-  const market = getActiveMarketPopup();
-  const skill = getActiveSkillPopup();
-  if (market && market.isOpen) { return consumeOpenModalKey(event, market, "KeyB"); }
-  if (skill && skill.isOpen) { return consumeOpenModalKey(event, skill, "KeyU"); }
-  if (event.code === "KeyB" && market) { event.preventDefault(); market.openPopup(); return true; }
-  if (event.code === "KeyU" && skill) { event.preventDefault(); skill.openPopup(); return true; }
+  const hub = getActiveHubPopup();
+  if (hub && hub.isOpen) { return consumeOpenHubKey(event, hub); }
+  if (event.code === "KeyB" && hub) { event.preventDefault(); hub.openTab("market"); return true; }
+  if (event.code === "KeyU" && hub) { event.preventDefault(); hub.openTab("skills"); return true; }
   return false;
 };
 
 /**
- * Behandelt Schließen und Tastatursperre solange MARKET oder SKILL UPGRADE geöffnet ist.
+ * Behandelt Schließen, Tab-Wechsel und Tastatursperre solange der Unified Glass-Hub offen ist.
  * @param {KeyboardEvent} event - Browser-Tastaturereignis.
- * @param {BaseOverlayPopup} popup - Aktives offenes Modal.
- * @param {string} toggleCode - Zugehöriger Toggle-Tastencode ("KeyB" oder "KeyU").
+ * @param {UnifiedHubPopup} hub - Aktiver geöffneter Glass-Hub.
  * @returns {boolean} Immer true solange das Modal offen ist.
  */
-const consumeOpenModalKey = (event, popup, toggleCode) => {
-  if (event.code === toggleCode || event.code === "Escape") {
-    event.preventDefault();
-    popup.closePopup();
-  }
+const consumeOpenHubKey = (event, hub) => {
+  if (event.code === "Escape") { event.preventDefault(); hub.closePopup(); return true; }
+  if (event.code === "KeyB") { event.preventDefault(); hub.toggleTab("market"); return true; }
+  if (event.code === "KeyU") { event.preventDefault(); hub.toggleTab("skills"); return true; }
   return true;
 };
 
 /**
- * Löst Skill-Aktionen über Desktop-/Touch-HUD-Buttons ohne Spiel-Logik-Duplikation aus.
+ * Löst Skill-Aktionen über Desktop-Corner- und Mobile-Arc-Buttons ohne Logik-Duplikation aus.
  * @param {string} action - Aktionsschlüssel ("finSlap", "range", "dash" oder "cycleMode").
  * @returns {void}
  */
@@ -142,7 +157,7 @@ const triggerHudSkillAction = (action) => {
 };
 
 /**
- * Führt einen flankengesteuerten Touch-Dash mit Stamina-Check und Haptik aus.
+ * Führt einen flankengesteuerten Touch-/Click-Dash mit Stamina-Check und aktueller Richtung aus.
  * @param {GameEngine} eng - Aktive GameEngine-Instanz.
  * @param {Character} char - Spielbarer Sharky.
  * @returns {void}
@@ -150,7 +165,8 @@ const triggerHudSkillAction = (action) => {
 const triggerTouchDash = (eng, char) => {
   if (char.dashCooldownSec <= 0 && !char.isStunned() && !char.isDead) {
     if (char.consumeStamina(CombatConfig.DASH_STAMINA)) {
-      char.triggerDashImpulse(eng.controller.getKeyboardDirection());
+      const dir = eng.controller.getNormalizedDirection(char.x + char.width * 0.5 + char.cameraX, char.y + char.height * 0.52);
+      char.triggerDashImpulse(dir);
     }
   }
 };

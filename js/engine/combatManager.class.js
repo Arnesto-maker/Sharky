@@ -277,22 +277,22 @@ class CombatManager {
   }
 
   /**
-   * Verarbeitet Sharky-Gegner-Kontakt: Dash-Rammen gegen Normale (kein Eigenschaden) oder Schaden.
+   * Verarbeitet Sharky-Gegner-Kontakt: Dash-Rammen, Bubble-Armor-Kollision (Armor weniger + Stun) oder HP-Schaden.
    * @param {Character} char - Spielbarer Sharky.
    * @param {Enemy} enemy - Kollidierender Gegner.
-   * @returns {string} Ergebnis-Token ("DASH_RAM", "DAMAGED", "DEAD" oder "NONE").
+   * @returns {string} Ergebnis-Token ("DASH_RAM", "ARMOR_BLOCK", "ARMOR_POP", "DAMAGED", "DEAD" oder "NONE").
    */
   handleSharkyContact(char, enemy) {
     if (enemy.isStunned()) { return "NONE"; }
-    if (char.isDashing() && !enemy.isBoss && !enemy.isSpiked()) {
-      const dur = CombatConfig.getStunDurationSec(char.level, enemy.baseStunSec, char.stunDurationTier, false);
-      enemy.applyCombatStun(dur, "BUBBLE");
-      return "DASH_RAM";
-    }
-    const hadArmor = char.hasBubbleArmor;
+    const stunSec = CombatConfig.getStunDurationSec(char.level, enemy.baseStunSec, char.stunDurationTier, false);
+    if (char.isDashing() && !enemy.isBoss && !enemy.isSpiked()) { enemy.applyCombatStun(stunSec, "BUBBLE"); return "DASH_RAM"; }
+    const hadArmor = char.hasBubbleArmor && char.bubbleArmor > 0;
     if (!char.applyIncomingDamage(enemy.contactDamage)) { return "NONE"; }
+    if (hadArmor && !enemy.isBoss) { enemy.applyCombatStun(stunSec, "BUBBLE"); }
     if (hadArmor && !char.hasBubbleArmor) { this.playTone("bubblePop"); }
     if (char.isDead) { this.triggerDeathAnimation(char, enemy); return "DEAD"; }
+    if (hadArmor && char.hasBubbleArmor) { return "ARMOR_BLOCK"; }
+    if (hadArmor) { return "ARMOR_POP"; }
     return "DAMAGED";
   }
 

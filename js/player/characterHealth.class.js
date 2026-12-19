@@ -12,6 +12,7 @@ class CharacterHealth extends MovableObject {
   stamina = 100;
   staminaIdleTimer = 0;
   exp = 0;
+  score = 0;
   skillPoints = 0;
   spentSkillPoints = 0;
   coins = 0;
@@ -52,6 +53,17 @@ class CharacterHealth extends MovableObject {
   getCollisionCenter() {
     const b = this.getHitboxBounds();
     return { cx: (b.left + b.right) * 0.5, cy: (b.top + b.bottom) * 0.5 };
+  }
+
+  /**
+   * Liefert den aktiven Kreiskollisions-Radius (Blasen-Radius bei aktiver Bubble Armor, sonst Körper-Radius).
+   * @returns {number} Aktiver Kollisionsradius in Design-Pixeln.
+   */
+  getActiveCollisionRadius() {
+    if (this.hasBubbleArmor && this.bubbleArmor > 0) {
+      return Math.round(this.width * 0.39);
+    }
+    return this.collisionRadius;
   }
 
   /**
@@ -103,7 +115,7 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Zieht Schaden zuerst zu 100 Prozent von Bubble Armor ab und leitet nur Überlauf auf HP weiter.
+   * Zieht Schaden bei aktiver Bubble Armor ausschließlich von der Rüstung ab (0 HP-Überlauf).
    * @param {number} damage - Eingehender positiver Schaden.
    * @returns {void}
    */
@@ -114,9 +126,7 @@ class CharacterHealth extends MovableObject {
       this.onBubbleArmorHit();
       return;
     }
-    const overflow = damage - this.bubbleArmor;
     this.bubbleArmor = 0; this.hasBubbleArmor = false;
-    this.health = Math.max(0, this.health - overflow);
     this.onBubbleArmorPop();
   }
 
@@ -147,7 +157,18 @@ class CharacterHealth extends MovableObject {
   }
 
   /**
-   * Verarbeitet den Ertrag eines gefressenen Kadavers (+HP, +EXP, +20 % Stamina) inkl. Level-Up-Prüfung.
+   * Addiert deterministisch positive Punkte auf den Gesamt-Score des Spielers.
+   * @param {number} points - Hinzuzufügende Punktzahl.
+   * @returns {void}
+   */
+  addScore(points) {
+    if (Number.isFinite(points) && points > 0) {
+      this.score += Math.round(points);
+    }
+  }
+
+  /**
+   * Verarbeitet den Ertrag eines gefressenen Kadavers (+HP, +EXP, +Stamina, +Score) inkl. Level-Up.
    * @param {number} healHp - Heilung in Lebenspunkten.
    * @param {number} expGain - Erfahrungsgewinn.
    * @param {number} staminaGain - Sofortiger Stamina-Gewinn (+20).
@@ -156,6 +177,7 @@ class CharacterHealth extends MovableObject {
   applyCorpseMeal(healHp, expGain, staminaGain) {
     this.health = Math.min(this.maxHealth, this.health + healHp);
     this.stamina = Math.min(this.maxStamina, this.stamina + staminaGain);
+    this.addScore(150);
     return this.gainExp(expGain);
   }
 
@@ -185,13 +207,17 @@ class CharacterHealth extends MovableObject {
     this.maxBubbleArmor = CombatConfig.getMaxBubbleArmor(this.level);
     this.health = this.maxHealth;
     this.stamina = this.maxStamina;
-    if (CombatConfig.grantsSkillPointAtLevel(this.level)) {
-      this.skillPoints += 1;
-    }
-    if (this.level === 5) {
-      this.poisonAmmo += 3;
-    }
+    this.addScore(250);
+    if (CombatConfig.grantsSkillPointAtLevel(this.level)) { this.skillPoints += 1; }
+    if (this.level === 5) { this.poisonAmmo += 3; }
+    this.onLevelChanged();
   }
+
+  /**
+   * Template-Hook nach Level-Änderung für Evolutions- und Geometrie-Synchronisation in Kindklassen.
+   * @returns {void}
+   */
+  onLevelChanged() {}
 
   /**
    * Prüft, ob der angefragte Range-Modus beim aktuellen Spielerlevel freigeschaltet ist.

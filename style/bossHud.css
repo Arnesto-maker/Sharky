@@ -1,0 +1,198 @@
+.boss-hud-section {
+  position: absolute;
+  top: clamp(0.5rem, 1.3vh, 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 27;
+  width: min(44vw, 520px);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.boss-hud-header {
+  padding: 0.16rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 249, 255, 0.4);
+  background: rgba(3, 14, 28, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boss-hud-name {
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: clamp(1rem, 1.28vw, 1.16rem);
+  letter-spacing: 0.07em;
+  color: var(--ui-text-ice);
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 6, 16, 0.95), 0 0 10px rgba(125, 249, 255, 0.36);
+  display: flex;
+}
+
+.boss-hp-track {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(255, 77, 109, 0.78);
+  background-color: rgba(3, 13, 26, 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 8, 20, 0.56), 0 0 14px rgba(255, 51, 85, 0.24);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  overflow: hidden;
+  display: flex;
+}
+
+.boss-hp-track--shielded {
+  border-color: rgba(136, 255, 255, 0.88);
+  box-shadow: 0 6px 20px rgba(0, 8, 20, 0.56), 0 0 16px rgba(125, 249, 255, 0.36);
+}
+
+.boss-ghost-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(255, 190, 150, 0.65), rgba(255, 228, 190, 0.84));
+  transition: width 80ms linear;
+  display: flex;
+}
+
+.boss-hp-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ui-boss-red) 0%, #ff7340 100%);
+  box-shadow: 0 0 12px rgba(255, 51, 85, 0.8);
+  transition: width 120ms ease;
+  display: flex;
+}
+
+.boss-armor-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 100%;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 18% 62%, rgba(255, 255, 255, 0.7) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 48% 56%, rgba(255, 255, 255, 0.6) 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 64%, rgba(255, 255, 255, 0.68) 0 2.5px, transparent 3.5px),
+    linear-gradient(180deg, rgba(242, 255, 255, 0.98) 0%, rgba(132, 248, 255, 0.94) 36%, rgba(34, 204, 244, 0.95) 78%, rgba(188, 254, 255, 0.98) 100%);
+  box-shadow: 0 0 12px rgba(125, 249, 255, 0.92), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset -2px 0 3px rgba(255, 255, 255, 0.9);
+  transition: width 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+}
+
+.boss-hud-subrow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.boss-sub-left {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.boss-timer-pill {
+  padding: 0.18rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--ui-holo-rim);
+  background: var(--ui-holo-bg);
+  backdrop-filter: blur(8px);
+  color: #9ef7ff;
+  box-shadow: 0 4px 12px rgba(0, 8, 20, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.boss-timer-text {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  color: var(--ui-text-ice);
+  display: flex;
+}
+
+.hud-boss-bonus-pill {
+  padding: 0.18rem 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 209, 102, 0.7);
+  background: rgba(28, 20, 4, 0.86);
+  backdrop-filter: blur(8px);
+  color: var(--ui-gold);
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgba(0, 8, 20, 0.48), 0 0 12px rgba(255, 209, 102, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.hud-boss-bonus-arrow {
+  color: #ff6b81;
+  font-size: 1rem;
+  display: flex;
+}
+
+.boss-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.boss-status-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--ui-holo-rim-soft);
+  background: var(--ui-holo-bg);
+  backdrop-filter: blur(8px);
+  opacity: 0.32;
+  transition: opacity 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boss-status-badge--poison { color: var(--ui-poison-purple); }
+.boss-status-badge--stun { color: var(--ui-gold); }
+
+.boss-status--active {
+  opacity: 1;
+  transform: scale(1.06);
+  border-color: currentColor;
+  box-shadow: 0 0 14px currentColor;
+}
+
+.boss-sub-svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  display: flex;
+}
+
+.hud-focus--dimmed {
+  opacity: 0.32;
+}
