@@ -29,7 +29,7 @@ class GameEngine {
     this.hud = new PlayerHud();
     this.collisionManager = new CollisionManager(2, this.hud, this.audioManager);
     this.creatureMatrix = new CreatureCollisionMatrix();
-    this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager);
+    this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager, this.hapticManager);
     this.pausePopup = new PausePopup(this);
     this.wasInSunbeam = false;
   }
@@ -181,8 +181,12 @@ class GameEngine {
    * @returns {void}
    */
   updateEnemiesAndParticles(dtSec) {
+    const enemies = this.world.spawner.getAllEnemies();
     this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
-    this.creatureStatus.stepAll(this.world.spawner.getAllEnemies(), dtSec, this.world.barriers, this.simTimeMs, this.world.character.cameraX);
+    this.creatureStatus.stepAll(enemies, dtSec, this.world.barriers, this.simTimeMs, this.world.character.cameraX);
+    if (this.creatureStatus.stepSharkyCollisions(this.world.character, enemies, dtSec) > 0) {
+      this.resolveBarrierCollisions(this.world.character);
+    }
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
   }
 
@@ -377,8 +381,8 @@ class GameEngine {
     this.drawVisibleBarriers(camX);
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
     this.world.spawner.drawEnemies(this.ctx, camX, alpha);
-    this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha);
     char.drawInterpolated(this.ctx, alpha);
+    this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha, char);
     this.ctx.restore();
   }
 }

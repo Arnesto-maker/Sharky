@@ -12,6 +12,14 @@ class Character extends MovableObject {
   animations = null;
   coins = 0;
   poisonBottles = 0;
+  affinityType = "NORMAL";
+  mass = 2.2;
+  collisionRadius = 64;
+  restitution = 0.82;
+  contactCooldownSec = 0;
+  stunTimerSec = 0;
+  poisonTimerSec = 0;
+  statusVisualSec = 0;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;
@@ -74,20 +82,31 @@ class Character extends MovableObject {
   }
 
   /**
-   * Renders Sharkie via MovableObject.draw with exact idle sprite centroid stabilization.
+   * Computes deterministic horizontal shock jitter or poison wobble offset in pixels.
+   * @returns {number} Visual horizontal status offset in pixels.
+   */
+  getStatusOffsetX() {
+    if (this.stunTimerSec > 0) { return Math.sin(this.statusVisualSec * 58) * 5.5; }
+    if (this.poisonTimerSec > 0) { return Math.sin(this.statusVisualSec * 14) * 3.5; }
+    return 0;
+  }
+
+  /**
+   * Renders Sharkie via MovableObject.draw with idle stabilization and status jitter.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   draw(ctx) {
+    const shiftX = this.getStatusOffsetX();
     const shiftY = this.getSpriteVisualOffsetY();
-    if (shiftY === 0) {
+    if (shiftX === 0 && shiftY === 0) {
       super.draw(ctx);
       return;
     }
-    const baseY = this.y;
-    this.y = baseY + shiftY;
+    const baseX = this.x; const baseY = this.y;
+    this.x = baseX + shiftX; this.y = baseY + shiftY;
     super.draw(ctx);
-    this.y = baseY;
+    this.x = baseX; this.y = baseY;
   }
 
   /**
@@ -144,12 +163,9 @@ class Character extends MovableObject {
    * @returns {number} Continuous throttle in [0, 1].
    */
   resolveThrottle(dir) {
-    if (typeof dir.strength === "number") {
-      return dir.strength;
-    }
-    if (dir.active) {
-      return 1;
-    }
+    if (this.isStunned()) { return 0; }
+    if (typeof dir.strength === "number") { return dir.strength; }
+    if (dir.active) { return 1; }
     return 0;
   }
 
@@ -170,11 +186,8 @@ class Character extends MovableObject {
    * @returns {void}
    */
   updateFacingDirection(dx) {
-    if (dx < -0.05) {
-      this.otherDirection = true;
-    } else if (dx > 0.05) {
-      this.otherDirection = false;
-    }
+    if (dx < -0.05) { this.otherDirection = true; }
+    else if (dx > 0.05) { this.otherDirection = false; }
   }
 
   /**
@@ -188,7 +201,7 @@ class Character extends MovableObject {
     this.dashCooldownSec = Math.max(0, this.dashCooldownSec - dtSec);
     this.dashTimerSec = Math.max(0, this.dashTimerSec - dtSec);
     const isFreshDash = controller.dash && !this.dashWasHeld;
-    if (isFreshDash && this.dashCooldownSec <= 0) {
+    if (isFreshDash && this.dashCooldownSec <= 0 && !this.isStunned()) {
       this.triggerDashImpulse(dir);
     }
     this.dashWasHeld = Boolean(controller.dash);
@@ -267,11 +280,8 @@ class Character extends MovableObject {
    * @returns {void}
    */
   updateSwimHysteresis(isActiveInput, speed) {
-    if (isActiveInput || this.dashTimerSec > 0 || speed > 155) {
-      this.isSwimmingAnim = true;
-    } else if (!isActiveInput && this.dashTimerSec <= 0 && speed < 95) {
-      this.isSwimmingAnim = false;
-    }
+    if (isActiveInput || this.dashTimerSec > 0 || speed > 155) { this.isSwimmingAnim = true; }
+    else if (!isActiveInput && this.dashTimerSec <= 0 && speed < 95) { this.isSwimmingAnim = false; }
   }
 
   /**
@@ -328,6 +338,45 @@ class Character extends MovableObject {
   getActiveAnimationState() {
     return this.animations.activeState;
   }
+
+  /**
+   * Returns Sharkie world-space hitbox center for circular creature collision checks.
+   * @returns {{cx: number, cy: number}} Hitbox center coordinates in design pixels.
+   */
+  getCollisionCenter() {
+    const b = this.getHitboxBounds();
+    return { cx: (b.left + b.right) * 0.5, cy: (b.top + b.bottom) * 0.5 };
+  }
+
+  /**
+   * Polymorphic water-bounds clamp bridge for CreatureCollisionMatrix pair resolution.
+   * @returns {void}
+   */
+  clampToWaterBounds() { this.clampWorldBounds(); }
+
+  /**
+   * Linearly decrements Sharkie collision cooldown and visual stun/poison timers without HP loss.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  stepStatusTimers(dtSec) {
+    this.statusVisualSec += dtSec;
+    this.contactCooldownSec = Math.max(0, this.contactCooldownSec - dtSec);
+    this.stunTimerSec = Math.max(0, this.stunTimerSec - dtSec);
+    this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+  }
+
+  /**
+   * Checks whether Sharkie is currently stunned from an electric creature collision.
+   * @returns {boolean} True while stunTimerSec is positive.
+   */
+  isStunned() { return this.stunTimerSec > 0; }
+
+  /**
+   * Checks whether Sharkie is currently displaying a non-damaging poison collision status.
+   * @returns {boolean} True while poisonTimerSec is positive.
+   */
+  isPoisoned() { return this.poisonTimerSec > 0; }
 
   /**
    * Smoothly glides camera X offset toward Sharkie using exponential damping.

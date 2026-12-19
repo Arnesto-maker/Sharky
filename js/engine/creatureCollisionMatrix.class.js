@@ -56,30 +56,32 @@ class CreatureCollisionMatrix {
    * @returns {boolean} True when broadphase bounding boxes intersect.
    */
   broadphaseOverlap(a, b) {
+    const ca = a.getCollisionCenter();
+    const cb = b.getCollisionCenter();
     const minDist = a.collisionRadius + b.collisionRadius;
-    const dx = (b.x + b.width * 0.5) - (a.x + a.width * 0.5);
+    const dx = cb.cx - ca.cx;
     if (dx >= minDist || dx <= -minDist) { return false; }
-    const dy = (b.y + b.height * 0.5) - (a.y + a.height * 0.5);
+    const dy = cb.cy - ca.cy;
     return dy < minDist && dy > -minDist;
   }
 
   /**
    * Computes circular narrowphase contact normal, overlap depth, and midpoint with d=0 fallback.
-   * @param {Enemy} a - First creature entity.
-   * @param {Enemy} b - Second creature entity.
+   * @param {Enemy|Character} a - First creature entity.
+   * @param {Enemy|Character} b - Second creature entity.
    * @returns {{nx: number, ny: number, dist: number, overlap: number, midX: number, midY: number}|null} Contact or null.
    */
   computeContact(a, b) {
-    const ax = a.x + a.width * 0.5; const ay = a.y + a.height * 0.5;
-    const bx = b.x + b.width * 0.5; const by = b.y + b.height * 0.5;
-    const dx = bx - ax; const dy = by - ay;
+    const ca = a.getCollisionCenter();
+    const cb = b.getCollisionCenter();
+    const dx = cb.cx - ca.cx; const dy = cb.cy - ca.cy;
     const minDist = a.collisionRadius + b.collisionRadius;
     const distSq = dx * dx + dy * dy;
     if (distSq >= (minDist - 1e-6) * (minDist - 1e-6)) { return null; }
     const dist = Math.sqrt(distSq);
     let nx = 1; let ny = 0;
     if (dist > 0) { nx = dx / dist; ny = dy / dist; }
-    return { nx: nx, ny: ny, dist: dist, overlap: minDist - dist, midX: (ax + bx) * 0.5, midY: (ay + by) * 0.5 };
+    return { nx: nx, ny: ny, dist: dist, overlap: minDist - dist, midX: (ca.cx + cb.cx) * 0.5, midY: (ca.cy + cb.cy) * 0.5 };
   }
 
   /**

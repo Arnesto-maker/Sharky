@@ -75,7 +75,7 @@ class WorldSpawner {
    */
   buildSoloPufferList() {
     return [
-      new PufferFish(this.canvas, this.createConfig(760, 620, { color: "pink", patrolSpanX: 220, cycleTime: 4.1 })),
+      new PufferFish(this.canvas, this.createConfig(960, 620, { color: "pink", patrolSpanX: 200, cycleTime: 4.1 })),
       new PufferFish(this.canvas, this.createConfig(1140, 340, { color: "green", patrolSpanX: 200, cycleTime: 1.2 })),
       new PufferFish(this.canvas, this.createConfig(2040, 280, { color: "orange", patrolSpanX: 280, cycleTime: 0.0 })),
       new PufferFish(this.canvas, this.createConfig(3560, 740, { color: "green", patrolSpanX: 300, cycleTime: 2.1 })),

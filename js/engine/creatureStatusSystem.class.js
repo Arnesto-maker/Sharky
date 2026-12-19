@@ -3,6 +3,9 @@
  */
 class CreatureStatusSystem {
   contactCooldownDuration = 0.35;
+  sharkyContactCooldown = 0.45;
+  sharkyStunDuration = 0.55;
+  sharkyPoisonDuration = 2.5;
   electroStunDuration = 0.85;
   poisonDotDuration = 3.0;
   poisonDps = 6.0;
@@ -10,42 +13,46 @@ class CreatureStatusSystem {
   vfxPool = [];
   matrix = null;
   audioManager = null;
+  hapticManager = null;
   lastSimTimeMs = 0;
   lastCameraX = 0;
   vfxSequence = 0;
   statusAnimSec = 0;
   vfxImageCache = {};
   POISON_FRAMES = [
-    "assets/vfx/creature-collision/poison-1.png",
-    "assets/vfx/creature-collision/poison-2.png",
-    "assets/vfx/creature-collision/poison-3.png",
-    "assets/vfx/creature-collision/poison-4.png",
+    "assets/vfx/creature-collision/poison-1.png", "assets/vfx/creature-collision/poison-2.png",
+    "assets/vfx/creature-collision/poison-3.png", "assets/vfx/creature-collision/poison-4.png",
   ];
   ELECTRO_FRAMES = [
-    "assets/vfx/creature-collision/electro-1.png",
-    "assets/vfx/creature-collision/electro-2.png",
-    "assets/vfx/creature-collision/electro-3.png",
-    "assets/vfx/creature-collision/electro-4.png",
+    "assets/vfx/creature-collision/electro-1.png", "assets/vfx/creature-collision/electro-2.png",
+    "assets/vfx/creature-collision/electro-3.png", "assets/vfx/creature-collision/electro-4.png",
+  ];
+  BUMP_FRAMES = [
+    "assets/vfx/creature-collision/bump-1.png", "assets/vfx/creature-collision/bump-2.png",
+    "assets/vfx/creature-collision/bump-3.png", "assets/vfx/creature-collision/bump-4.png",
   ];
 
   /**
-   * Initializes composed collision matrix, optional audio manager, and preloads Meshy VFX frames.
+   * Initializes collision matrix, optional audio/haptic managers, and preloads Meshy VFX frames.
    * @param {CreatureCollisionMatrix|null} [collisionMatrix=null] - Collision physics and matrix solver.
-   * @param {AudioManager|null} [audioManager=null] - Optional OOP game audio manager for collision SFX.
+   * @param {AudioManager|null} [audioManager=null] - Optional OOP game audio manager.
+   * @param {HapticManager|null} [hapticManager=null] - Optional OOP camera kick and vibration manager.
    */
-  constructor(collisionMatrix = null, audioManager = null) {
+  constructor(collisionMatrix = null, audioManager = null, hapticManager = null) {
     this.matrix = collisionMatrix || new CreatureCollisionMatrix();
     this.audioManager = audioManager;
+    this.hapticManager = hapticManager;
     this.preloadVfxSprites();
   }
 
   /**
-   * Preloads all Meshy-synthesized poison and electro collision frames once during init.
+   * Preloads all Meshy-synthesized poison, electro, and normal-bump frames once during init.
    * @returns {void}
    */
   preloadVfxSprites() {
     this.preloadFrameList(this.POISON_FRAMES);
     this.preloadFrameList(this.ELECTRO_FRAMES);
+    this.preloadFrameList(this.BUMP_FRAMES);
   }
 
   /**
@@ -182,18 +189,9 @@ class CreatureStatusSystem {
    * @returns {void}
    */
   spawnVfx(kind, x, y) {
-    if (!kind || kind === "NONE" || this.vfxPool.length >= this.maxVfx) {
-      return;
-    }
+    if (!kind || kind === "NONE" || this.vfxPool.length >= this.maxVfx) { return; }
     this.vfxSequence += 1;
-    this.vfxPool.push({
-      kind: kind,
-      x: x,
-      y: y,
-      ageSec: 0,
-      maxAgeSec: 0.48,
-      phase: this.vfxSequence * 1.17,
-    });
+    this.vfxPool.push({ kind: kind, x: x, y: y, ageSec: 0, maxAgeSec: 0.48, phase: this.vfxSequence * 1.17 });
   }
 
   /**
@@ -211,16 +209,92 @@ class CreatureStatusSystem {
   }
 
   /**
+   * Resolves elastic non-damaging Sharky-vs-creature collisions, status timers, VFX, SFX, and haptics.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {Array<Enemy>} enemies - Active world enemy list.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {number} Count of Sharky-vs-creature collisions resolved in this step.
+   */
+  stepSharkyCollisions(char, enemies, dtSec) {
+    char.stepStatusTimers(dtSec);
+    let hits = 0;
+    for (let i = 0; i < enemies.length; i++) {
+      const res = this.matrix.resolvePair(char, enemies[i]);
+      if (res) {
+        this.applySharkyCollision(char, enemies[i], res);
+        hits += 1;
+      }
+    }
+    return hits;
+  }
+
+  /**
+   * Applies Sharky collision animation, non-damaging status, Meshy VFX, SFX, and haptics.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {Enemy} enemy - Colliding marine creature.
+   * @param {{contact: Object, interaction: Object}} result - Pair resolution outcome.
+   * @returns {void}
+   */
+  applySharkyCollision(char, enemy, result) {
+    if (char.contactCooldownSec > 0) { return; }
+    char.contactCooldownSec = this.sharkyContactCooldown;
+    enemy.contactCooldownSec = this.contactCooldownDuration;
+    let sharkyVfx = result.interaction.vfx;
+    if (sharkyVfx === "NONE") { sharkyVfx = "NORMAL_BUMP"; }
+    this.applySharkyReaction(char, result.interaction.statusOnA, result.contact);
+    this.spawnVfx(sharkyVfx, result.contact.midX, result.contact.midY);
+    this.triggerCollisionAudio(sharkyVfx, result.contact.midX);
+  }
+
+  /**
+   * Triggers Sharky hurt animation, visual status timer (0 HP loss), and directional camera kick.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {string} statusType - Matrix status token ("ELECTRO_STUN", "POISON_DOT", or "NONE").
+   * @param {{nx: number, ny: number}} contact - Unit normal pointing from Sharky toward enemy.
+   * @returns {void}
+   */
+  applySharkyReaction(char, statusType, contact) {
+    if (statusType === "ELECTRO_STUN") {
+      char.stunTimerSec = Math.max(char.stunTimerSec, this.sharkyStunDuration);
+      char.triggerHurtState("hurtElectricShock");
+    } else if (statusType === "POISON_DOT") {
+      char.poisonTimerSec = Math.max(char.poisonTimerSec, this.sharkyPoisonDuration);
+      char.triggerHurtState("hurtPoisoned");
+    } else {
+      char.triggerHurtState("hurtNormal");
+    }
+    if (this.hapticManager) {
+      this.hapticManager.triggerEvent("barrier", this.lastSimTimeMs, -contact.nx, -contact.ny);
+    }
+  }
+
+  /**
    * Renders preloaded Meshy status overlays and collision sprite bursts during drawScene.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context in camera-translated foreground space.
    * @param {number} cameraX - Active camera X offset.
    * @param {Array<Enemy>} enemies - Active world enemy list.
    * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @param {Character|null} [char=null] - Optional playable Sharkie for status sprite overlay.
    * @returns {void}
    */
-  drawVfx(ctx, cameraX, enemies, alpha = 1) {
+  drawVfx(ctx, cameraX, enemies, alpha = 1, char = null) {
     this.drawStatusOverlays(ctx, cameraX, enemies, alpha);
+    if (char) { this.drawSharkyStatusOverlay(ctx, char); }
     this.drawBurstList(ctx, cameraX);
+  }
+
+  /**
+   * Draws active looping Meshy poison or electro sprite overlay centered on Sharkie hitbox.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {Character} char - Playable Sharkie instance.
+   * @returns {void}
+   */
+  drawSharkyStatusOverlay(ctx, char) {
+    if (!char.isStunned() && !char.isPoisoned()) { return; }
+    const c = char.getCollisionCenter();
+    const frameIdx = Math.floor(this.statusAnimSec * 8) % 3;
+    if (char.isPoisoned()) { this.drawCachedFrame(ctx, this.POISON_FRAMES[frameIdx], c.cx, c.cy, 210, 0.9); }
+    if (char.isStunned()) { this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[frameIdx], c.cx, c.cy, 210, 0.95); }
   }
 
   /**
@@ -304,6 +378,9 @@ class CreatureStatusSystem {
     const progress = Math.max(0, Math.min(0.999, item.ageSec / item.maxAgeSec));
     const idx = Math.floor(progress * 4);
     const fade = 1 - progress * 0.65;
+    if (item.kind === "NORMAL_BUMP") {
+      this.drawCachedFrame(ctx, this.BUMP_FRAMES[idx], item.x, item.y, 192, fade);
+    }
     if (item.kind === "ELECTRO_SPARK" || item.kind === "SHORT_CIRCUIT" || item.kind === "DUAL_CLASH") {
       this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[idx], item.x, item.y, 192, fade);
     }

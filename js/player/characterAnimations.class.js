@@ -75,14 +75,16 @@ class CharacterAnimations {
   }
 
   /**
-   * Registers poisoned and electric-shock one-shot hurt states.
+   * Registers normal-bump, poisoned, and electric-shock one-shot hurt states.
    * @returns {void}
    */
   registerHurtStates() {
     const elec = "assets/sharkie/hurt/electric-shock/";
+    const normal = this.owner.loadSpriteRange("assets/sharkie/hurt/normal/", 1, 4);
     const poisoned = this.owner.loadSpriteRange("assets/sharkie/hurt/poisoned/", 1, 5);
     const shock = this.owner.loadSpriteRange(elec, 1, 3);
     const shockAlt = [elec + "alt-1.png", elec + "alt-2.png"];
+    this.registerState("hurtNormal", normal, "oneShot", 4.5, 0);
     this.registerState("hurtPoisoned", poisoned, "oneShot", 5, 0);
     this.registerState("hurtElectricShock", shock, "oneShot", 4.5, 0);
     this.registerState("hurtElectricShockAlt", shockAlt, "oneShot", 5, 0);
