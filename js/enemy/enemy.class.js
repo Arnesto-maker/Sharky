@@ -18,8 +18,18 @@ class Enemy extends MovableObject {
   restitution = 0.8;
   maxHp = 100;
   hp = 100;
+  enemyId = "standard_fish";
+  contactDamage = 15;
+  eatHealHp = 12;
+  eatExp = 15;
+  eatStamina = 20;
+  baseStunSec = 1.5;
+  isBoss = false;
+  spikedStateBlocksDashRam = false;
+  bossPoisonDps = 6;
   contactCooldownSec = 0;
   stunTimerSec = 0;
+  stunSource = "NONE";
   poisonTimerSec = 0;
 
   /**
@@ -143,6 +153,66 @@ class Enemy extends MovableObject {
   }
 
   /**
+   * Setzt die deterministischen Kampf-, Kontakt- und Kadaver-Ertragswerte des Gegners.
+   * @param {string} id - Gegner-ID aus der Datenmatrix.
+   * @param {number} maxHp - Maximale Lebensenergie.
+   * @param {number} contactDmg - Kontaktschaden bei Kollision mit Sharky.
+   * @param {number} healHp - Heilung beim Fressen des Kadavers.
+   * @param {number} expGain - EXP-Ertrag beim Fressen des Kadavers.
+   * @param {number} baseStun - Basis-Stun-Dauer in Sekunden.
+   * @returns {void}
+   */
+  applyCombatProfile(id, maxHp, contactDmg, healHp, expGain, baseStun) {
+    this.enemyId = id;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
+    this.contactDamage = contactDmg;
+    this.eatHealHp = healHp;
+    this.eatExp = expGain;
+    this.baseStunSec = baseStun;
+  }
+
+  /**
+   * Template-Hook zur Prüfung, ob der Gegner aktuell Stacheln ausgefahren hat (blockiert Dash-Rammen).
+   * @returns {boolean} True im stacheligen Zustand.
+   */
+  isSpiked() {
+    return false;
+  }
+
+  /**
+   * Template-Hook für gegnerspezifische Todes-Sprite-Pfade (überschrieben in JellyFish/PufferFish).
+   * @returns {Array<string>} Geordnete Liste relativer PNG-Pfade oder leeres Array.
+   */
+  getDeathSpritePaths() {
+    return [];
+  }
+
+  /**
+   * Aktiviert einen deterministischen Kampf-Stun mit Quell-Kennung ohne bestehenden längeren Stun zu verkürzen.
+   * @param {number} durationSec - Betäubungsdauer in Sekunden.
+   * @param {string} [source="BUBBLE"] - Stun-Quelle ("BUBBLE" oder "ELECTRO").
+   * @returns {void}
+   */
+  applyCombatStun(durationSec, source = "BUBBLE") {
+    this.stunTimerSec = Math.max(this.stunTimerSec, durationSec);
+    this.stunSource = source;
+  }
+
+  /**
+   * Wendet direkten Giftschaden und zeitlich begrenzten Boss-DoT-Schaden auf diesen Gegner an.
+   * @param {number} directDmg - Sofortiger Direktschaden.
+   * @param {number} dps - Gift-Schaden pro Sekunde.
+   * @param {number} durationSec - DoT-Dauer in Sekunden.
+   * @returns {void}
+   */
+  applyBossPoison(directDmg, dps, durationSec) {
+    this.hp = Math.max(0, this.hp - directDmg);
+    this.bossPoisonDps = Math.max(this.bossPoisonDps, dps);
+    this.poisonTimerSec = Math.max(this.poisonTimerSec, durationSec);
+  }
+
+  /**
    * Linearly decrements contact cooldown, stun, and poison timers and applies poison DOT.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {number} [poisonDps=6] - Poison damage per second while poisoned.
@@ -154,9 +224,11 @@ class Enemy extends MovableObject {
     }
     if (this.stunTimerSec > 0) {
       this.stunTimerSec = Math.max(0, this.stunTimerSec - dtSec);
+      if (this.stunTimerSec <= 0) { this.stunSource = "NONE"; }
     }
     if (this.poisonTimerSec > 0) {
-      this.hp = Math.max(0, this.hp - poisonDps * dtSec);
+      const rate = Math.max(poisonDps, this.bossPoisonDps);
+      this.hp = Math.max(0, this.hp - rate * dtSec);
       this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
     }
   }

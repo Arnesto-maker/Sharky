@@ -215,4 +215,32 @@ class WorldSpawner {
       }
     }
   }
+
+  /**
+   * Entfernt einen besiegten Gegner sicher aus soloEnemies oder der Pufferfish-Kolonie.
+   * @param {Enemy} enemy - Zu entfernender Gegner.
+   * @returns {boolean} True wenn der Gegner gefunden und entfernt wurde.
+   */
+  removeEnemy(enemy) {
+    const sIdx = this.soloEnemies.indexOf(enemy);
+    if (sIdx !== -1) { this.soloEnemies.splice(sIdx, 1); return true; }
+    const cIdx = this.colony.indexOf(enemy);
+    if (cIdx !== -1) { this.colony.splice(cIdx, 1); return true; }
+    return false;
+  }
+
+  /**
+   * Erzeugt deterministisch einen Coin- oder Giftflaschen-Drop nach dem Besiegen eines Gegners.
+   * @param {number} x - Weltkoordinate X des Drops.
+   * @param {number} y - Weltkoordinate Y des Drops.
+   * @param {boolean} isBottle - True für Giftflasche, false für Einzel-Münze.
+   * @returns {void}
+   */
+  spawnCombatDrop(x, y, isBottle) {
+    if (isBottle) {
+      this.items.push(new Bottle(this.canvas, { x: x, y: y, isOnFloor: false, isLightTheme: true }));
+    } else {
+      this.items.push(new Coin(this.canvas, { x: x, y: y }));
+    }
+  }
 }

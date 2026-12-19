@@ -3,7 +3,7 @@
  */
 class PlayerHud {
   health = 100;
-  exp = 45;
+  exp = 0;
   stamina = 100;
   coins = 0;
   poison = 0;
@@ -121,6 +121,7 @@ class PlayerHud {
     this.armourVisible = Boolean(isVisible);
     if (typeof setElementVisibilityDom === "function") {
       setElementVisibilityDom("hud-armour-slot", this.armourVisible);
+      setElementVisibilityDom("hud-armour-value", this.armourVisible);
     }
   }
 
@@ -147,11 +148,77 @@ class PlayerHud {
    */
   initDefaults() {
     this.setHealth(100);
-    this.setExp(45);
+    this.setExp(0);
     this.setStamina(100);
     this.setCoins(0);
     this.setPoison(0);
     this.setArmourVisible(true);
     this.setBuyHintState(false, false);
+  }
+
+  /**
+   * Synchronisiert Level, Skillpunkt-Badge, Armor-Wert und Cooldown-Anzeigen über render.js/ui.js.
+   * @param {Character} char - Spielbarer Sharky.
+   * @returns {void}
+   */
+  syncCombatState(char) {
+    if (typeof renderCombatHudDom === "function") {
+      renderCombatHudDom(char);
+    }
+    if (typeof setElementVisibilityDom === "function") {
+      setElementVisibilityDom("hud-skill-badge-btn", char.skillPoints > 0);
+    }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("hud-stamina-bar", "hud-stamina--low", char.staminaFeedbackSec > 0);
+    }
+  }
+
+  /**
+   * Blendet das untere Skill-HUD auf 30 % Opacity ab, sobald Sharky, Gegner oder Kadaver nah sind.
+   * @param {Character} char - Spielbarer Sharky.
+   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
+   * @param {Array<EdibleCorpse>} corpses - Aktive Kadaverliste.
+   * @param {number} camX - Aktiver Kamera-X-Versatz.
+   * @returns {boolean} True wenn Proximity-Fade (< 90px CSS / 261px Canvas) aktiv ist.
+   */
+  updateProximityFade(char, enemies, corpses, camX) {
+    const near = this.isAnyEntityNearBottomHud(char, enemies, corpses, camX);
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("hud-bottom-cluster", "hud-cluster--faded", near);
+      setElementClassStateDom("hud-touch-skills", "hud-cluster--faded", near);
+    }
+    return near;
+  }
+
+  /**
+   * Prüft die Distanz von Sharky, Gegnern und Kadavern zum unteren HUD-Cluster.
+   * @param {Character} char - Spielbarer Sharky.
+   * @param {Array<Enemy>} enemies - Aktive Gegnerliste.
+   * @param {Array<EdibleCorpse>} corpses - Aktive Kadaverliste.
+   * @param {number} camX - Aktiver Kamera-X-Versatz.
+   * @returns {boolean} True wenn mindestens eine Entität das Cluster verdeckt.
+   */
+  isAnyEntityNearBottomHud(char, enemies, corpses, camX) {
+    const sc = char.getCollisionCenter();
+    if (this.isPointInFadeZone(sc.cx + camX, sc.cy)) { return true; }
+    for (let i = 0; i < enemies.length; i++) {
+      const ec = enemies[i].getCollisionCenter();
+      if (this.isPointInFadeZone(ec.cx + camX, ec.cy)) { return true; }
+    }
+    for (let i = 0; i < corpses.length; i++) {
+      const cc = corpses[i].getCenter();
+      if (this.isPointInFadeZone(cc.cx + camX, cc.cy)) { return true; }
+    }
+    return false;
+  }
+
+  /**
+   * Prüft, ob ein Canvas-Bildschirm-Punkt in der 90px-Proximity-Zone (skaliert 261px) liegt.
+   * @param {number} sx - Bildschirm-X im 2048px-Designraum.
+   * @param {number} sy - Bildschirm-Y im 1280px-Designraum.
+   * @returns {boolean} True innerhalb der Proximity-Fade-Zone.
+   */
+  isPointInFadeZone(sx, sy) {
+    return sx >= 460 && sx <= 1980 && sy >= 960;
   }
 }

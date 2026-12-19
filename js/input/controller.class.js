@@ -7,6 +7,10 @@ class Controller {
   up = false;
   down = false;
   dash = false;
+  finSlap = false;
+  range = false;
+  cycleMode = false;
+  modeKey = 0;
   pointerActive = false;
   pointerX = 0;
   pointerY = 0;
@@ -50,6 +54,10 @@ class Controller {
     this.up = false;
     this.down = false;
     this.dash = false;
+    this.finSlap = false;
+    this.range = false;
+    this.cycleMode = false;
+    this.modeKey = 0;
     this.pointerActive = false;
   }
 
@@ -184,32 +192,59 @@ class Controller {
   }
 
   /**
-   * Handles keydown events for overlay shortcuts, directional swimming, and dash triggers.
-   * @param {KeyboardEvent} event - Browser keyboard event.
+   * Verarbeitet Keydown-Ereignisse für Overlays, Schwimmrichtung und Kampf-Skills (Q/Shift, Space, E, 1/2/3).
+   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
    * @returns {void}
    */
   handleKeyDown(event) {
     if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
-    if (this.dispatchOverlayKey(event)) {
-      return;
-    }
+    if (this.dispatchOverlayKey(event)) { return; }
     this.setDirectionKey(event.code, true);
-    if (event.code === "Space" || event.code === "ShiftLeft" || event.code === "ShiftRight") {
-      event.preventDefault();
-      this.dash = true;
-    }
+    this.setCombatKey(event, true);
   }
 
   /**
-   * Handles keyup events to release held directional and dash keys.
-   * @param {KeyboardEvent} event - Browser keyboard event.
+   * Verarbeitet Keyup-Ereignisse zum Freigeben gehaltener Richtungs- und Kampf-Tasten.
+   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
    * @returns {void}
    */
   handleKeyUp(event) {
     this.setDirectionKey(event.code, false);
-    if (event.code === "Space" || event.code === "ShiftLeft" || event.code === "ShiftRight") {
-      this.dash = false;
+    this.setCombatKey(event, false);
+  }
+
+  /**
+   * Ordnet Q (DASH), Space (FIN SLAP), E (RANGE), Shift (Projektil-Wechsel) und 1/2/3 zu.
+   * @param {KeyboardEvent} event - Browser-Tastaturereignis.
+   * @param {boolean} pressed - True bei keydown, false bei keyup.
+   * @returns {void}
+   */
+  setCombatKey(event, pressed) {
+    const code = event.code;
+    if (code === "KeyQ") { this.dash = pressed; }
+    if (code === "ShiftLeft" || code === "ShiftRight") { this.cycleMode = pressed; }
+    if (code === "Space") {
+      if (pressed && typeof event.preventDefault === "function") { event.preventDefault(); }
+      this.finSlap = pressed;
     }
+    if (code === "KeyE") { this.range = pressed; }
+    this.setRangeModeKey(code, pressed);
+  }
+
+  /**
+   * Setzt das Modus-Key-Signal für Digit1 (STUN), Digit2 (POISON) und Digit3 (DEATHLY).
+   * @param {string} code - KeyboardEvent-Code.
+   * @param {boolean} pressed - True bei keydown, false bei keyup.
+   * @returns {void}
+   */
+  setRangeModeKey(code, pressed) {
+    if (!pressed) {
+      if (code === "Digit1" || code === "Digit2" || code === "Digit3") { this.modeKey = 0; }
+      return;
+    }
+    if (code === "Digit1") { this.modeKey = 1; }
+    else if (code === "Digit2") { this.modeKey = 2; }
+    else if (code === "Digit3") { this.modeKey = 3; }
   }
 
   /**

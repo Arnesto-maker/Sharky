@@ -39,6 +39,7 @@ class PufferFish extends Enemy {
       this.collisionRadius = 38;
       this.applyCreatureProfile("school");
       this.setCascadedSpeed(0.3);
+      this.applyCombatProfile("standard_fish", 40, 15, 12, 15, 1.5);
       return;
     }
     this.initSoloPufferProfile();
@@ -54,7 +55,26 @@ class PufferFish extends Enemy {
     this.affinityType = "POISON";
     this.mass = 1.6;
     this.collisionRadius = 54;
+    this.spikedStateBlocksDashRam = true;
+    this.applyCombatProfile("pufferfish", 120, 35, 30, 45, 1.0);
     this.updatePuffState();
+  }
+
+  /**
+   * Meldet true im aufgeblasenen Stachel-Zustand eines Solo-Pufferfischs (blockiert Dash-Rammen).
+   * @returns {boolean} True bei ausgefahrenen Stacheln.
+   */
+  isSpiked() {
+    return !this.isColonyMember && (this.stateName === "puffed" || this.stateName === "inflate");
+  }
+
+  /**
+   * Liefert die 3 originalen Kugelfisch-Todes-Sprites (<color>/die/1..3.png) für die Todesphase.
+   * @returns {Array<string>} Geordnete Liste der Todes-Sprite-Pfade.
+   */
+  getDeathSpritePaths() {
+    const base = "assets/enemies/puffer-fish/" + this.color + "/die/";
+    return this.loadSpriteRange(base, 1, 3);
   }
 
   /**
@@ -183,7 +203,7 @@ class PufferFish extends Enemy {
     this.stepFlowPhysics(drive.ax, drive.ay, flowField, barriers, dtSec);
     this.clampToWaterBounds();
     this.alignHeadingToVelocity();
-    this.updateStateAnimation(dtSec * 60);
+    if (!this.isStunned()) { this.updateStateAnimation(dtSec * 60); }
   }
 
   /**
@@ -193,7 +213,7 @@ class PufferFish extends Enemy {
    */
   updateColonyPostStep(dtSec) {
     this.clampToWaterBounds();
-    this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 8);
+    if (!this.isStunned()) { this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 8); }
   }
 
   /**

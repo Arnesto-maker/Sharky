@@ -20,6 +20,7 @@ class CharacterAnimations {
     this.owner = owner;
     this.registerBaseStates();
     this.registerAttackStates();
+    this.registerEatState();
     this.registerHurtStates();
     this.registerDeadStates();
   }
@@ -72,6 +73,16 @@ class CharacterAnimations {
     this.registerState("bubbleNormalWithout", nwo, "oneShot", 4.5, 0);
     this.registerState("bubblePoisonedWith", pw, "oneShot", 4.5, 0);
     this.registerState("bubblePoisonedWithout", pwo, "oneShot", 4.5, 0);
+  }
+
+  /**
+   * Registriert die 4-Frame-Fressanimation für eingesammelte Kadaver.
+   * @returns {void}
+   */
+  registerEatState() {
+    const base = "assets/sharkie/sharky_eat_frames/sharky_eat_0";
+    const eat = [base + "1.png", base + "2.png", base + "3.png", base + "4.png"];
+    this.registerState("eat", eat, "oneShot", 4.5, 0);
   }
 
   /**

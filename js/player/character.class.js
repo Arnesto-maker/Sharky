@@ -10,6 +10,7 @@ class Character extends CharacterHealth {
   touchingSurface = false;
   isSwimmingAnim = false;
   animations = null;
+  bubbleEffect = null;
   idleBobPhase = 0;
   swimAccel = 2666.25;
   cameraX = 0;
@@ -53,6 +54,8 @@ class Character extends CharacterHealth {
     this.offset.left = 58;
     this.offset.right = 58;
     this.animations = new CharacterAnimations(this);
+    this.bubbleEffect = new BubbleArmorEffect({ width: this.canvasWidth, height: this.canvasHeight });
+    this.bubbleEffect.update(0, this.hasBubbleArmor);
     this.IMAGES_IDLE = this.animations.getStateFrames("idle");
     this.IMAGES_SWIM = this.animations.getStateFrames("swim");
     this.loadImages(this.animations.getAllSpritePaths());
@@ -79,14 +82,27 @@ class Character extends CharacterHealth {
   draw(ctx) {
     const shiftX = this.getStatusOffsetX();
     const shiftY = this.getSpriteVisualOffsetY();
-    if (shiftX === 0 && shiftY === 0) {
-      super.draw(ctx);
-      return;
-    }
     const baseX = this.x; const baseY = this.y;
     this.x = baseX + shiftX; this.y = baseY + shiftY;
     super.draw(ctx);
+    if (this.bubbleEffect) { this.bubbleEffect.drawAt(ctx, this.x, this.y, this.width, this.height); }
     this.x = baseX; this.y = baseY;
+  }
+
+  /**
+   * Löst das gedämpfte Bubble-Zittern aus, wenn aktive Bubble Armor einen Treffer abfängt.
+   * @returns {void}
+   */
+  onBubbleArmorHit() {
+    if (this.bubbleEffect) { this.bubbleEffect.triggerHit(); }
+  }
+
+  /**
+   * Startet die Platz-Animation (pop_01 -> pop_02), sobald Bubble Armor auf 0 fällt.
+   * @returns {void}
+   */
+  onBubbleArmorPop() {
+    if (this.bubbleEffect) { this.bubbleEffect.triggerPop(); }
   }
 
   /**
@@ -123,6 +139,7 @@ class Character extends CharacterHealth {
     const bobY = this.stepIdleBuoyancy(throttle, dtSec);
     this.stepFlowPhysics(dir.dx * throttle * this.swimAccel, dir.dy * throttle * this.swimAccel + bobY, flowField, barriers, dtSec);
     this.clampWorldBounds();
+    if (this.bubbleEffect) { this.bubbleEffect.update(dtSec, this.hasBubbleArmor); }
     this.updateAnimation(dir.active && throttle > 0.05, dtSec * 60);
   }
 
@@ -143,7 +160,7 @@ class Character extends CharacterHealth {
    * @returns {number} Continuous throttle in [0, 1].
    */
   resolveThrottle(dir) {
-    if (this.isStunned()) { return 0; }
+    if (this.isDead || this.isStunned()) { return 0; }
     if (typeof dir.strength === "number") { return dir.strength; }
     if (dir.active) { return 1; }
     return 0;
@@ -171,40 +188,61 @@ class Character extends CharacterHealth {
   }
 
   /**
-   * Handles edge-triggered dash activation and decays dash timers.
-   * @param {Controller} controller - Active input controller.
-   * @param {{dx: number, dy: number, active: boolean}} dir - Unit direction vector.
-   * @param {number} dtSec - Fixed simulation step in seconds.
+   * Steuert flankengesteuerten Dash mit 5-%-Stamina-Prüfung und Level-Cooldown (ohne i-Frames).
+   * @param {Controller} controller - Aktiver Eingabe-Controller.
+   * @param {{dx: number, dy: number, active: boolean}} dir - Normierter Richtungsvektor.
+   * @param {number} dtSec - Fester Simulationsschritt in Sekunden.
    * @returns {void}
    */
   updateDashTimers(controller, dir, dtSec) {
     this.dashCooldownSec = Math.max(0, this.dashCooldownSec - dtSec);
     this.dashTimerSec = Math.max(0, this.dashTimerSec - dtSec);
     const isFreshDash = controller.dash && !this.dashWasHeld;
-    if (isFreshDash && this.dashCooldownSec <= 0 && !this.isStunned()) {
-      this.triggerDashImpulse(dir);
+    if (isFreshDash && this.dashCooldownSec <= 0 && !this.isStunned() && !this.isDead) {
+      if (this.consumeStamina(CombatConfig.DASH_STAMINA)) {
+        this.triggerDashImpulse(dir);
+      }
     }
     this.dashWasHeld = Boolean(controller.dash);
   }
 
   /**
-   * Injects a hydrodynamic dash impulse along normalized aim or facing direction.
-   * @param {{dx: number, dy: number, active: boolean}} dir - Unit direction vector.
+   * Injiziert einen hydrodynamischen Dash-Impuls ohne Unverwundbarkeits-Frames.
+   * @param {{dx: number, dy: number, active: boolean}} dir - Normierter Richtungsvektor.
    * @returns {void}
    */
   triggerDashImpulse(dir) {
-    this.dashTimerSec = 0.24;
-    this.dashCooldownSec = 0.45;
+    const scale = 1 + this.dashRangeTier * 0.12;
+    this.dashTimerSec = 0.24 * scale;
+    this.dashCooldownSec = CombatConfig.getDashCooldownSec(this.level);
     this.dashTriggered = true;
     let ix = 1;
     if (this.otherDirection) { ix = -1; }
     let iy = 0;
-    if (dir.active) {
-      ix = dir.dx;
-      iy = dir.dy;
+    if (dir.active) { ix = dir.dx; iy = dir.dy; }
+    this.vx += ix * 1050 * scale;
+    this.vy += iy * 1050 * scale;
+  }
+
+  /**
+   * Prüft, ob Sharky sich aktuell in einem aktiven Dash-Impuls befindet (für Rammschaden).
+   * @returns {boolean} True solange dashTimerSec positiv ist.
+   */
+  isDashing() {
+    return this.dashTimerSec > 0;
+  }
+
+  /**
+   * Berechnet die blickrichtungsabhängige Weltkoordinate von Sharkys Maul für Fin-Slap, Range & Eat.
+   * @returns {{x: number, y: number, dirX: number}} Maul-Position und Blickrichtung (+1/-1).
+   */
+  getMouthPosition() {
+    const b = this.getHitboxBounds();
+    const cy = (b.top + b.bottom) * 0.5;
+    if (this.otherDirection) {
+      return { x: b.left, y: cy, dirX: -1 };
     }
-    this.vx += ix * 1050;
-    this.vy += iy * 1050;
+    return { x: b.right, y: cy, dirX: 1 };
   }
 
   /**
@@ -250,6 +288,7 @@ class Character extends CharacterHealth {
     if (nx !== 0) { this.vx = nx * rebound; }
     if (ny !== 0) { this.vy = ny * rebound; }
     this.dashTimerSec = 0;
+    if (this.hasBubbleArmor) { this.onBubbleArmorHit(); }
     this.clampWorldBounds();
   }
 

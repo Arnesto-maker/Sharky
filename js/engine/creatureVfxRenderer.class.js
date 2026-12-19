@@ -21,6 +21,14 @@ class CreatureVfxRenderer {
     "assets/vfx/creature-collision/bump-3.png",
     "assets/vfx/creature-collision/bump-4.png",
   ];
+  STUN_FRAMES = [
+    "assets/vfx/combat/stun-1.png",
+    "assets/vfx/combat/stun-2.png",
+  ];
+  SLAP_FRAMES = [
+    "assets/vfx/combat/slap-1.png",
+    "assets/vfx/combat/slap-2.png",
+  ];
 
   /**
    * Preloads all 12 Meshy poison, electro, and normal-bump VFX sprites once during initialization.
@@ -37,6 +45,8 @@ class CreatureVfxRenderer {
     this.preloadFrameList(this.POISON_FRAMES);
     this.preloadFrameList(this.ELECTRO_FRAMES);
     this.preloadFrameList(this.BUMP_FRAMES);
+    this.preloadFrameList(this.STUN_FRAMES);
+    this.preloadFrameList(this.SLAP_FRAMES);
   }
 
   /**
@@ -119,8 +129,28 @@ class CreatureVfxRenderer {
       this.drawCachedFrame(ctx, this.POISON_FRAMES[frameIdx], cx, cy, 192, 1);
     }
     if (enemy.isStunned()) {
-      this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[frameIdx], cx, cy, 192, 1);
+      this.drawEnemyStunOverlay(ctx, enemy, cx, cy, frameIdx, statusAnimSec);
     }
+  }
+
+  /**
+   * Zeichnet je nach Stun-Quelle den goldenen Dizzy-Stun-Halo (BUBBLE) oder Elektro-Blitze (ELECTRO).
+   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * @param {Enemy} enemy - Betäubter Gegner.
+   * @param {number} cx - Gegner-Mittelpunkt X.
+   * @param {number} cy - Gegner-Mittelpunkt Y.
+   * @param {number} frameIdx - Elektro-Frame-Index.
+   * @param {number} statusAnimSec - Deterministische Animationszeit in Sekunden.
+   * @returns {void}
+   */
+  drawEnemyStunOverlay(ctx, enemy, cx, cy, frameIdx, statusAnimSec) {
+    if (enemy.stunSource === "BUBBLE") {
+      const idx = Math.floor(statusAnimSec * 6) % 2;
+      const haloY = cy - enemy.height * 0.36 + Math.sin(statusAnimSec * 8) * 4;
+      this.drawCachedFrame(ctx, this.STUN_FRAMES[idx], cx, haloY, 132, 0.96);
+      return;
+    }
+    this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[frameIdx], cx, cy, 192, 1);
   }
 
   /**
@@ -167,16 +197,50 @@ class CreatureVfxRenderer {
    */
   drawSingleBurst(ctx, item) {
     const progress = Math.max(0, Math.min(0.999, item.ageSec / item.maxAgeSec));
-    const idx = Math.floor(progress * 4);
     const fade = 1 - progress * 0.65;
-    if (item.kind === "NORMAL_BUMP") {
-      this.drawCachedFrame(ctx, this.BUMP_FRAMES[idx], item.x, item.y, 192, fade);
+    if (item.kind === "FIN_SLAP_HIT") {
+      this.drawFinSlapBurst(ctx, item, progress, fade);
+      return;
     }
+    this.drawMatrixBurst(ctx, item, Math.floor(progress * 4), fade);
+  }
+
+  /**
+   * Zeichnet die 4-Frame-Kollisionsmatrix-Bursts (Bump, Elektro und Gift).
+   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * @param {{kind: string, x: number, y: number}} item - VFX-Burst-Eintrag.
+   * @param {number} idx - Frame-Index (0 bis 3).
+   * @param {number} fade - Sichtbarkeits-Alpha in [0, 1].
+   * @returns {void}
+   */
+  drawMatrixBurst(ctx, item, idx, fade) {
+    if (item.kind === "NORMAL_BUMP") { this.drawCachedFrame(ctx, this.BUMP_FRAMES[idx], item.x, item.y, 192, fade); }
     if (item.kind === "ELECTRO_SPARK" || item.kind === "SHORT_CIRCUIT" || item.kind === "DUAL_CLASH") {
       this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[idx], item.x, item.y, 192, fade);
     }
     if (item.kind === "POISON_BUBBLE" || item.kind === "ACID_BUBBLE" || item.kind === "DUAL_CLASH") {
       this.drawCachedFrame(ctx, this.POISON_FRAMES[idx], item.x, item.y, 192, fade);
     }
+  }
+
+  /**
+   * Zeichnet den gerichteten Meshy Fin-Slap-Wasserschlag (slap-1 -> slap-2) am Trefferpunkt.
+   * @param {CanvasRenderingContext2D} ctx - Canvas-2D-Kontext.
+   * @param {{x: number, y: number, dirX?: number}} item - VFX-Burst-Eintrag.
+   * @param {number} progress - Normierter Lebenszeit-Fortschritt in [0, 1).
+   * @param {number} fade - Sichtbarkeits-Alpha in [0, 1].
+   * @returns {void}
+   */
+  drawFinSlapBurst(ctx, item, progress, fade) {
+    const idx = Math.floor(progress * 2);
+    const img = this.vfxImageCache[this.SLAP_FRAMES[idx]];
+    if (!img || !img.complete || img.naturalWidth === 0) { return; }
+    const size = 168 + progress * 48;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(item.x, item.y);
+    if (item.dirX && item.dirX < 0) { ctx.scale(-1, 1); }
+    ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
   }
 }

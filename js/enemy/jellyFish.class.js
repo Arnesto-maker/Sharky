@@ -44,16 +44,23 @@ class JellyFish extends Enemy {
   initJellyProfile() {
     this.applyCreatureProfile("jellyfish");
     if (this.variant === "super-dangerous") {
-      this.affinityType = "ELECTRO";
-      this.mass = 1.2;
-      this.collisionRadius = 52;
+      this.affinityType = "ELECTRO"; this.mass = 1.2; this.collisionRadius = 52;
       this.setCascadedSpeed(0.22);
-    } else {
-      this.affinityType = "NORMAL";
-      this.mass = 1.0;
-      this.collisionRadius = 48;
-      this.setCascadedSpeed(0.15);
+      this.applyCombatProfile("jelly_snail", 75, 25, 20, 25, 1.0);
+      return;
     }
+    this.affinityType = "NORMAL"; this.mass = 1.0; this.collisionRadius = 48;
+    this.setCascadedSpeed(0.15);
+    this.applyCombatProfile("standard_fish", 40, 15, 12, 15, 1.5);
+  }
+
+  /**
+   * Liefert die 4 originalen Quallen-Todes-Sprites (dead/<color>/1..4.png) für die Todesphase.
+   * @returns {Array<string>} Geordnete Liste der Todes-Sprite-Pfade.
+   */
+  getDeathSpritePaths() {
+    const base = "assets/enemies/jelly-fish/dead/" + this.color + "/";
+    return this.loadSpriteRange(base, 1, 4);
   }
 
   /**
@@ -114,7 +121,7 @@ class JellyFish extends Enemy {
     }
     this.stepFlowPhysics(aCharX, aCharY, flowField, barriers, dtSec);
     this.clampToWaterBounds();
-    this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 10);
+    if (!this.isStunned()) { this.playAnimation(this.IMAGES_SWIM, dtSec * 60, 10); }
   }
 
   /**

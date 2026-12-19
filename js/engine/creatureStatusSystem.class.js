@@ -14,6 +14,7 @@ class CreatureStatusSystem {
   matrix = null;
   audioManager = null;
   hapticManager = null;
+  combatManager = null;
   vfxRenderer = null;
   vfxImageCache = {};
   lastSimTimeMs = 0;
@@ -22,15 +23,17 @@ class CreatureStatusSystem {
   statusAnimSec = 0;
 
   /**
-   * Initializes collision matrix, optional audio/haptic managers, and composed VFX renderer.
-   * @param {CreatureCollisionMatrix|null} [collisionMatrix=null] - Collision physics and matrix solver.
-   * @param {AudioManager|null} [audioManager=null] - Optional OOP game audio manager.
-   * @param {HapticManager|null} [hapticManager=null] - Optional OOP camera kick and vibration manager.
+   * Initialisiert Kollisionsmatrix, Audio-/Haptik-/CombatManager und den komponierten VFX-Renderer.
+   * @param {CreatureCollisionMatrix|null} [collisionMatrix=null] - Kollisions- und Matrix-Solver.
+   * @param {AudioManager|null} [audioManager=null] - Optionaler OOP-AudioManager.
+   * @param {HapticManager|null} [hapticManager=null] - Optionaler OOP-HapticManager.
+   * @param {CombatManager|null} [combatManager=null] - Optionaler CombatManager für Dash-Ram/Schaden.
    */
-  constructor(collisionMatrix = null, audioManager = null, hapticManager = null) {
+  constructor(collisionMatrix = null, audioManager = null, hapticManager = null, combatManager = null) {
     this.matrix = collisionMatrix || new CreatureCollisionMatrix();
     this.audioManager = audioManager;
     this.hapticManager = hapticManager;
+    this.combatManager = combatManager;
     this.vfxRenderer = new CreatureVfxRenderer();
     this.vfxImageCache = this.vfxRenderer.vfxImageCache;
   }
@@ -142,6 +145,7 @@ class CreatureStatusSystem {
   applyStatusEffect(target, statusType) {
     if (statusType === "ELECTRO_STUN") {
       target.stunTimerSec = Math.max(target.stunTimerSec, this.electroStunDuration);
+      target.stunSource = "ELECTRO";
     } else if (statusType === "POISON_DOT") {
       target.poisonTimerSec = Math.max(target.poisonTimerSec, this.poisonDotDuration);
     }
@@ -149,15 +153,16 @@ class CreatureStatusSystem {
 
   /**
    * Registers a deterministic sprite-animated VFX burst for drawScene rendering.
-   * @param {string} kind - VFX key ("ELECTRO_SPARK", "SHORT_CIRCUIT", "POISON_BUBBLE", "ACID_BUBBLE", "DUAL_CLASH").
+   * @param {string} kind - VFX key ("ELECTRO_SPARK", "FIN_SLAP_HIT", "POISON_BUBBLE", etc.).
    * @param {number} x - World midpoint X coordinate.
    * @param {number} y - World midpoint Y coordinate.
+   * @param {number} [dirX=1] - Optionale horizontale Wirkrichtung (+1 oder -1).
    * @returns {void}
    */
-  spawnVfx(kind, x, y) {
+  spawnVfx(kind, x, y, dirX = 1) {
     if (!kind || kind === "NONE" || this.vfxPool.length >= this.maxVfx) { return; }
     this.vfxSequence += 1;
-    this.vfxPool.push({ kind: kind, x: x, y: y, ageSec: 0, maxAgeSec: 0.48, phase: this.vfxSequence * 1.17 });
+    this.vfxPool.push({ kind: kind, x: x, y: y, dirX: dirX, ageSec: 0, maxAgeSec: 0.48, phase: this.vfxSequence * 1.17 });
   }
 
   /**
@@ -195,21 +200,25 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Applies Sharky collision animation, non-damaging status, Meshy VFX, SFX, and haptics.
-   * @param {Character} char - Playable Sharkie instance.
-   * @param {Enemy} enemy - Colliding marine creature.
-   * @param {{contact: Object, interaction: Object}} result - Pair resolution outcome.
+   * Wendet Kampf-Kontakt (Dash-Rammen oder Armor/HP-Schaden), Animation, VFX und SFX auf Sharky an.
+   * @param {Character} char - Spielbarer Sharky.
+   * @param {Enemy} enemy - Kollidierende Meereskreatur.
+   * @param {{contact: Object, interaction: Object}} result - Ergebnis der Paar-Auflösung.
    * @returns {void}
    */
   applySharkyCollision(char, enemy, result) {
-    if (char.contactCooldownSec > 0) { return; }
+    if (char.contactCooldownSec > 0 || enemy.isStunned()) { return; }
     char.contactCooldownSec = this.sharkyContactCooldown;
     enemy.contactCooldownSec = this.contactCooldownDuration;
-    let sharkyVfx = result.interaction.vfx;
-    if (sharkyVfx === "NONE") { sharkyVfx = "NORMAL_BUMP"; }
-    this.applySharkyReaction(char, result.interaction.statusOnA, result.contact);
-    this.spawnVfx(sharkyVfx, result.contact.midX, result.contact.midY);
-    this.triggerCollisionAudio(sharkyVfx, result.contact.midX);
+    let outcome = "NONE";
+    if (this.combatManager) { outcome = this.combatManager.handleSharkyContact(char, enemy); }
+    let vfx = result.interaction.vfx;
+    if (outcome === "DASH_RAM" || vfx === "NONE") { vfx = "NORMAL_BUMP"; }
+    if (outcome !== "DASH_RAM" && outcome !== "DEAD") {
+      this.applySharkyReaction(char, result.interaction.statusOnA, result.contact);
+    }
+    this.spawnVfx(vfx, result.contact.midX, result.contact.midY);
+    this.triggerCollisionAudio(vfx, result.contact.midX);
   }
 
   /**

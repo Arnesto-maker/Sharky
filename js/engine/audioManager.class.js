@@ -29,6 +29,7 @@ class AudioManager {
   soundPoolCursor = {};
   musicTrack = null;
   musicUnlocked = false;
+  audioCtx = null;
   boundIgnoreError = null;
 
   /**
@@ -303,5 +304,71 @@ class AudioManager {
     if (vol > 0 && track.paused !== false) {
       this.playAudioSafely(track);
     }
+  }
+
+  /**
+   * Liefert oder initialisiert einen geteilten Web-Audio-Kontext für deterministische SFX.
+   * @returns {AudioContext|null} Aktiver AudioContext oder null in Headless-Umgebungen.
+   */
+  ensureAudioContext() {
+    if (this.audioCtx) { return this.audioCtx; }
+    const Ctor = (typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext));
+    if (typeof Ctor !== "function") { return null; }
+    this.audioCtx = new Ctor();
+    return this.audioCtx;
+  }
+
+  /**
+   * Liefert deterministische Frequenz- und Dauerparameter für Kampf-, Markt- und Level-SFX.
+   * @param {string} kind - Klangschlüssel ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
+   * @returns {{f0: number, f1: number, dur: number, type: string}} Synthese-Deskriptor.
+   */
+  getSynthSpec(kind) {
+    if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
+    if (kind === "shoot") { return { f0: 520, f1: 780, dur: 0.12, type: "sine" }; }
+    if (kind === "eat") { return { f0: 280, f1: 560, dur: 0.14, type: "sine" }; }
+    if (kind === "levelUp") { return { f0: 440, f1: 880, dur: 0.32, type: "triangle" }; }
+    if (kind === "bubblePop") { return { f0: 660, f1: 140, dur: 0.14, type: "sine" }; }
+    if (kind === "buy") { return { f0: 587, f1: 880, dur: 0.16, type: "sine" }; }
+    return { f0: 494, f1: 740, dur: 0.18, type: "triangle" };
+  }
+
+  /**
+   * Synthetisiert deterministische Web-Audio-SFX ohne Zufallscode unter Beachtung der SFX-Lautstärke.
+   * @param {string} kind - Klangschlüssel ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
+   * @returns {boolean} True wenn ein Ton synthetisiert wurde.
+   */
+  playSynthTone(kind) {
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0) { return false; }
+    const ctx = this.ensureAudioContext();
+    if (!ctx) { return false; }
+    const spec = this.getSynthSpec(kind);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    this.scheduleSynthEnvelope(ctx, osc, gain, spec, vol);
+    return true;
+  }
+
+  /**
+   * Konfiguriert Oszillator-Sweep und Hüllkurve deterministisch auf dem geteilten AudioContext.
+   * @param {AudioContext} ctx - Aktiver AudioContext.
+   * @param {OscillatorNode} osc - Oszillator-Knoten.
+   * @param {GainNode} gain - Gain-Knoten.
+   * @param {{f0: number, f1: number, dur: number, type: string}} spec - Klang-Parameter.
+   * @param {number} vol - Effektive SFX-Lautstärke in [0, 1].
+   * @returns {void}
+   */
+  scheduleSynthEnvelope(ctx, osc, gain, spec, vol) {
+    const t = ctx.currentTime;
+    osc.type = spec.type;
+    osc.frequency.setValueAtTime(spec.f0, t);
+    osc.frequency.exponentialRampToValueAtTime(spec.f1, t + spec.dur);
+    gain.gain.setValueAtTime(vol * 0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + spec.dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + spec.dur);
   }
 }

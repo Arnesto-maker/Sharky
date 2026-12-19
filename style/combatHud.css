@@ -1,0 +1,399 @@
+:root {
+  --modal-backdrop: rgba(6, 20, 36, 0.72);
+  --modal-bg-navy: #062343;
+  --modal-row-navy: #0B315A;
+  --modal-border-cyan: #62B8E8;
+  --modal-gold-cta: #FFE36E;
+  --modal-gold-ink: #062343;
+  --modal-text-white: #FFFFFF;
+  --modal-royal-blue: #2568D8;
+  --modal-ice-track: #BCE8FF;
+  --modal-crimson-lock: #912735;
+  --modal-poison-green: #38C96B;
+}
+
+.hud-top-right {
+  position: absolute;
+  top: clamp(0.8rem, 2.2vh, 1.8rem);
+  right: clamp(0.8rem, 2vw, 1.8rem);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hud-trigger-btn,
+.market-btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-trigger-btn {
+  padding: 0.45rem 0.95rem;
+  border-radius: 12px;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: rgba(6, 35, 67, 0.85);
+  color: var(--modal-text-white);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.hud-trigger-btn--skill,
+.market-btn--gold {
+  border-color: var(--modal-text-white);
+  background-color: var(--modal-gold-cta);
+  color: var(--modal-gold-ink);
+}
+
+.hud-level-badge,
+.hud-armour-val {
+  border-radius: 10px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-level-badge {
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--modal-gold-cta);
+  background-color: rgba(6, 35, 67, 0.88);
+  color: var(--modal-gold-cta);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.hud-armour-val {
+  padding: 0.25rem 0.65rem;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: rgba(37, 104, 216, 0.78);
+  color: var(--modal-text-white);
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+}
+
+.hud-stamina--low {
+  border-color: var(--modal-crimson-lock);
+  box-shadow: 0 0 12px rgba(145, 39, 53, 0.9);
+}
+
+.hud-bottom-cluster {
+  position: absolute;
+  bottom: clamp(0.6rem, 1.8vh, 1.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  padding: 0.45rem 0.7rem;
+  border-radius: 14px;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: rgba(6, 35, 67, 0.78);
+  opacity: 0.75;
+  transition: opacity 180ms ease;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.55rem, 1.1vw, 0.9rem);
+}
+
+.hud-skill-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hud-skill-tile,
+.hud-touch-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--modal-border-cyan);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-skill-tile {
+  width: clamp(54px, 4.4vw, 66px);
+  height: clamp(54px, 4.4vw, 66px);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, #16508a, #0b315a);
+  box-shadow: 0 0 12px rgba(98, 184, 232, 0.35);
+}
+
+.hud-skill-tile--cooling {
+  border-color: rgba(98, 184, 232, 0.55);
+  box-shadow: none;
+}
+
+.hud-skill-tile--mode-poison {
+  border-color: var(--modal-poison-green);
+  box-shadow: 0 0 12px rgba(56, 201, 107, 0.55);
+}
+
+.hud-skill-tile--mode-deathly {
+  border-color: var(--modal-gold-cta);
+  box-shadow: 0 0 12px rgba(255, 227, 110, 0.6);
+}
+
+.hud-skill-tile--mode-deathly .hud-skill-icon,
+.hud-skill-tile--mode-deathly .hud-touch-icon {
+  filter: brightness(1.15) sepia(0.85) saturate(3.2) drop-shadow(0 0 6px #FFE36E);
+}
+
+.hud-skill-icon,
+.hud-touch-icon {
+  position: relative;
+  z-index: 2;
+  object-fit: contain;
+  display: flex;
+}
+
+.hud-skill-icon {
+  width: 78%;
+  height: 78%;
+  filter: brightness(1.08);
+}
+
+.hud-touch-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.hud-skill-tile--cooling .hud-skill-icon,
+.hud-skill-tile--cooling .hud-touch-icon {
+  filter: brightness(0.86) saturate(0.9);
+}
+
+.hud-skill-veil,
+.hud-skill-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0%;
+  pointer-events: none;
+  display: flex;
+}
+
+.hud-skill-veil {
+  top: 0;
+  z-index: 3;
+  background-color: rgba(4, 16, 30, 0.58);
+}
+
+.hud-skill-fill {
+  bottom: 0;
+  z-index: 1;
+  opacity: 0;
+  background: linear-gradient(to top, rgba(98, 184, 232, 0.42), rgba(188, 232, 255, 0.78));
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.hud-skill-tile--cooling .hud-skill-fill {
+  opacity: 1;
+}
+
+.hud-skill-key {
+  min-width: 30px;
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  border: 1px solid rgba(98, 184, 232, 0.65);
+  background-color: rgba(6, 35, 67, 0.92);
+  color: var(--modal-gold-cta);
+  font-size: 1rem;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-touch-skills {
+  position: absolute;
+  right: clamp(0.75rem, 2vw, 1.4rem);
+  bottom: clamp(0.75rem, 2vh, 1.4rem);
+  z-index: 25;
+  opacity: 0.75;
+  transition: opacity 180ms ease;
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.hud-touch-row,
+.skill-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hud-touch-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background-color: rgba(6, 35, 67, 0.86);
+}
+
+.hud-touch-btn--primary {
+  width: 70px;
+  height: 70px;
+  border-color: var(--modal-text-white);
+  background-color: rgba(37, 104, 216, 0.88);
+}
+
+.hud-cluster--faded {
+  opacity: 0.3;
+}
+
+.combat-modal-card {
+  width: min(94%, 720px);
+  max-width: 1920px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: clamp(1rem, 2.4vw, 1.85rem);
+  border-radius: 12px;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: var(--modal-bg-navy);
+  box-shadow: 0 18px 42px rgba(2, 10, 22, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.8rem, 1.7vw, 1.2rem);
+}
+
+.modal-wallet-bar,
+.modal-offer-row {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: var(--modal-row-navy);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.modal-offer-row {
+  border-color: rgba(98, 184, 232, 0.45);
+}
+
+.modal-wallet-item {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: var(--modal-text-white);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.modal-wallet-item--bottle {
+  color: var(--modal-poison-green);
+}
+
+.modal-armor-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.modal-armor-track {
+  width: 140px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: var(--modal-ice-track);
+  border: 2px solid var(--modal-border-cyan);
+  overflow: hidden;
+  display: flex;
+}
+
+.modal-armor-fill {
+  width: 0%;
+  height: 100%;
+  background-color: var(--modal-royal-blue);
+  display: flex;
+}
+
+.modal-offer-list {
+  width: 100%;
+  max-height: 48dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.modal-offer-label {
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  color: var(--modal-text-white);
+  display: flex;
+  align-items: center;
+}
+
+.modal-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.market-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  border: 2px solid var(--modal-ice-track);
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+}
+
+.market-btn--blue,
+.market-btn--locked {
+  color: var(--modal-text-white);
+}
+
+.market-btn--blue {
+  background-color: var(--modal-royal-blue);
+}
+
+.market-btn--locked {
+  background-color: var(--modal-crimson-lock);
+  cursor: not-allowed;
+}
+
+.skill-pip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--modal-border-cyan);
+  background-color: var(--modal-ice-track);
+  display: flex;
+}
+
+.skill-pip--on {
+  background-color: var(--modal-royal-blue);
+  border-color: var(--modal-text-white);
+}
+
+.modal-status-msg {
+  min-height: 1.4rem;
+  font-size: clamp(1rem, 1.45vw, 1.15rem);
+  color: var(--modal-gold-cta);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-trigger-btn:focus-visible,
+.hud-skill-tile:focus-visible,
+.hud-touch-btn:focus-visible,
+.market-btn:focus-visible {
+  outline: 2px solid var(--modal-gold-cta);
+  outline-offset: 3px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hud-bottom-cluster { display: none; }
+  .hud-touch-skills { display: flex; }
+}

@@ -28,9 +28,22 @@ class GameEngine {
     this.hapticManager = new HapticManager();
     this.hud = new PlayerHud();
     this.collisionManager = new CollisionManager(2, this.hud, this.audioManager, this.hapticManager);
+    this.combatManager = new CombatManager(this.world, this.hud, this.audioManager, this.hapticManager);
     this.creatureMatrix = new CreatureCollisionMatrix();
-    this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager, this.hapticManager);
+    this.creatureStatus = new CreatureStatusSystem(this.creatureMatrix, this.audioManager, this.hapticManager, this.combatManager);
+    this.combatManager.creatureStatus = this.creatureStatus;
+    this.initPopups();
+  }
+
+  /**
+   * Initialisiert komponierte Pause-, Markt-, Skill- und Debug-UI-Komponenten.
+   * @returns {void}
+   */
+  initPopups() {
     this.pausePopup = new PausePopup(this);
+    this.marketPopup = new MarketPopup(this);
+    this.skillPopup = new SkillUpgradePopup(this);
+    this.debugPanel = new DebugPanel(this);
     this.wasInSunbeam = false;
   }
 
@@ -173,6 +186,7 @@ class GameEngine {
     this.updateEnemiesAndParticles(dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
     this.hapticManager.updateKick(dtSec);
+    if (this.debugPanel) { this.debugPanel.syncTelemetry(); }
   }
 
   /**
@@ -187,6 +201,8 @@ class GameEngine {
     if (this.creatureStatus.stepSharkyCollisions(this.world.character, enemies, dtSec) > 0) {
       this.resolveBarrierCollisions(this.world.character);
     }
+    this.combatManager.stepCombat(this.world.character, this.controller, dtSec, this.simTimeMs);
+    this.hud.updateProximityFade(this.world.character, enemies, this.combatManager.corpses, this.world.character.cameraX);
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
   }
 
@@ -322,8 +338,10 @@ class GameEngine {
     this.drawVisibleBarriers(camX);
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
     this.world.spawner.drawEnemies(this.ctx, camX, alpha);
+    this.combatManager.drawCombatLayer(this.ctx, camX, alpha);
     char.drawInterpolated(this.ctx, alpha);
     this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha, char);
+    if (this.debugPanel) { this.debugPanel.drawHitboxOverlay(this.ctx); }
     this.ctx.restore();
   }
 }

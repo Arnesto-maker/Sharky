@@ -8,6 +8,8 @@
     <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
     <link rel="stylesheet" href="style/style.css" />
     <link rel="stylesheet" href="style/overlay.css" />
+    <link rel="stylesheet" href="style/combatHud.css" />
+    <link rel="stylesheet" href="style/debugHud.css" />
   </head>
   <body onload="initGame()">
     <a class="skip-link" href="#game-canvas">Skip to game area</a>
@@ -29,7 +31,7 @@
             </div>
             <div class="hud-bar-row">
               <span class="hud-bar-badge hud-exp-label" aria-hidden="true">exp</span>
-              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45">
+              <div id="hud-exp-bar" class="hud-css-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div id="hud-exp-fill" class="hud-css-fill hud-css-fill--exp"></div>
               </div>
             </div>
@@ -46,9 +48,123 @@
             <div id="hud-armour-slot" class="hud-slot hud-slot--armour" aria-label="Armour">
               <img class="hud-slot-icon hud-slot-icon--armour" src="assets/sharkie/sharky_bubble_armor/bubble_armor_idle_01.png" alt="Armour" />
             </div>
+            <span id="hud-armour-value" class="hud-armour-val" aria-label="Bubble Armor points">50/50</span>
+            <span id="hud-level-badge" class="hud-level-badge" aria-label="Player level">LVL 1</span>
           </div>
           <p id="hud-pause-hint" class="hud-pause-hint">Press Tab to pause</p>
           <p id="hud-buy-hint" class="hud-buy-hint d-none" role="status" aria-live="polite">Press B to buy.</p>
+        </section>
+        <div class="hud-top-right" aria-label="Combat menu triggers">
+          <button type="button" id="hud-skill-badge-btn" class="hud-trigger-btn hud-trigger-btn--skill d-none" aria-label="Open skill upgrades" onclick="toggleSkillOverlay()">+1 SKILL!</button>
+          <button type="button" id="hud-market-btn" class="hud-trigger-btn" aria-label="Open market" onclick="toggleMarketOverlay()">MARKET [B]</button>
+        </div>
+        <aside id="debug-top-anchor" class="debug-top-anchor" aria-label="Debug instruments and parameters">
+          <button type="button" id="debug-toggle-btn" class="debug-toggle-btn" aria-expanded="false" aria-controls="debug-drawer" onclick="toggleDebugPanel()">DEBUG [F9]</button>
+          <div id="debug-drawer" class="debug-drawer d-none">
+            <div class="debug-metrics">
+              <span id="dbg-anim" class="debug-pill debug-pill--accent">ANIM: idle</span>
+              <span id="dbg-pos" class="debug-pill">POS: 240,430</span>
+              <span id="dbg-hp" class="debug-pill">HP: 100/100</span>
+              <span id="dbg-armor" class="debug-pill">ARMOR: 50/50</span>
+              <span id="dbg-stamina" class="debug-pill">STAM: 100%</span>
+              <span id="dbg-level" class="debug-pill">LVL 1 | EXP 0 | SP 0</span>
+              <span id="dbg-mode" class="debug-pill">MODE: STUN (AMMO 0)</span>
+              <span id="dbg-wallet" class="debug-pill">C:0 B:0</span>
+              <span id="dbg-entities" class="debug-pill">EN:0 STUN:0 DEAD:0 PRJ:0</span>
+              <span id="dbg-cds" class="debug-pill">CD Q:0.0 E:0.0 SPC:0.0</span>
+            </div>
+            <div class="debug-actions">
+              <button type="button" class="debug-btn" onclick="runDebugAction('armorFull')">ARMOR 50</button>
+              <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('armorZero')">ARMOR 0</button>
+              <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('hit20')">HIT -20</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('healFull')">HEAL FULL</button>
+              <button type="button" id="dbg-btn-god" class="debug-btn" onclick="runDebugAction('toggleGod')">GOD: OFF</button>
+              <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('addExp')">+100 EXP</button>
+              <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('addLevel')">+1 LVL</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('addCoins')">+10 COINS</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('addBottles')">+5 BOTTLES</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('addAmmo')">+3 AMMO</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('unlockModes')">ALL MODES</button>
+              <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('stunNear')">STUN NEAR</button>
+              <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('spawnCorpse')">SLAP KILL</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('resetCd')">RESET CD</button>
+              <button type="button" id="dbg-btn-hitbox" class="debug-btn" onclick="runDebugAction('toggleHitbox')">HITBOX: OFF</button>
+              <button type="button" class="debug-btn" onclick="runDebugAction('resetPos')">RESET POS</button>
+            </div>
+          </div>
+        </aside>
+        <div id="hud-bottom-cluster" class="hud-bottom-cluster" aria-label="Active combat skills">
+          <div class="hud-skill-slot">
+            <button type="button" id="hud-skill-dash" class="hud-skill-tile" aria-label="Dash" onclick="triggerHudSkillAction('dash')">
+              <img class="hud-skill-icon" src="assets/hud/icons/skills/dash.png" alt="" />
+              <span id="hud-veil-dash" class="hud-skill-veil" aria-hidden="true"></span>
+              <span id="hud-fill-dash" class="hud-skill-fill" aria-hidden="true"></span>
+            </button>
+            <span class="hud-skill-key">Q</span>
+          </div>
+          <div class="hud-skill-slot">
+            <button type="button" id="hud-skill-range" class="hud-skill-tile" aria-label="Range attack" onclick="triggerHudSkillAction('range')">
+              <img class="hud-skill-icon" src="assets/hud/icons/skills/range.png" alt="" />
+              <span id="hud-veil-range" class="hud-skill-veil" aria-hidden="true"></span>
+              <span id="hud-fill-range" class="hud-skill-fill" aria-hidden="true"></span>
+            </button>
+            <span class="hud-skill-key">E</span>
+          </div>
+          <div class="hud-skill-slot">
+            <button type="button" id="hud-skill-mode" class="hud-skill-tile hud-skill-tile--mode-stun" aria-label="Switch projectile type: STUN" onclick="triggerHudSkillAction('cycleMode')">
+              <img id="hud-mode-icon" class="hud-skill-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+            </button>
+            <span class="hud-skill-key">SHIFT</span>
+          </div>
+          <div class="hud-skill-slot">
+            <button type="button" id="hud-skill-slap" class="hud-skill-tile" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')">
+              <img class="hud-skill-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" />
+              <span id="hud-veil-slap" class="hud-skill-veil" aria-hidden="true"></span>
+              <span id="hud-fill-slap" class="hud-skill-fill" aria-hidden="true"></span>
+            </button>
+            <span class="hud-skill-key">SPACE</span>
+          </div>
+        </div>
+        <div id="hud-touch-skills" class="hud-touch-skills" aria-label="Touch skill controls">
+          <div class="hud-touch-row">
+            <button type="button" id="hud-touch-mode" class="hud-touch-btn hud-skill-tile--mode-stun" aria-label="Switch projectile type: STUN" onclick="triggerHudSkillAction('cycleMode')"><img id="hud-touch-mode-icon" class="hud-touch-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" /></button>
+            <button type="button" id="hud-touch-range" class="hud-touch-btn" aria-label="Range attack" onclick="triggerHudSkillAction('range')"><img class="hud-touch-icon" src="assets/hud/icons/skills/range.png" alt="" /><span id="hud-touch-veil-range" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-range" class="hud-skill-fill" aria-hidden="true"></span></button>
+          </div>
+          <div class="hud-touch-row">
+            <button type="button" id="hud-touch-dash" class="hud-touch-btn" aria-label="Dash" onclick="triggerHudSkillAction('dash')"><img class="hud-touch-icon" src="assets/hud/icons/skills/dash.png" alt="" /><span id="hud-touch-veil-dash" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-dash" class="hud-skill-fill" aria-hidden="true"></span></button>
+            <button type="button" id="hud-touch-slap" class="hud-touch-btn hud-touch-btn--primary" aria-label="Fin slap" onclick="triggerHudSkillAction('finSlap')"><img class="hud-touch-icon" src="assets/hud/icons/skills/fin-slap.png" alt="" /><span id="hud-touch-veil-slap" class="hud-skill-veil" aria-hidden="true"></span><span id="hud-touch-fill-slap" class="hud-skill-fill" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <section id="ingame-market-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="market-frame-title" onclick="handleMarketBackdropClick(event)">
+          <div class="combat-modal-card" onclick="stopPauseCardEvent(event)">
+            <h2 id="market-frame-title" class="ingame-frame-title">MARKET</h2>
+            <div class="modal-wallet-bar">
+              <span id="market-coins-readout" class="modal-wallet-item">COINS: 0</span>
+              <span id="market-bottles-readout" class="modal-wallet-item modal-wallet-item--bottle">BOTTLES: 0</span>
+              <div class="modal-armor-wrap">
+                <span id="market-armor-readout" class="modal-wallet-item">ARMOR: 0/50</span>
+                <div id="market-armor-track" class="modal-armor-track" role="progressbar" aria-label="Bubble Armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div id="market-armor-fill" class="modal-armor-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div id="market-offer-list" class="modal-offer-list"></div>
+            <p id="market-status-msg" class="modal-status-msg" role="status" aria-live="polite"></p>
+            <button type="button" id="market-continue-btn" class="ingame-frame-continue" onclick="closeMarketOverlay()">TAP / B / CLICK = CONTINUE</button>
+          </div>
+        </section>
+        <section id="ingame-skill-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="skill-frame-title" onclick="handleSkillBackdropClick(event)">
+          <div class="combat-modal-card" onclick="stopPauseCardEvent(event)">
+            <h2 id="skill-frame-title" class="ingame-frame-title">SKILL UPGRADE</h2>
+            <div class="modal-wallet-bar">
+              <span id="skill-level-readout" class="modal-wallet-item">LEVEL: 1</span>
+              <span id="skill-points-readout" class="modal-wallet-item">SKILL POINTS: 0</span>
+              <span id="skill-spent-readout" class="modal-wallet-item">SPENT: 0/4</span>
+            </div>
+            <div id="skill-upgrade-list" class="modal-offer-list"></div>
+            <p id="skill-status-msg" class="modal-status-msg" role="status" aria-live="polite"></p>
+            <button type="button" id="skill-continue-btn" class="ingame-frame-continue" onclick="closeSkillOverlay()">TAP / U / CLICK = CONTINUE</button>
+          </div>
         </section>
         <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
           <div class="ingame-frame-card" onclick="stopPauseCardEvent(event)">
@@ -99,6 +215,8 @@
     </div>
     <script src="js/core/drawableObject.class.js"></script>
     <script src="js/core/movableObject.class.js"></script>
+    <script src="js/engine/combatConfig.class.js"></script>
+    <script src="js/core/projectile.class.js"></script>
     <script src="js/core/baseOverlayPopup.class.js"></script>
     <script src="js/world/flowField.class.js"></script>
     <script src="js/world/background.class.js"></script>
@@ -113,13 +231,18 @@
     <script src="js/items/bottle.class.js"></script>
     <script src="js/items/itemLayoutBuilder.class.js"></script>
     <script src="js/player/characterAnimations.class.js"></script>
+    <script src="js/player/bubbleArmorEffect.class.js"></script>
     <script src="js/player/characterHealth.class.js"></script>
     <script src="js/player/character.class.js"></script>
     <script src="js/enemy/enemy.class.js"></script>
+    <script src="js/enemy/edibleCorpse.class.js"></script>
     <script src="js/enemy/jellyFish.class.js"></script>
     <script src="js/enemy/pufferFish.class.js"></script>
     <script src="js/hud/playerHud.class.js"></script>
     <script src="js/hud/pausePopup.class.js"></script>
+    <script src="js/hud/marketPopup.class.js"></script>
+    <script src="js/hud/skillUpgradePopup.class.js"></script>
+    <script src="js/hud/debugPanel.class.js"></script>
     <script src="js/input/controller.class.js"></script>
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>
@@ -129,11 +252,14 @@
     <script src="js/engine/creatureVfxRenderer.class.js"></script>
     <script src="js/engine/creatureStatusSystem.class.js"></script>
     <script src="js/engine/collisionManager.class.js"></script>
+    <script src="js/engine/corpseLevelingSystem.class.js"></script>
+    <script src="js/engine/combatManager.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/template.js"></script>
     <script src="js/appFunctions/data.js"></script>
     <script src="js/appFunctions/render.js"></script>
     <script src="js/appFunctions/ui.js"></script>
+    <script src="js/appFunctions/uiLogic.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

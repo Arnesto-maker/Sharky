@@ -257,12 +257,10 @@ const trapPauseFocusDom = (event) => {
 const handlePauseOverlayKey = (event) => {
   const popup = getActivePausePopup();
   if (!popup) { return false; }
+  if (!popup.isOpen && typeof handleCombatModalKey === "function" && handleCombatModalKey(event)) { return true; }
   const action = popup.resolveKeyAction(event.code, isSwitchElementFocusedDom());
   if (action === "none") { return false; }
-  if (action === "block" && event.code === "Tab") {
-    trapPauseFocusDom(event);
-    return true;
-  }
+  if (action === "block" && event.code === "Tab") { trapPauseFocusDom(event); return true; }
   if (action !== "block") { event.preventDefault(); }
   popup.applyKeyAction(action);
   return true;

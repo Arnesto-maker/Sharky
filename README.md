@@ -14,27 +14,26 @@
 </div>
 
 > [!NOTE]
-> **Current Stage (Work in Progress):** **Sharky** is currently an early playable preview. Right now, you can swim freely through a living coral reef with a looping tropical Light Mode soundtrack, collect wave-patterned coins and poison bottles with live HUD updates, hear and feel distinct reef-rock bounce and sandy seabed brush effects, physically collide with patrolling jellyfish and pufferfish with 3 dedicated Sharky collision reactions (normal recoil + water shockwave, electric shock stun, and visual poison splash—without HP damage yet), watch marine creatures physically collide with one another and bounce off reef barriers, and use the in-game pause menu with Music, SFX, and Fullscreen controls. Player combat attacks, HP damage, shop purchasing, World 2, bosses, and savegame progression are coming in upcoming updates.
+> **Current Stage (Playable Combat & Progression Preview):** **Sharky** now features the complete core underwater combat, stamina, Bubble Armor, leveling (Levels 1–10), Market (`[B]`), and Skill Upgrade (`[U]`) systems—paired with a 5-step combat loop (`Projectile Stun` → `Enemy Stun` → `Fin Slap [Space]` → `Enemy Death` → `Passive Eat`), animated Bubble Armor shield effects, an icon-only bottom skill bar with dark-to-bright cooldown loading and a live `SHIFT` projectile changer, and a collapsible top Debug UI (`[F9]`) for live parameter & hitbox inspection. Boss encounters, World 2, and persistent savegames are planned for upcoming milestones.
 
 ---
 
 ## 🌊 Current Stage
 
-Dive into a bright, sunlit reef and guide **Sharky** through clear tropical waters accompanied by a looping tropical soundtrack. Even at this stage, the ocean feels alive—sunbeams shimmer from above, ocean currents drift across the reef, sea plants sway along the sandy floor, collectible coins and glowing poison bottles drift through the water, reef bounces and sand puffs respond with tactile audio and motion feedback, Sharky dozes off when resting, and patrolling jellyfish and pufferfish physically bounce off one another and reef barriers with animated electric/poison effects and matching underwater collision SFX.
+Dive into a bright, sunlit reef and guide **Sharky** through living tropical waters with a looping Light Mode soundtrack, shifting currents, swaying floor flora, collectible coins and poison bottles, interactive jellyfish and pufferfish, and full underwater combat. Stun patrolling sea creatures with bubble projectiles (`E`) or hydrodynamic dashes (`Q`), shatter them with a Fin Slap (`Space`) featuring Meshy water-impact VFX and knockback, watch their native death animations play out, and swim through defeated enemies to passively eat them for HP, EXP, and Stamina—leveling up with golden shockwaves, unlocking `POISON` and `DEATHLY` projectiles, buying upgrades in the Market (`B`), and specializing Sharky's abilities in the Skill Upgrade menu (`U`).
 
 ---
 
 ## ✨ What's Currently in the World
 
-- 🦈 **Fluid Swimming, Dashing, Creature Collisions & 15 Animation States:** Glide freely in every direction, dart forward with a quick dash, weave through rock tunnels and reef boulders with directional collision feedback, physically rebound off marine creatures with 3 exclusive collision animations (`hurtNormal` + water shockwave VFX, `hurtElectricShock` + stun jitter, and `hurtPoisoned` + toxic splash—non-damaging preview), and watch Sharky drift into a sleepy snoring idle when resting.
-- 🎵 **Tropical Reef Soundtrack & Material SFX:** Looping sunlit coral-reef background music paired with pooled underwater sound effects for coin and poison-bottle pickups, elastic reef-rock barrier bounces, soft sandy seabed brushes, and viewport-gated creature collision SFX (elastic bump, electric spark, and toxic poison splash).
-- 🪙 **Collectible Coins & Poison Bottles:** Spinning golden coins arranged in smooth waves through open water and glowing poison bottles resting in the sand or bobbing gently in the currents—collect them on contact with instant HUD updates and pickup chimes.
-- 📊 **Live Player HUD:** Top-left status display featuring Health, Stamina, and EXP bars, live Coin and Poison counters, the Bubble Armor icon, the `Press Tab to pause` hint, and a blinking `Press B to buy.` hint once enough coins are collected *(shop purchasing coming soon)*.
-- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Tab` to pause the simulation and adjust persistent **Music** and **SFX** volume faders live, toggle **Music** and **SFX** via smooth animated pill switches, or switch **Fullscreen** mode on and off.
-- 🪼 **Interactive Jellyfish & Pufferfish (Creature Collision Matrix):** Regular and electric jellyfish plus solo toxic pufferfish and a swimming pufferfish school share the reef with elastic 2D momentum collisions, elastic Circle-vs-AABB barrier bounces with patrol reversal, and symmetric `NORMAL` / `ELECTRO` / `POISON` interactions—keeping `NORMAL ↔ NORMAL` creature bumps purely mechanical while triggering `ELECTRO_STUN` shock-jitter with animated cyan lightning sprites, `POISON_DOT` with animated green toxic bubble-splash sprites, and viewport-gated collision SFX *(HP damage and player combat coming soon)*.
-- 🌿 **Swaying Sea Floor & Reef Flora:** Vibrant kelp, seagrass, sea fans, and anemones sway naturally with the water along the sandy seabed.
-- ☀️ **Sunlit Reef Atmosphere & Ocean Currents:** Warm rays of sunlight, shifting currents, calmer pockets behind rocks, floating sea particles, rising bubbles, sand puffs, and surface ripples.
-- 📱 **Desktop & Touch Friendly:** Playable on desktop screens as well as tablets and phones in landscape view, complete with a custom Sharky browser favicon.
+- ⚔️ **5-Step Combat Loop & Stamina System:** Execute `Projectile Stun (E)` → `Enemy Stun` (frozen swim + Meshy golden-cyan dizzy halo, no retaliation on contact) → `Fin Slap (Space)` (directional Meshy water-slash VFX + knockback) → `Enemy Death` (animated native jellyfish & pufferfish death sprites) → `Passive Eat` (`+HP`, `+EXP`, `+20% Stamina` after death phase). Includes stamina costs, 1.5s idle regen scaling, 0.5s post-hit i-frames, and Dash-Ramming (`Q`) against non-spiked enemies.
+- 🛡️ **Animated Bubble Armor (`idle`, `hit`, `pop`):** 100% damage absorption shield rendered directly around Sharky using 1:1 hardware-baked sprites (`815×1000` aligned) with damped collision jitter on hit and a pop animation + synthesized `bubblePop` SFX at `0`.
+- 📈 **Leveling (1–10), Market (`[B]`) & Skill Upgrades (`[U]`):** Earn EXP from defeated enemies to level up with an enemy-repelling `"LEVEL UP!"` shockwave, unlock `POISON` (Lvl 5, `+3` ammo) and `DEATHLY` (Lvl 8) projectiles, spend coins & poison bottles in the Market (`[B]`), and invest 4 earned Skill Points (Lvl 3/5/7/9) into Dash Range, Stun Duration, or Fin Slap Boss Damage (`[U]`).
+- 🎯 **Icon-Only Action Bar & `SHIFT` Projectile Changer:** Bottom HUD cluster with proximity fade (`0.75 → 0.30`), square skill tiles (`Q`, `E`, `SHIFT`, `SPACE`), smooth dark-to-bright cooldown fill sweeps (zero cluttering countdown text), and a live projectile icon switcher (`STUN` cyan bubble → `POISON` green bubble → `DEATHLY` golden bubble) on desktop and touch.
+- 🧪 **Collapsible Top Debug UI (`[F9]`):** Compact `DEBUG [F9]` toggle at top-center expanding into live telemetry (`ANIM`, `POS`, `HP`, `ARMOR`, `STAM`, `LVL/EXP/SP`, `MODE/AMMO`, `COINS/BOTTLES`, entity counts, cooldowns), instant parameter/combat-chain controls (`ARMOR`, `HIT -20`, `GOD MODE`, `ALL MODES`, `STUN NEAR`, `SLAP KILL`), and a live canvas Hitbox/Radius overlay.
+- 🦈 **Fluid Swimming, 16 Animation States & Creature Collision Matrix:** 129 cached Sharky sprites (including `eat`, `finSlap`, `bubbleTrap`, `hurtNormal`, `hurtElectricShock`, `hurtPoisoned`, `longIdle`, and terminal deaths), elastic 2D creature-vs-creature & barrier collisions, and deterministic Web-Audio synth + pooled underwater SFX.
+- ⏸️ **In-Game Pause Menu, Audio & Fullscreen:** Press `Tab` to pause and adjust persistent **Music** and **SFX** volume faders, animated pill switches, and **Fullscreen** mode.
+- 🌿 **Sunlit Reef Atmosphere & Mobile Landscape Support:** Swaying reef flora, shimmering sunbeams, underwater flow currents, wave-patterned collectibles, custom Sharky favicon, and responsive desktop/touch controls.
 
 ---
 
@@ -43,18 +42,23 @@ Dive into a bright, sunlit reef and guide **Sharky** through clear tropical wate
 | Input | Action |
 | :--- | :--- |
 | **`W` `A` `S` `D`** or **`Arrow Keys`** | Swim in any direction |
-| **`Space`** or **`Shift`** | Quick forward dash |
-| **`Mouse`** / **`Touch`** *(hold & drag)* | Steer freely in any direction |
-| **`Tab`** | Open pause menu (Music, SFX & Fullscreen) |
-| **`Enter`** / **`Esc`** | Resume game from pause menu |
+| **`Mouse`** / **`Touch`** *(hold & drag)* | 360° free steering |
+| **`Q`** | Hydrodynamic Dash (5% Stamina, stuns non-spiked enemies on ram) |
+| **`E`** | Fire active Range Projectile (`STUN` / `POISON` / `DEATHLY`) |
+| **`Shift`** *(or `1` / `2` / `3`)* | Switch active Projectile Type (cycles unlocked modes) |
+| **`Space`** | Fin Slap (2% Stamina, finishes stunned enemies) |
+| **`B`** | Open / close Market modal |
+| **`U`** | Open / close Skill Upgrade modal |
+| **`Tab`** | Open Pause menu (Music, SFX & Fullscreen) |
+| **`F9`** | Toggle Top Debug UI & Hitbox Inspector |
 
 ---
 
 ## 🧰 Stack & Architecture
 
-- **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD & keyboard focus-trapped Pause dialog)*
-- **Vanilla JavaScript** *(no external frameworks or dependencies)*
-- **Modular Dual-Layer Architecture (38 JS Modules, Grade `S`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/` with `CharacterHealth → Character`, `enemy/`, `hud/`, `input/`, `engine/` with dedicated `CollisionManager`, `CreatureCollisionMatrix`, `CreatureStatusSystem`, and `CreatureVfxRenderer`)
+- **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD, `display: flex/none`, `>= 16px`, keyboard focus-trapped modals)*
+- **Vanilla JavaScript** *(zero external frameworks or runtime dependencies)*
+- **Modular Dual-Layer Architecture (48 JS Modules, 4 CSS Files, 42 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`) and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
 
 ---
 
