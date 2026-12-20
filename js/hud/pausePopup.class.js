@@ -110,7 +110,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   syncAllControls() {
     if (typeof setSwitchVisualDom === "function") {
-      setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled);
+      setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled); setSwitchVisualDom("blood-vfx-toggle-btn", Boolean(appSettings.bloodVfxEnabled));
       setSwitchVisualDom("mouse-mode-toggle-btn", Boolean(appSettings.mouseModeEnabled)); setSwitchVisualDom("mouse-cursor-toggle-btn", Boolean(appSettings.mouseCursorEnabled));
     }
     if (typeof renderSliderValueDom === "function") {
@@ -138,6 +138,19 @@ class PausePopup extends BaseOverlayPopup {
    */
   toggleMouseCursor() {
     if (typeof setMouseCursorSetting === "function") { setMouseCursorSetting(!appSettings.mouseCursorEnabled); }
+    this.syncAllControls();
+  }
+
+  /**
+   * Toggles underwater Blood VFX (ON/OFF), clears active blood clouds when disabled, and syncs UI.
+   * @returns {void}
+   */
+  toggleBloodVfx() {
+    const next = !appSettings.bloodVfxEnabled;
+    if (typeof setBloodVfxSetting === "function") { setBloodVfxSetting(next); }
+    if (!next && this.engine && this.engine.world && this.engine.world.character && this.engine.world.character.eatMouthRenderer) {
+      this.engine.world.character.eatMouthRenderer.clearBloodClouds();
+    }
     this.syncAllControls();
   }
 

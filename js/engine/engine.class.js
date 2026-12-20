@@ -47,6 +47,7 @@ class GameEngine {
     this.skillPopup = new SkillUpgradePopup(this);
     this.hubPopup = new UnifiedHubPopup(this, this.marketPopup, this.skillPopup);
     this.bossHud = new BossHud();
+    this.targetArrowRenderer = new TargetArrowRenderer();
     this.debugPanel = new DebugPanel(this);
     this.wasInSunbeam = false;
   }
@@ -206,13 +207,14 @@ class GameEngine {
       this.resolveBarrierCollisions(this.world.character);
     }
     this.combatManager.stepCombat(this.world.character, this.controller, dtSec, this.simTimeMs);
+    this.world.spawner.stepLightModeRespawn(this.world.character, this.combatManager.corpses, dtSec);
     if (this.bossHud) { this.bossHud.update(dtSec); }
     this.hud.updateProximityFade(this.world.character, enemies, this.combatManager.corpses, this.world.character.cameraX);
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
   }
 
   /**
-   * Emits dash bubble trail and 14ms material haptic on fresh dash.
+   * Emits dash bubble trail, dash SFX, and 14ms material haptic on fresh dash.
    * @param {Character} char - Playable Sharkie instance.
    * @returns {void}
    */
@@ -224,6 +226,7 @@ class GameEngine {
     const cy = char.y + char.height * 0.52;
     this.world.particleSystem.spawnDashTrail(cx, cy, dirSign);
     this.triggerHapticEvent("dash", dirSign);
+    this.audioManager.playSfx("dash");
   }
 
   /**
@@ -256,6 +259,7 @@ class GameEngine {
     if (char.touchingSurface && this.triggerHapticEvent("surface", 1)) {
       this.world.particleSystem.spawnSurfaceRipple(cx, this.world.surfaceY);
     }
+    if (char.touchingSurface) { this.audioManager.playSurfaceSplash(this.simTimeMs); }
     if (char.touchingFloor && this.triggerHapticEvent("sand", 1)) {
       this.world.particleSystem.spawnSandCloud(cx, this.world.sandLineY);
     }
@@ -314,6 +318,7 @@ class GameEngine {
     this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());
     this.drawForegroundWorld(char, camX, alpha);
     this.ctx.restore();
+    this.targetArrowRenderer.drawTargetArrows(this.ctx, char, this.world.spawner, this.combatManager.corpses, camX, alpha, this.simTimeMs, this.isMotionReduced());
   }
 
   /**

@@ -17,6 +17,7 @@ class CombatConfig {
   static RANGE_POISON_STAMINA = 12;
   static RANGE_DEATHLY_STAMINA = 15;
   static MAX_LEVEL = 10;
+  static LIGHT_MODE_TARGET_LEVEL = 6.5;
   static EXP_THRESHOLDS = [0, 100, 250, 450, 750, 1150, 1650, 2250, 2950, 3800];
   static SKILL_POINT_LEVELS = [3, 5, 7, 9];
 
@@ -195,5 +196,27 @@ class CombatConfig {
     const span = Math.max(1, nextExp - startExp);
     const pct = ((totalExp - startExp) / span) * 100;
     return Math.max(0, Math.min(100, Math.round(pct)));
+  }
+
+  /**
+   * Computes cumulative EXP required to reach a fractional level such as 6.5 (1400 EXP).
+   * @param {number} targetLevel - Fractional or integer target level in [1, 10].
+   * @returns {number} Interpolated cumulative EXP threshold.
+   */
+  static getExpForFractionalLevel(targetLevel) {
+    const clamped = Math.max(1, Math.min(CombatConfig.MAX_LEVEL, targetLevel));
+    const baseLvl = Math.floor(clamped);
+    if (baseLvl >= CombatConfig.MAX_LEVEL) { return CombatConfig.EXP_THRESHOLDS[CombatConfig.MAX_LEVEL - 1]; }
+    const startExp = CombatConfig.EXP_THRESHOLDS[baseLvl - 1];
+    const nextExp = CombatConfig.EXP_THRESHOLDS[baseLvl];
+    return Math.round(startExp + (nextExp - startExp) * (clamped - baseLvl));
+  }
+
+  /**
+   * Returns the cumulative reachable EXP cap for Light Mode enemy reinforcements (level 6.5 = 1400 EXP).
+   * @returns {number} Target reachable EXP cap for Light Mode.
+   */
+  static getLightModeExpCap() {
+    return CombatConfig.getExpForFractionalLevel(CombatConfig.LIGHT_MODE_TARGET_LEVEL);
   }
 }

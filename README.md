@@ -26,7 +26,10 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 
 ## ✨ What's Currently in the World
 
-- 🦈 **5-Stage Sharky Evolution (Levels 1–10):** Morph across *Reef* (Lvl 1), *Mako* (Lvl 3), *Otodus* (Lvl 5), *Angustidens* (Lvl 7), and *Megalodon* (Lvl 10) with glowing metamorphosis VFX, 12-frame Cosine Swim & Pectoral-Fin animation, 8-frame Idle, 8-frame Meshy Fin-Slap, and phase-preserving `DrawableObject.playAnimation`.
+- 🦈 **5-Stage Sharky Evolution (Levels 1–10):** Morph across *Reef* (Lvl 1), *Mako* (Lvl 3), *Otodus* (Lvl 5), *Angustidens* (Lvl 7), and *Megalodon* (Lvl 10) with glowing metamorphosis VFX, alpha-sealed predator eyes & skin-inpainted closing eyelids (`long-idle` / `dead`), 12-frame Cosine Swim & Pectoral-Fin animation, 8-frame Idle, snout-aligned 8-frame Meshy Fin-Slap, and phase-preserving `DrawableObject.playAnimation`.
+- 🩸 **3-Layer Enemy-in-Mouth Chewing & Underwater Blood VFX (`EatMouthRenderer`):** Displays the exact consumed jellyfish or pufferfish inside Sharky's jaws behind stage-matched upper-jaw & teeth PNG overlays across a `1.5×` extended double-crunch chew (`0.51 s`), paired with deterministic underwater crimson blood diffusion clouds (`1.12×` intensity, `1.89–2.90 s` duration, zero `Math.random()`), toggleable via a persistent **`Blood VFX`** switch in `Pause → AUDIO & DISPLAY`.
+- 🎯 **Light Mode Level 6.5 Respawn & Final-2 Target Arrows (`TargetArrowRenderer`):** Deterministically spawns offscreen barrier-safe reinforcements until `1,400 EXP` (Level `6.5`, auto-replenishing expired corpses) and pins pulsing crimson directional arrows to the viewport edge whenever 1–2 final enemies remain offscreen, hiding each arrow immediately once the target enters Sharky's frame.
+- 🔊 **23-Track Custom Underwater SFX Engine (`AudioCatalog` & `AudioManager`):** 23 registered sound effects (including 16 losslessly trimmed combat, dash, bite, fin-slap, bubble-shield, evolution, level-up, shop, UI, and ocean-breach SFX) with per-sound cooldowns, offscreen culling, and deterministic Web Audio fallbacks.
 - 🌌 **Subnautica Holo-Glass HUD (Desktop v6, Boss Armor & Mobile All-Icon v7):**
   - **Desktop v6:** 100% clear top-right ocean; 2 concentric SVG arcs (red heart + purple HP gradient, mint Stamina), integrated `[E]` projectile icon with bottom-left ammo badge & pulsing `SHIFT ( )` switcher, AAA-contrast inner-count Coin orb, vertical dark→bright fill Roman Stage (`I–X`) & Bubble-Armor orbs, icon-only `[[Trophy][Score]]`, and 3 Meshy icon menu orbs (`B`, `U`, `TAB`).
   - **Boss Dual-Layer HUD:** Centered `PREDATOR BOSS` bar with shimmering icy-cyan Bubble Armor layered over red HP + Ghost-Damage trail, plus a live decreasing `+15,000 ▼` bonus beside the millisecond timer.
@@ -63,7 +66,7 @@ Dive into a bright, sunlit reef and guide **Sharky** through living tropical wat
 
 - **HTML5** & **CSS3** *(WCAG 2.1 AA accessible HUD, `display: flex/none`, `>= 16px`, keyboard focus-trapped modals)*
 - **Vanilla JavaScript** *(zero external frameworks or runtime dependencies)*
-- **Modular Dual-Layer Architecture (53 JS Modules, 7 CSS Files, 47 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`), 100% English JSDoc (`871` blocks), and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
+- **Modular Dual-Layer Architecture (56 JS Modules, 7 CSS Files, 50 OOP Classes — Arnesto Grade `S`, `100.0 / 100.0`):** Strictly separated Arnesto Classic app layer (`template.js`, `data.js`, `render.js`, `ui.js`, `uiLogic.js`) paired with modular ES6 OOP game components (`core/`, `world/`, `items/`, `player/`, `enemy/`, `hud/`, `input/`, `engine/`), 100% English JSDoc, and 1:1 `OffscreenCanvas` sprite baking (`0` resampled draws on Frame 2).
 
 ---
 

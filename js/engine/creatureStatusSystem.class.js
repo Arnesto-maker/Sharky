@@ -201,12 +201,13 @@ class CreatureStatusSystem {
   }
 
   /**
-   * Fires the glowing metamorphosis burst when advancing an evolution tier (levels 3, 5, 7, 9).
+   * Fires the glowing metamorphosis burst and evolution SFX when advancing an evolution tier.
    * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   checkEvolutionMorphVfx(char) {
     if (!char.evolution || !char.evolution.consumeMorphTrigger()) { return; }
+    if (this.audioManager) { this.audioManager.playSfx("evolution"); }
     if (this.vfxPool.length >= this.maxVfx) { return; }
     const c = char.getCollisionCenter();
     this.vfxSequence += 1;

@@ -24,7 +24,7 @@ const setDefaultKeyBindingsTemplate = () => {
 const setDefaultSettingsTemplate = () => {
   let template;
   template = {
-    hapticsEnabled: true, cameraKickEnabled: true,
+    hapticsEnabled: true, cameraKickEnabled: true, bloodVfxEnabled: true,
     musicEnabled: true, musicVolume: 50,
     sfxEnabled: true, sfxVolume: 65,
     mouseModeEnabled: false, mouseCursorEnabled: true, mouseSensitivity: 100,

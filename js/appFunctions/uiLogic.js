@@ -172,3 +172,13 @@ const runDebugAction = (action) => {
     window.gameEngine.debugPanel.executeAction(action);
   }
 };
+
+/**
+ * Toggles underwater blood VFX during Sharky's eating animation via PausePopup.
+ * @returns {void}
+ */
+const toggleBloodVfxControl = () => {
+  if (window.gameEngine && window.gameEngine.pausePopup) {
+    window.gameEngine.pausePopup.toggleBloodVfx();
+  }
+};

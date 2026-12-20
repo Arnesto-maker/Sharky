@@ -36,6 +36,7 @@ const applyStoredSettings = (parsed) => {
   if (!parsed || typeof parsed !== "object") { return; }
   if (typeof parsed.hapticsEnabled === "boolean") { appSettings.hapticsEnabled = parsed.hapticsEnabled; }
   if (typeof parsed.cameraKickEnabled === "boolean") { appSettings.cameraKickEnabled = parsed.cameraKickEnabled; }
+  if (typeof parsed.bloodVfxEnabled === "boolean") { appSettings.bloodVfxEnabled = parsed.bloodVfxEnabled; }
   if (typeof parsed.mouseModeEnabled === "boolean") { appSettings.mouseModeEnabled = parsed.mouseModeEnabled; }
   if (typeof parsed.mouseCursorEnabled === "boolean") { appSettings.mouseCursorEnabled = parsed.mouseCursorEnabled; }
   if (typeof parsed.mouseSensitivity === "number") { appSettings.mouseSensitivity = clampMouseSensitivity(parsed.mouseSensitivity); }
@@ -246,6 +247,25 @@ const setMouseSensitivitySetting = (percent) => {
   appSettings.mouseSensitivity = clampMouseSensitivity(percent);
   saveAppSettings();
   return appSettings.mouseSensitivity;
+};
+
+/**
+ * Returns whether underwater blood VFX during Sharky's eating animation are enabled.
+ * @returns {boolean} True when underwater blood clouds are enabled.
+ */
+const isBloodVfxEnabled = () => {
+  return Boolean(appSettings.bloodVfxEnabled);
+};
+
+/**
+ * Updates and persists the underwater Blood VFX toggle state (ON/OFF).
+ * @param {boolean} enabled - True to display underwater blood VFX when eating.
+ * @returns {boolean} Updated bloodVfxEnabled flag.
+ */
+const setBloodVfxSetting = (enabled) => {
+  appSettings.bloodVfxEnabled = Boolean(enabled);
+  saveAppSettings();
+  return appSettings.bloodVfxEnabled;
 };
 
 /**

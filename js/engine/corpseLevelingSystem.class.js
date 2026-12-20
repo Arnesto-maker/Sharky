@@ -76,6 +76,7 @@ class CorpseLevelingSystem {
   consumeCorpse(char, corpse, nowMs) {
     corpse.collected = true;
     char.triggerAttackState("eat");
+    if (char.eatMouthRenderer) { char.eatMouthRenderer.startBite(corpse, char); }
     this.playTone("eat");
     const gained = char.applyCorpseMeal(corpse.eatHealHp, corpse.eatExp, corpse.eatStamina);
     if (gained > 0) {

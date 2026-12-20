@@ -1,0 +1,60 @@
+/**
+ * Central catalog of Sharky's music track, 23 pooled SFX asset paths, cooldowns, and synth fallbacks.
+ */
+class AudioCatalog {
+  static LIGHT_MUSIC_PATH = "assets/sounds/coral-reef-light-loop.mp3";
+  static COOLDOWNS = {
+    barrier: 240,
+    sand: 320,
+    surface: 380,
+    creature: 260,
+  };
+  static SOUND_PATHS = {
+    coin: "assets/sounds/coin-pickup.wav",
+    poison: "assets/sounds/poison-pickup.wav",
+    barrier: "assets/sounds/barrier-hit.wav",
+    sand: "assets/sounds/sand-touch.wav",
+    surface: "assets/sounds/ocean-breach-splash.mp3",
+    creatureBump: "assets/sounds/creature-bump.wav",
+    creatureElectro: "assets/sounds/creature-electro.wav",
+    creaturePoison: "assets/sounds/creature-poison.wav",
+    dash: "assets/sounds/shark-dash-whoosh.mp3",
+    finSlap: "assets/sounds/underwater-tail-fin-whip-slap.wav",
+    shoot: "assets/sounds/bubble-cannon-shoot.mp3",
+    poisonShoot: "assets/sounds/toxic-acid-bubble-launch.wav",
+    eat: "assets/sounds/shark-bite-gulp.mp3",
+    armorHit: "assets/sounds/bubble-shield-bounce.wav",
+    bubblePop: "assets/sounds/bubble-shield-break.wav",
+    enemyStun: "assets/sounds/underwater-dizzy-stun-chime.mp3",
+    enemyDeath: "assets/sounds/sea-creature-defeat-sfx.mp3",
+    levelUp: "assets/sounds/underwater-level-up-fanfare.wav",
+    evolution: "assets/sounds/shark-evolution-power-up.wav",
+    sharkyDeath: "assets/sounds/underwater-game-over-sfx.mp3",
+    buy: "assets/sounds/underwater-shop-purchase-sfx.mp3",
+    upgrade: "assets/sounds/underwater-glass-powerup-chime.mp3",
+    modeSwitch: "assets/sounds/underwater-glass-toggle-click.mp3",
+  };
+
+  /**
+   * Returns a shallow copy of all 23 registered SFX asset paths for AudioManager preloading.
+   * @returns {Object<string, string>} Sound key to relative audio asset path map.
+   */
+  static createSoundPaths() {
+    return Object.assign({}, AudioCatalog.SOUND_PATHS);
+  }
+
+  /**
+   * Returns deterministic fallback Web Audio synthesis parameters when HTMLAudio is unavailable.
+   * @param {string} kind - Sound key (e.g. "finSlap", "shoot", "eat", "levelUp", "bubblePop", "buy").
+   * @returns {{f0: number, f1: number, dur: number, type: string}} Deterministic oscillator specification.
+   */
+  static getSynthSpec(kind) {
+    if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
+    if (kind === "shoot") { return { f0: 520, f1: 780, dur: 0.12, type: "sine" }; }
+    if (kind === "eat") { return { f0: 280, f1: 560, dur: 0.14, type: "sine" }; }
+    if (kind === "levelUp") { return { f0: 440, f1: 880, dur: 0.32, type: "triangle" }; }
+    if (kind === "bubblePop") { return { f0: 660, f1: 140, dur: 0.14, type: "sine" }; }
+    if (kind === "buy") { return { f0: 587, f1: 880, dur: 0.16, type: "sine" }; }
+    return { f0: 494, f1: 740, dur: 0.18, type: "triangle" };
+  }
+}

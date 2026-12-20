@@ -357,6 +357,14 @@
                   </button>
                 </div>
               </div>
+              <div class="audio-row">
+                <div class="audio-row-head">
+                  <span id="blood-vfx-toggle-label" class="audio-label">Blood VFX</span>
+                  <button type="button" id="blood-vfx-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-labelledby="blood-vfx-toggle-label" onclick="toggleBloodVfxControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
             </div>
             <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings">
               <div class="mouse-mode-row">
@@ -418,6 +426,7 @@
     <script src="js/items/itemLayoutBuilder.class.js"></script>
     <script src="js/player/characterAnimations.class.js"></script>
     <script src="js/player/bubbleArmorEffect.class.js"></script>
+    <script src="js/player/eatMouthRenderer.class.js"></script>
     <script src="js/player/sharkyEvolution.class.js"></script>
     <script src="js/player/characterHealth.class.js"></script>
     <script src="js/player/character.class.js"></script>
@@ -427,6 +436,7 @@
     <script src="js/enemy/pufferFish.class.js"></script>
     <script src="js/hud/playerHud.class.js"></script>
     <script src="js/hud/bossHud.class.js"></script>
+    <script src="js/hud/targetArrowRenderer.class.js"></script>
     <script src="js/hud/pausePopup.class.js"></script>
     <script src="js/hud/marketPopup.class.js"></script>
     <script src="js/hud/skillUpgradePopup.class.js"></script>
@@ -436,6 +446,7 @@
     <script src="js/input/controller.class.js"></script>
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>
+    <script src="js/engine/audioCatalog.class.js"></script>
     <script src="js/engine/audioManager.class.js"></script>
     <script src="js/engine/hapticManager.class.js"></script>
     <script src="js/engine/creatureCollisionMatrix.class.js"></script>

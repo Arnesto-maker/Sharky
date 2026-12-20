@@ -56,17 +56,15 @@ class CombatManager {
    * @returns {void}
    */
   stepModeSwitch(char, controller) {
+    const prev = char.activeRangeMode;
     const pulsed = typeof controller.consumeAction === "function" && controller.consumeAction("cycleMode");
     const freshShift = (Boolean(controller.cycleMode) && !this.cycleModeWasHeld) || pulsed;
     this.cycleModeWasHeld = Boolean(controller.cycleMode);
     if (freshShift) { this.cycleUnlockedRangeMode(char); }
     const key = controller.modeKey || 0;
-    if (key > 0 && key !== this.lastModeKey) {
-      if (key === 1) { char.setRangeMode("STUN"); }
-      else if (key === 2) { char.setRangeMode("POISON"); }
-      else if (key === 3) { char.setRangeMode("DEATHLY"); }
-    }
+    if (key > 0 && key !== this.lastModeKey) { char.setRangeMode(["STUN", "POISON", "DEATHLY"][key - 1]); }
     this.lastModeKey = key;
+    if (char.activeRangeMode !== prev) { this.playTone("modeSwitch"); }
   }
 
   /**
@@ -207,9 +205,11 @@ class CombatManager {
     const mouth = char.getMouthPosition();
     const reach = CombatConfig.getRangeReachPx(char.level);
     let anim = "bubbleNormalWith";
+    let sfx = "shoot";
     if (mode === "POISON") { anim = "bubblePoisonedWith"; }
+    if (mode !== "STUN") { sfx = "poisonShoot"; }
     char.triggerAttackState(anim);
-    this.playTone("shoot");
+    this.playTone(sfx);
     this.projectiles.push(new Projectile(this.world.canvas, mouth.x, mouth.y, mouth.dirX, mode, reach));
   }
 
@@ -259,6 +259,7 @@ class CombatManager {
     if (mode === "STUN") {
       const dur = CombatConfig.getStunDurationSec(char.level, enemy.baseStunSec, char.stunDurationTier, enemy.isBoss);
       enemy.applyCombatStun(dur, "BUBBLE");
+      this.playTone("enemyStun");
       return;
     }
     if (mode === "POISON") { this.applyPoisonImpact(char, enemy); return; }
@@ -288,24 +289,25 @@ class CombatManager {
   handleSharkyContact(char, enemy) {
     if (enemy.isStunned()) { return "NONE"; }
     const stunSec = CombatConfig.getStunDurationSec(char.level, enemy.baseStunSec, char.stunDurationTier, false);
-    if (char.isDashing() && !enemy.isBoss && !enemy.isSpiked()) { enemy.applyCombatStun(stunSec, "BUBBLE"); return "DASH_RAM"; }
+    if (char.isDashing() && !enemy.isBoss && !enemy.isSpiked()) { enemy.applyCombatStun(stunSec, "BUBBLE"); this.playTone("enemyStun"); return "DASH_RAM"; }
     const hadArmor = char.hasBubbleArmor && char.bubbleArmor > 0;
     if (!char.applyIncomingDamage(enemy.contactDamage)) { return "NONE"; }
     if (hadArmor && !enemy.isBoss) { enemy.applyCombatStun(stunSec, "BUBBLE"); }
     if (hadArmor && !char.hasBubbleArmor) { this.playTone("bubblePop"); }
     if (char.isDead) { this.triggerDeathAnimation(char, enemy); return "DEAD"; }
-    if (hadArmor && char.hasBubbleArmor) { return "ARMOR_BLOCK"; }
+    if (hadArmor && char.hasBubbleArmor) { this.playTone("armorHit"); return "ARMOR_BLOCK"; }
     if (hadArmor) { return "ARMOR_POP"; }
     return "DAMAGED";
   }
 
   /**
-   * Triggers the matching final death animation (electric or poison) on Sharky at 0 HP.
+   * Triggers the matching final death animation (electric or poison) and game-over SFX at 0 HP.
    * @param {Character} char - Playable Sharky.
    * @param {Enemy} enemy - Last damaging enemy.
    * @returns {void}
    */
   triggerDeathAnimation(char, enemy) {
+    this.playTone("sharkyDeath");
     if (enemy.affinityType === "ELECTRO") {
       char.triggerDeadState("deadElectricShock");
     } else {
@@ -314,12 +316,13 @@ class CombatManager {
   }
 
   /**
-   * Delegates corpse spawning with optional knockback and drops to CorpseLevelingSystem.
+   * Plays defeat SFX and delegates corpse spawning with optional knockback and drops.
    * @param {Enemy} enemy - Defeated enemy.
    * @param {number} [knockDirX=0] - Horizontal Fin Slap strike direction (+1, -1, or 0).
    * @returns {void}
    */
   defeatEnemy(enemy, knockDirX = 0) {
+    this.playTone("enemyDeath");
     this.corpseSystem.spawnCorpseAndDrop(enemy, knockDirX);
   }
 
@@ -366,8 +369,8 @@ class CombatManager {
   }
 
   /**
-   * Plays a deterministic combat tone through the composed AudioManager.
-   * @param {string} kind - Sound key ("finSlap" or "shoot").
+   * Plays a registered pooled combat SFX asset or fallback tone through AudioManager.
+   * @param {string} kind - Registered AudioCatalog SFX key.
    * @returns {void}
    */
   playTone(kind) {

@@ -17,6 +17,8 @@ class EdibleCorpse extends DrawableObject {
   deathFrames = [];
   deathAnimSec = 0;
   worldWidth = 8192;
+  preyImage = null;
+  preyKind = "puffer";
 
   /**
    * Creates a defeated enemy corpse with death animation, fin-slap knockback, and a passive eat window.
@@ -45,6 +47,21 @@ class EdibleCorpse extends DrawableObject {
     this.eatHealHp = enemy.eatHealHp || 15;
     this.eatExp = enemy.eatExp || 15;
     this.eatStamina = enemy.eatStamina || CombatConfig.STAMINA_EAT_GAIN;
+    this.capturePreyVisual(enemy);
+  }
+
+  /**
+   * Captures the defeated enemy's recognizable swim sprite and species key for in-mouth eating.
+   * @param {Enemy} enemy - Defeated enemy instance.
+   * @returns {void}
+   */
+  capturePreyVisual(enemy) {
+    if (typeof JellyFish === "function" && enemy instanceof JellyFish) { this.preyKind = "jelly"; }
+    if (enemy.IMAGES_SWIM && enemy.IMAGES_SWIM.length > 0 && enemy.imageCache) {
+      const swimImg = enemy.imageCache[enemy.IMAGES_SWIM[0]];
+      if (swimImg) { this.preyImage = swimImg; return; }
+    }
+    this.preyImage = enemy.img;
   }
 
   /**

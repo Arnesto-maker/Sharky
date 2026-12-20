@@ -5,26 +5,20 @@ class AudioManager {
   poolSize = 3;
   defaultSfxVolume = 0.65;
   defaultMusicVolume = 0.5;
-  barrierCooldownMs = 240;
-  sandCooldownMs = 320;
-  creatureSfxCooldownMs = 260;
+  barrierCooldownMs = AudioCatalog.COOLDOWNS.barrier;
+  sandCooldownMs = AudioCatalog.COOLDOWNS.sand;
+  surfaceCooldownMs = AudioCatalog.COOLDOWNS.surface;
+  creatureSfxCooldownMs = AudioCatalog.COOLDOWNS.creature;
   lastBarrierAtMs = -9999;
   lastSandAtMs = -9999;
+  lastSurfaceAtMs = -9999;
   lastCreatureSfxAtMs = {
     creatureBump: -9999,
     creatureElectro: -9999,
     creaturePoison: -9999,
   };
-  lightMusicPath = "assets/sounds/coral-reef-light-loop.mp3";
-  soundPaths = {
-    coin: "assets/sounds/coin-pickup.wav",
-    poison: "assets/sounds/poison-pickup.wav",
-    barrier: "assets/sounds/barrier-hit.wav",
-    sand: "assets/sounds/sand-touch.wav",
-    creatureBump: "assets/sounds/creature-bump.wav",
-    creatureElectro: "assets/sounds/creature-electro.wav",
-    creaturePoison: "assets/sounds/creature-poison.wav",
-  };
+  lightMusicPath = AudioCatalog.LIGHT_MUSIC_PATH;
+  soundPaths = AudioCatalog.createSoundPaths();
   soundTrackPool = {};
   soundPoolCursor = {};
   musicTrack = null;
@@ -47,12 +41,13 @@ class AudioManager {
   ignorePlayError() {}
 
   /**
-   * Resets deterministic simulation cooldown timestamps for barrier, sand, and creature SFX.
+   * Resets deterministic simulation cooldown timestamps for barrier, sand, surface, and creature SFX.
    * @returns {void}
    */
   resetCooldowns() {
     this.lastBarrierAtMs = -9999;
     this.lastSandAtMs = -9999;
+    this.lastSurfaceAtMs = -9999;
     this.lastCreatureSfxAtMs.creatureBump = -9999;
     this.lastCreatureSfxAtMs.creatureElectro = -9999;
     this.lastCreatureSfxAtMs.creaturePoison = -9999;
@@ -82,7 +77,7 @@ class AudioManager {
 
   /**
    * Creates a single preloaded HTMLAudioElement voice configured with current SFX gain.
-   * @param {string} path - Relative WAV asset path.
+   * @param {string} path - Relative audio asset path.
    * @returns {HTMLAudioElement} Configured audio voice instance.
    */
   createSfxVoice(path) {
@@ -94,7 +89,7 @@ class AudioManager {
 
   /**
    * Populates a 3-voice round-robin audio pool for a sound path once.
-   * @param {string} path - Relative WAV asset path.
+   * @param {string} path - Relative audio asset path.
    * @returns {Array<HTMLAudioElement>} Preloaded voice array or empty array.
    */
   ensureAudioPool(path) {
@@ -114,7 +109,7 @@ class AudioManager {
 
   /**
    * Advances round-robin cursor and returns the next pooled voice for overlapping playback.
-   * @param {string} path - Relative WAV asset path.
+   * @param {string} path - Relative audio asset path.
    * @returns {HTMLAudioElement|null} Next pooled voice or null when unavailable.
    */
   getNextVoice(path) {
@@ -170,7 +165,7 @@ class AudioManager {
 
   /**
    * Plays the next pooled SFX voice for a registered sound kind when SFX gain is positive.
-   * @param {string} kind - Registered SFX key ("coin", "poison", "barrier", "sand", or creature collision keys).
+   * @param {string} kind - Registered SFX key from AudioCatalog.SOUND_PATHS.
    * @returns {void}
    */
   playSfx(kind) {
@@ -209,6 +204,20 @@ class AudioManager {
     }
     this.lastSandAtMs = nowMs;
     this.playSfx("sand");
+    return true;
+  }
+
+  /**
+   * Plays the water surface breach splash SFX protected by a deterministic 380ms cooldown.
+   * @param {number} nowMs - Current simulation timestamp in milliseconds.
+   * @returns {boolean} True when surface splash SFX fired.
+   */
+  playSurfaceSplash(nowMs) {
+    if (nowMs - this.lastSurfaceAtMs < this.surfaceCooldownMs) {
+      return false;
+    }
+    this.lastSurfaceAtMs = nowMs;
+    this.playSfx("surface");
     return true;
   }
 
@@ -307,7 +316,7 @@ class AudioManager {
   }
 
   /**
-   * Returns or lazily initializes a shared Web Audio context for deterministic SFX.
+   * Returns or lazily initializes a shared Web Audio context for fallback SFX synthesis.
    * @returns {AudioContext|null} Active AudioContext or null in headless environments.
    */
   ensureAudioContext() {
@@ -319,34 +328,21 @@ class AudioManager {
   }
 
   /**
-   * Returns deterministic frequency and duration parameters for combat, market, and level SFX.
-   * @param {string} kind - Sound key ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
-   * @returns {{f0: number, f1: number, dur: number, type: string}} Synthesis descriptor.
-   */
-  getSynthSpec(kind) {
-    if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
-    if (kind === "shoot") { return { f0: 520, f1: 780, dur: 0.12, type: "sine" }; }
-    if (kind === "eat") { return { f0: 280, f1: 560, dur: 0.14, type: "sine" }; }
-    if (kind === "levelUp") { return { f0: 440, f1: 880, dur: 0.32, type: "triangle" }; }
-    if (kind === "bubblePop") { return { f0: 660, f1: 140, dur: 0.14, type: "sine" }; }
-    if (kind === "buy") { return { f0: 587, f1: 880, dur: 0.16, type: "sine" }; }
-    return { f0: 494, f1: 740, dur: 0.18, type: "triangle" };
-  }
-
-  /**
-   * Synthesizes deterministic Web Audio SFX without randomness while honoring the SFX volume.
-   * @param {string} kind - Sound key ("finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
-   * @returns {boolean} True when a tone was synthesized.
+   * Plays a registered pooled SFX asset or falls back to deterministic Web Audio synthesis.
+   * @param {string} kind - Registered SFX key (e.g. "finSlap", "shoot", "eat", "levelUp", "buy", "upgrade").
+   * @returns {boolean} True when playback or fallback synthesis succeeded.
    */
   playSynthTone(kind) {
     const vol = this.getEffectiveSfxVolume();
     if (vol <= 0) { return false; }
+    if (this.soundPaths[kind] && typeof Audio === "function") {
+      this.playSfx(kind);
+      return true;
+    }
     const ctx = this.ensureAudioContext();
     if (!ctx) { return false; }
-    const spec = this.getSynthSpec(kind);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    this.scheduleSynthEnvelope(ctx, osc, gain, spec, vol);
+    const spec = AudioCatalog.getSynthSpec(kind);
+    this.scheduleSynthEnvelope(ctx, ctx.createOscillator(), ctx.createGain(), spec, vol);
     return true;
   }
 

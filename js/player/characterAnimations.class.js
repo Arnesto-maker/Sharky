@@ -74,13 +74,13 @@ class CharacterAnimations {
   }
 
   /**
-   * Registers the 4-frame eating animation for consumed corpses.
+   * Registers the 4-frame eating animation for consumed corpses (1.5x extended chew timing).
    * @returns {void}
    */
   registerEatState() {
     const base = "assets/sharkie/sharky_eat_frames/sharky_eat_0";
     const eat = [base + "1.png", base + "2.png", base + "3.png", base + "4.png"];
-    this.registerState("eat", eat, "oneShot", 4.5, 0);
+    this.registerState("eat", eat, "oneShot", 6.75, 0);
   }
 
   /**

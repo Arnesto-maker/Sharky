@@ -11,6 +11,7 @@ class Character extends CharacterHealth {
   isSwimmingAnim = false;
   animations = null;
   bubbleEffect = null;
+  eatMouthRenderer = null;
   evolution = null;
   idleBobPhase = 0;
   swimAccel = 2666.25;
@@ -40,6 +41,7 @@ class Character extends CharacterHealth {
     this.y = 430;
     this.applyCreatureProfile("sharky");
     this.dragCoefficient = 4.2;
+    this.eatMouthRenderer = new EatMouthRenderer();
     this.initOffsetsAndSprites();
     this.saveRenderSnapshot();
     this.prevCameraX = this.cameraX;
@@ -96,6 +98,7 @@ class Character extends CharacterHealth {
     const baseX = this.x; const baseY = this.y;
     this.x = baseX + shiftX; this.y = baseY + shiftY;
     super.draw(ctx);
+    if (this.eatMouthRenderer) { this.eatMouthRenderer.drawInMouth(ctx, this); }
     if (this.bubbleEffect) { this.bubbleEffect.drawAt(ctx, this.x, this.y, this.width, this.height); }
     this.x = baseX; this.y = baseY;
   }
@@ -323,6 +326,7 @@ class Character extends CharacterHealth {
     const speed = this.getResultantVelocity().magnitude;
     this.updateSwimHysteresis(isActiveInput, speed);
     this.animations.update(isActiveInput, this.isSwimmingAnim, speed, scale);
+    if (this.eatMouthRenderer) { this.eatMouthRenderer.update(scale / 60, this); }
     if (this.evolution) { this.evolution.stepAndApplySprite(scale / 60, speed); }
   }
 
