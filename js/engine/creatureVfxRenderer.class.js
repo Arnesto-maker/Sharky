@@ -3,24 +3,7 @@
  */
 class CreatureVfxRenderer {
   vfxImageCache = {};
-  POISON_FRAMES = [
-    "assets/vfx/creature-collision/poison-1.png",
-    "assets/vfx/creature-collision/poison-2.png",
-    "assets/vfx/creature-collision/poison-3.png",
-    "assets/vfx/creature-collision/poison-4.png",
-  ];
-  ELECTRO_FRAMES = [
-    "assets/vfx/creature-collision/electro-1.png",
-    "assets/vfx/creature-collision/electro-2.png",
-    "assets/vfx/creature-collision/electro-3.png",
-    "assets/vfx/creature-collision/electro-4.png",
-  ];
-  BUMP_FRAMES = [
-    "assets/vfx/creature-collision/bump-1.png",
-    "assets/vfx/creature-collision/bump-2.png",
-    "assets/vfx/creature-collision/bump-3.png",
-    "assets/vfx/creature-collision/bump-4.png",
-  ];
+  customVfx = null;
   STUN_FRAMES = [
     "assets/vfx/combat/stun-1.png",
     "assets/vfx/combat/stun-2.png",
@@ -37,20 +20,18 @@ class CreatureVfxRenderer {
   ];
 
   /**
-   * Preloads all 12 Meshy poison, electro, and normal-bump VFX sprites once during initialization.
+   * Initializes custom ringless status VFX and preloads active combat and morph VFX frames.
    */
   constructor() {
+    this.customVfx = new CustomElectroPoisonVfx();
     this.preloadVfxSprites();
   }
 
   /**
-   * Preloads all Meshy-synthesized poison, electro, and normal-bump frames once during init.
+   * Preloads all active stun-halo, fin-slap, and evolution-morph VFX sprites once during init.
    * @returns {void}
    */
   preloadVfxSprites() {
-    this.preloadFrameList(this.POISON_FRAMES);
-    this.preloadFrameList(this.ELECTRO_FRAMES);
-    this.preloadFrameList(this.BUMP_FRAMES);
     this.preloadFrameList(this.STUN_FRAMES);
     this.preloadFrameList(this.SLAP_FRAMES);
     this.preloadFrameList(this.MORPH_FRAMES);
@@ -83,23 +64,22 @@ class CreatureVfxRenderer {
    */
   drawVfx(ctx, cameraX, enemies, alpha, char, vfxPool, statusAnimSec) {
     this.drawStatusOverlays(ctx, cameraX, enemies, alpha, statusAnimSec);
-    if (char) { this.drawSharkyStatusOverlay(ctx, char, statusAnimSec); }
+    if (char) { this.drawSharkyStatusOverlay(ctx, char, alpha, statusAnimSec); }
     this.drawBurstList(ctx, cameraX, vfxPool);
   }
 
   /**
-   * Draws active looping Meshy poison or electro sprite overlay centered on Sharkie hitbox.
+   * Draws body-fitted custom poison or electro effects directly on Sharky without circular rings.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Character} char - Playable Sharkie instance.
+   * @param {number} alpha - Sub-frame interpolation factor in [0, 1].
    * @param {number} statusAnimSec - Accumulated deterministic status animation clock in seconds.
    * @returns {void}
    */
-  drawSharkyStatusOverlay(ctx, char, statusAnimSec) {
+  drawSharkyStatusOverlay(ctx, char, alpha, statusAnimSec) {
     if (!char.isStunned() && !char.isPoisoned()) { return; }
-    const c = char.getCollisionCenter();
-    const frameIdx = Math.floor(statusAnimSec * 8) % 3;
-    if (char.isPoisoned()) { this.drawCachedFrame(ctx, this.POISON_FRAMES[frameIdx], c.cx, c.cy, 210, 0.9); }
-    if (char.isStunned()) { this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[frameIdx], c.cx, c.cy, 210, 0.95); }
+    if (char.isPoisoned()) { this.customVfx.drawCustomPoison(ctx, char, alpha, statusAnimSec); }
+    if (char.isStunned()) { this.customVfx.drawCustomElectro(ctx, char, alpha, statusAnimSec); }
   }
 
   /**
@@ -121,7 +101,7 @@ class CreatureVfxRenderer {
   }
 
   /**
-   * Draws the active looping Meshy poison or electro frame centered on one afflicted enemy.
+   * Draws body-fitted custom poison micro-bubbles or custom electro arcs on one afflicted enemy.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Enemy} enemy - Afflicted enemy instance.
    * @param {number} alpha - Sub-frame interpolation factor.
@@ -131,33 +111,48 @@ class CreatureVfxRenderer {
   drawCreatureStatusSprite(ctx, enemy, alpha, statusAnimSec) {
     const cx = enemy.prevX + (enemy.x - enemy.prevX) * alpha + enemy.width * 0.5;
     const cy = enemy.prevY + (enemy.y - enemy.prevY) * alpha + enemy.height * 0.5;
-    const frameIdx = Math.floor(statusAnimSec * 8) % 3;
     if (enemy.isPoisoned()) {
-      this.drawCachedFrame(ctx, this.POISON_FRAMES[frameIdx], cx, cy, 192, 1);
+      this.customVfx.drawCustomPoison(ctx, enemy, alpha, statusAnimSec);
     }
     if (enemy.isStunned()) {
-      this.drawEnemyStunOverlay(ctx, enemy, cx, cy, frameIdx, statusAnimSec);
+      this.drawEnemyStunOverlay(ctx, enemy, cx, cy, alpha, statusAnimSec);
     }
   }
 
   /**
-   * Draws either the golden dizzy stun halo (BUBBLE) or electric arcs (ELECTRO) by stun source.
+   * Draws the golden dizzy stun halo when stunned by a bubble (electro uses full-body blue tint in Enemy).
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Enemy} enemy - Stunned enemy.
    * @param {number} cx - Enemy center X.
    * @param {number} cy - Enemy center Y.
-   * @param {number} frameIdx - Electric frame index.
+   * @param {number} alpha - Sub-frame interpolation factor.
    * @param {number} statusAnimSec - Deterministic animation clock in seconds.
    * @returns {void}
    */
-  drawEnemyStunOverlay(ctx, enemy, cx, cy, frameIdx, statusAnimSec) {
+  drawEnemyStunOverlay(ctx, enemy, cx, cy, alpha, statusAnimSec) {
     if (enemy.stunSource === "BUBBLE") {
       const idx = Math.floor(statusAnimSec * 6) % 2;
       const haloY = cy - enemy.height * 0.36 + Math.sin(statusAnimSec * 8) * 4;
       this.drawCachedFrame(ctx, this.STUN_FRAMES[idx], cx, haloY, 132, 0.96);
-      return;
     }
-    this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[frameIdx], cx, cy, 192, 1);
+  }
+
+  /**
+   * Returns a cached 1:1 pre-scaled OffscreenCanvas for a VFX sprite frame at exact render size.
+   * @param {string} path - Cached VFX sprite path.
+   * @param {HTMLImageElement} img - Loaded VFX image.
+   * @param {number} size - Square render size in pixels.
+   * @returns {OffscreenCanvas|HTMLImageElement} Ready 1:1 surface or raw image fallback.
+   */
+  getBakedVfxSurface(path, img, size) {
+    if (typeof OffscreenCanvas !== "function" || size <= 0) { return img; }
+    const key = "vfx|" + path + "|" + size;
+    if (!DrawableObject.bakedCache[key]) {
+      const surf = new OffscreenCanvas(size, size);
+      surf.getContext("2d").drawImage(img, 0, 0, img.naturalWidth || size, img.naturalHeight || size, 0, 0, size, size);
+      DrawableObject.bakedCache[key] = surf;
+    }
+    return DrawableObject.bakedCache[key];
   }
 
   /**
@@ -173,9 +168,11 @@ class CreatureVfxRenderer {
   drawCachedFrame(ctx, path, cx, cy, size, opacity) {
     const img = this.vfxImageCache[path];
     if (!img || !img.complete || img.naturalWidth === 0) { return; }
+    const s = Math.round(size);
+    const surf = this.getBakedVfxSurface(path, img, s);
     ctx.save();
     ctx.globalAlpha = opacity;
-    ctx.drawImage(img, cx - size * 0.5, cy - size * 0.5, size, size);
+    ctx.drawImage(surf, cx - s * 0.5, cy - s * 0.5, s, s);
     ctx.restore();
   }
 
@@ -214,20 +211,16 @@ class CreatureVfxRenderer {
   }
 
   /**
-   * Draws the 4-frame collision matrix bursts (bump, electro, and poison).
+   * Draws ringless poison droplet splashes at collision midpoints without thread lines or rings.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
-   * @param {{kind: string, x: number, y: number}} item - VFX burst entry.
-   * @param {number} idx - Frame index (0 to 3).
+   * @param {{kind: string, x: number, y: number, ageSec: number, maxAgeSec: number, phase: number}} item - VFX entry.
+   * @param {number} idx - Unused legacy frame index preserved for signature clarity.
    * @param {number} fade - Opacity alpha in [0, 1].
    * @returns {void}
    */
   drawMatrixBurst(ctx, item, idx, fade) {
-    if (item.kind === "NORMAL_BUMP") { this.drawCachedFrame(ctx, this.BUMP_FRAMES[idx], item.x, item.y, 192, fade); }
-    if (item.kind === "ELECTRO_SPARK" || item.kind === "SHORT_CIRCUIT" || item.kind === "DUAL_CLASH") {
-      this.drawCachedFrame(ctx, this.ELECTRO_FRAMES[idx], item.x, item.y, 192, fade);
-    }
     if (item.kind === "POISON_BUBBLE" || item.kind === "ACID_BUBBLE" || item.kind === "DUAL_CLASH") {
-      this.drawCachedFrame(ctx, this.POISON_FRAMES[idx], item.x, item.y, 192, fade);
+      this.customVfx.drawPoisonSplash(ctx, item, fade);
     }
   }
 

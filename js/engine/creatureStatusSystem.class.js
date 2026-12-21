@@ -21,6 +21,7 @@ class CreatureStatusSystem {
   lastCameraX = 0;
   vfxSequence = 0;
   statusAnimSec = 0;
+  prevStatusAnimSec = 0;
 
   /**
    * Initializes collision matrix, audio/haptic/combat managers, and the composed VFX renderer.
@@ -48,6 +49,7 @@ class CreatureStatusSystem {
    * @returns {number} Count of creature-vs-creature collisions resolved in this step.
    */
   stepAll(enemies, dtSec, barriers = [], nowMs = 0, cameraX = 0) {
+    this.prevStatusAnimSec = this.statusAnimSec;
     this.statusAnimSec += dtSec;
     this.lastSimTimeMs = nowMs;
     this.lastCameraX = cameraX;
@@ -114,6 +116,8 @@ class CreatureStatusSystem {
     const aReady = a.contactCooldownSec <= 0;
     const bReady = b.contactCooldownSec <= 0;
     if (!aReady && !bReady) { return; }
+    a.triggerBumpShake(0.28, -result.contact.nx);
+    b.triggerBumpShake(0.28, result.contact.nx);
     if (aReady) { this.applyStatusEffect(a, result.interaction.statusOnA); }
     if (bReady) { this.applyStatusEffect(b, result.interaction.statusOnB); }
     this.spawnVfx(result.interaction.vfx, result.contact.midX, result.contact.midY);
@@ -225,6 +229,7 @@ class CreatureStatusSystem {
     if (char.contactCooldownSec > 0 || enemy.isStunned()) { return; }
     char.contactCooldownSec = this.sharkyContactCooldown;
     enemy.contactCooldownSec = this.contactCooldownDuration;
+    enemy.triggerBumpShake(0.28, result.contact.nx);
     let outcome = "NONE";
     if (this.combatManager) { outcome = this.combatManager.handleSharkyContact(char, enemy); }
     const armorShielded = outcome === "ARMOR_BLOCK" || outcome === "ARMOR_POP";
@@ -276,6 +281,15 @@ class CreatureStatusSystem {
   }
 
   /**
+   * Computes sub-frame interpolated status animation clock for C0-smooth 120/144-Hz effects.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {number} Interpolated status clock in seconds.
+   */
+  getInterpolatedAnimSec(alpha = 1) {
+    return this.prevStatusAnimSec + (this.statusAnimSec - this.prevStatusAnimSec) * alpha;
+  }
+
+  /**
    * Delegates Meshy status overlays and collision sprite bursts rendering to CreatureVfxRenderer.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context in camera-translated foreground space.
    * @param {number} cameraX - Active camera X offset.
@@ -285,6 +299,6 @@ class CreatureStatusSystem {
    * @returns {void}
    */
   drawVfx(ctx, cameraX, enemies, alpha = 1, char = null) {
-    this.vfxRenderer.drawVfx(ctx, cameraX, enemies, alpha, char, this.vfxPool, this.statusAnimSec);
+    this.vfxRenderer.drawVfx(ctx, cameraX, enemies, alpha, char, this.vfxPool, this.getInterpolatedAnimSec(alpha));
   }
 }

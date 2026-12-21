@@ -12,6 +12,9 @@ class PlayerHud {
   armourVisible = true;
   buyHintVisible = false;
   buyHintBlinking = false;
+  initialized = false;
+  lastCombatKey = "";
+  lastFadeKey = "";
 
   /**
    * Initializes all default values of the player HUD via render.js and ui.js.
@@ -56,7 +59,9 @@ class PlayerHud {
    * @returns {void}
    */
   setHealth(percent) {
-    this.health = this.clampPercent(percent);
+    const next = this.clampPercent(percent);
+    if (this.initialized && this.health === next) { return; }
+    this.health = next;
     if (typeof renderHealthBarDom === "function") {
       renderHealthBarDom(this.health);
     }
@@ -68,7 +73,9 @@ class PlayerHud {
    * @returns {void}
    */
   setExp(percent) {
-    this.exp = this.clampPercent(percent);
+    const next = this.clampPercent(percent);
+    if (this.initialized && this.exp === next) { return; }
+    this.exp = next;
     if (typeof renderExpOrbDom === "function") {
       renderExpOrbDom(this.exp);
     }
@@ -80,7 +87,9 @@ class PlayerHud {
    * @returns {void}
    */
   setStamina(percent) {
-    this.stamina = this.clampPercent(percent);
+    const next = this.clampPercent(percent);
+    if (this.initialized && this.stamina === next) { return; }
+    this.stamina = next;
     if (typeof renderStaminaBarDom === "function") {
       renderStaminaBarDom(this.stamina);
     }
@@ -92,7 +101,9 @@ class PlayerHud {
    * @returns {void}
    */
   setCoins(count) {
-    this.coins = this.sanitizeCount(count);
+    const next = this.sanitizeCount(count);
+    if (this.initialized && this.coins === next) { return; }
+    this.coins = next;
     if (typeof renderCurrencyCountDom === "function") {
       renderCurrencyCountDom("coin", this.coins);
     }
@@ -104,7 +115,9 @@ class PlayerHud {
    * @returns {void}
    */
   setPoison(count) {
-    this.poison = this.sanitizeCount(count);
+    const next = this.sanitizeCount(count);
+    if (this.initialized && this.poison === next) { return; }
+    this.poison = next;
     if (typeof renderCurrencyCountDom === "function") {
       renderCurrencyCountDom("poison", this.poison);
     }
@@ -116,7 +129,9 @@ class PlayerHud {
    * @returns {void}
    */
   setArmourVisible(isVisible) {
-    this.armourVisible = Boolean(isVisible);
+    const next = Boolean(isVisible);
+    if (this.initialized && this.armourVisible === next) { return; }
+    this.armourVisible = next;
     if (typeof setElementClassStateDom === "function") {
       setElementClassStateDom("hud-armor-group", "hud-vital--inactive", !this.armourVisible);
       setElementClassStateDom("mob-armor-row", "hud-vital--inactive", !this.armourVisible);
@@ -130,8 +145,11 @@ class PlayerHud {
    * @returns {void}
    */
   setBuyHintState(isVisible, isBlinking) {
-    this.buyHintVisible = Boolean(isVisible);
-    this.buyHintBlinking = this.buyHintVisible && Boolean(isBlinking);
+    const vis = Boolean(isVisible);
+    const blink = vis && Boolean(isBlinking);
+    if (this.initialized && this.buyHintVisible === vis && this.buyHintBlinking === blink) { return; }
+    this.buyHintVisible = vis;
+    this.buyHintBlinking = blink;
     if (typeof setElementClassStateDom === "function") {
       setElementClassStateDom("hud-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
       setElementClassStateDom("mob-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
@@ -143,6 +161,9 @@ class PlayerHud {
    * @returns {void}
    */
   initDefaults() {
+    this.initialized = false;
+    this.lastCombatKey = "";
+    this.lastFadeKey = "";
     this.setHealth(100);
     this.setExp(0);
     this.setStamina(100);
@@ -150,19 +171,36 @@ class PlayerHud {
     this.setPoison(0);
     this.setArmourVisible(true);
     this.setBuyHintState(false, false);
+    this.initialized = true;
   }
 
   /**
-   * Synchronizes Roman level, vitals, score, skill badges, mode, and cooldown fills.
+   * Computes a compact dirty-check key across combat vitals, mode, ammo, and quantized cooldowns.
+   * @param {Character} char - Playable Sharky.
+   * @param {string} roman - Roman numeral level string.
+   * @returns {string} Deterministic dirty-check signature.
+   */
+  buildCombatDirtyKey(char, roman) {
+    const armorPct = Math.round((char.bubbleArmor / Math.max(1, char.maxBubbleArmor)) * 100);
+    const dCd = Math.round(Math.min(1, char.dashCooldownSec / Math.max(0.01, CombatConfig.getDashCooldownSec(char.level))) * 100);
+    const rCd = Math.round(Math.min(1, char.rangeCooldownSec / Math.max(0.01, CombatConfig.getRangeCooldownSec(char.level, char.activeRangeMode))) * 100);
+    const sCd = Math.round(Math.min(1, char.finSlapCooldownSec / Math.max(0.01, CombatConfig.getFinSlapCooldownSec(char.level))) * 100);
+    const canCyc = typeof computeCanCycleProjectile === "function" && computeCanCycleProjectile(char);
+    return roman + "|" + this.score + "|" + armorPct + "|" + char.skillPoints + "|" + char.activeRangeMode + "|" + char.poisonAmmo + "|" + canCyc + "|" + dCd + "|" + rCd + "|" + sCd + "|" + (char.staminaFeedbackSec > 0);
+  }
+
+  /**
+   * Synchronizes Roman level, vitals, score, skill badges, mode, and cooldowns only on change.
    * @param {Character} char - Playable Sharky.
    * @returns {void}
    */
   syncCombatState(char) {
     this.score = this.sanitizeCount(char.score || 0);
     const roman = PlayerHud.toRomanLevel(char.level);
-    if (typeof renderCombatHudDom === "function") {
-      renderCombatHudDom(char, roman);
-    }
+    const key = this.buildCombatDirtyKey(char, roman);
+    if (key === this.lastCombatKey) { return; }
+    this.lastCombatKey = key;
+    if (typeof renderCombatHudDom === "function") { renderCombatHudDom(char, roman); }
     if (typeof setElementClassStateDom === "function") {
       setElementClassStateDom("hud-market-btn", "hud-trigger--alert", char.skillPoints > 0);
       setElementClassStateDom("mob-market-btn", "hud-trigger--alert", char.skillPoints > 0);
@@ -181,7 +219,9 @@ class PlayerHud {
   updateProximityFade(char, enemies, corpses, camX) {
     const nearLeft = this.isAnyEntityInZone(char, enemies, corpses, camX, "left");
     const nearRight = this.isAnyEntityInZone(char, enemies, corpses, camX, "right");
-    if (typeof setElementClassStateDom === "function") {
+    const key = String(nearLeft) + "|" + String(nearRight);
+    if (key !== this.lastFadeKey && typeof setElementClassStateDom === "function") {
+      this.lastFadeKey = key;
       setElementClassStateDom("hud-corner-module", "hud-cluster--faded", nearLeft);
       setElementClassStateDom("hud-touch-skills", "hud-cluster--faded", nearRight);
       setElementClassStateDom("hud-mobile-vitals", "hud-cluster--faded", nearRight);

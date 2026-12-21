@@ -387,7 +387,7 @@ class CombatManager {
    * @returns {void}
    */
   drawCombatLayer(ctx, camX, alpha) {
-    this.corpseSystem.drawAll(ctx);
+    this.corpseSystem.drawAll(ctx, alpha);
     for (let i = 0; i < this.projectiles.length; i++) {
       this.projectiles[i].drawInterpolated(ctx, alpha);
     }

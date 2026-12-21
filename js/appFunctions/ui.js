@@ -8,12 +8,12 @@ const PAUSE_FOCUS_ORDER = ["music-toggle-btn", "music-volume-slider", "sfx-toggl
  */
 const setElementVisibilityDom = (elementId, isVisible) => {
   const el = document.getElementById(elementId);
-  if (!el || !el.classList) { return; }
+  if (!el || !el.classList || el.classList.contains("d-none") === !isVisible) { return; }
   if (isVisible) { el.classList.remove("d-none"); } else { el.classList.add("d-none"); }
 };
 
 /**
- * Adds or removes a modifier CSS class on a target DOM element.
+ * Adds or removes a modifier CSS class on a target DOM element only when state changes.
  * @param {string} elementId - Target DOM element ID.
  * @param {string} className - CSS modifier class name.
  * @param {boolean} enabled - True to add class, false to remove class.
@@ -21,7 +21,7 @@ const setElementVisibilityDom = (elementId, isVisible) => {
  */
 const setElementClassStateDom = (elementId, className, enabled) => {
   const el = document.getElementById(elementId);
-  if (!el || !el.classList) { return; }
+  if (!el || !el.classList || el.classList.contains(className) === Boolean(enabled)) { return; }
   if (enabled) { el.classList.add(className); } else { el.classList.remove(className); }
 };
 

@@ -131,6 +131,7 @@ class JellyFish extends Enemy {
    * @returns {void}
    */
   onBarrierBounce(nx, ny) {
+    super.onBarrierBounce(nx, ny);
     if (Math.abs(ny) > Math.abs(nx)) {
       if (ny > 0) { this.patrolDirY = 1; }
       else if (ny < 0) { this.patrolDirY = -1; }

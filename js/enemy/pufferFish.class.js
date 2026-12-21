@@ -223,6 +223,7 @@ class PufferFish extends Enemy {
    * @returns {void}
    */
   onBarrierBounce(nx, ny) {
+    super.onBarrierBounce(nx, ny);
     if (!this.isColonyMember && Math.abs(nx) >= Math.abs(ny)) {
       if (nx > 0) { this.patrolDirX = 1; }
       else if (nx < 0) { this.patrolDirX = -1; }

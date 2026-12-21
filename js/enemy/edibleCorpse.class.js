@@ -12,6 +12,9 @@ class EdibleCorpse extends DrawableObject {
   floorStopY = 900;
   sinkSpeed = 62;
   bobPhase = 0;
+  prevX = 0;
+  prevY = 0;
+  prevBobPhase = 0;
   vx = 0;
   vy = 0;
   collisionRadius = 46;
@@ -33,6 +36,7 @@ class EdibleCorpse extends DrawableObject {
   constructor(canvas, enemy, knockDirX = 0) {
     super(canvas);
     this.initGeometryAndYield(enemy);
+    this.saveRenderSnapshot();
     this.initKnockbackAndTimers(knockDirX);
     this.initDeathSprites(enemy);
   }
@@ -233,6 +237,35 @@ class EdibleCorpse extends DrawableObject {
   computeFadeAlpha() {
     if (this.remainingSec >= 0.8) { return 0.96; }
     return Math.max(0.15, (this.remainingSec / 0.8) * 0.96);
+  }
+
+  /**
+   * Captures current corpse coordinates and bob phase before a fixed simulation step.
+   * @returns {void}
+   */
+  saveRenderSnapshot() {
+    this.prevX = this.x;
+    this.prevY = this.y;
+    this.prevBobPhase = this.bobPhase;
+  }
+
+  /**
+   * Draws the defeated enemy via DrawableObject.draw at interpolated sub-frame coordinates.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawInterpolated(ctx, alpha = 1) {
+    if (!this.isImageLoaded() || this.collected) { return; }
+    const sx = this.x; const sy = this.y;
+    const bob = Math.sin(this.prevBobPhase + (this.bobPhase - this.prevBobPhase) * alpha) * 4;
+    ctx.save();
+    ctx.globalAlpha = this.computeFadeAlpha();
+    this.x = this.prevX + (sx - this.prevX) * alpha;
+    this.y = this.prevY + (sy - this.prevY) * alpha + bob;
+    super.draw(ctx);
+    this.x = sx; this.y = sy;
+    ctx.restore();
   }
 
   /**

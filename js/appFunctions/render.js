@@ -6,10 +6,11 @@
  */
 const renderTextById = (elementId, textValue) => {
   const el = document.getElementById(elementId);
-  if (el) { el.innerText = String(textValue); }
+  const val = String(textValue);
+  if (el && el.innerText !== val) { el.innerText = val; }
 };
 /**
- * Sets an HTML or ARIA attribute safely on a target DOM element.
+ * Sets an HTML or ARIA attribute safely on a target DOM element only when changed.
  * @param {string} elementId - Target DOM element ID.
  * @param {string} attrName - Attribute name.
  * @param {string} attrValue - Attribute value.
@@ -17,7 +18,9 @@ const renderTextById = (elementId, textValue) => {
  */
 const renderAttrById = (elementId, attrName, attrValue) => {
   const el = document.getElementById(elementId);
-  if (el && typeof el.setAttribute === "function") { el.setAttribute(attrName, String(attrValue)); }
+  const val = String(attrValue);
+  if (!el || typeof el.setAttribute !== "function") { return; }
+  if (typeof el.getAttribute !== "function" || el.getAttribute(attrName) !== val) { el.setAttribute(attrName, val); }
 };
 /**
  * Formats a non-negative integer deterministically with thousand commas (e.g. 1,450).
@@ -380,7 +383,8 @@ const applyCooldownFillDom = (tileId, veilId, fillId, remPct, readyPct, isCoolin
  */
 const renderJoystickKnobDom = (dxPx, dyPx, active) => {
   const knob = document.getElementById("hud-joystick-knob");
-  if (knob && knob.style) { knob.style.transform = "translate(" + dxPx.toFixed(1) + "px, " + dyPx.toFixed(1) + "px)"; }
+  const next = "translate(" + dxPx.toFixed(1) + "px, " + dyPx.toFixed(1) + "px)";
+  if (knob && knob.style && knob.style.transform !== next) { knob.style.transform = next; }
   if (typeof setElementClassStateDom === "function") { setElementClassStateDom("hud-touch-joystick", "hud-joystick--active", active); }
 };
 /**

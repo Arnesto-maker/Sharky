@@ -8,6 +8,8 @@ class HapticManager {
   kickElapsedSec = 0;
   kickOffsetX = 0;
   kickOffsetY = 0;
+  prevKickOffsetX = 0;
+  prevKickOffsetY = 0;
 
   /**
    * Initializes material haptic specifications and resets all cooldown timestamps.
@@ -41,6 +43,8 @@ class HapticManager {
       this.lastTriggerAt[keys[i]] = -9999;
     }
     this.clearActiveKick();
+    this.prevKickOffsetX = 0;
+    this.prevKickOffsetY = 0;
   }
 
   /**
@@ -126,6 +130,27 @@ class HapticManager {
     this.activeKick = kick;
     this.kickElapsedSec = 0;
     return true;
+  }
+
+  /**
+   * Captures current kick offsets before a fixed simulation step for sub-frame interpolation.
+   * @returns {void}
+   */
+  saveRenderSnapshot() {
+    this.prevKickOffsetX = this.kickOffsetX;
+    this.prevKickOffsetY = this.kickOffsetY;
+  }
+
+  /**
+   * Returns linearly interpolated camera micro-kick offsets for C0-smooth high-Hz rendering.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {{x: number, y: number}} Interpolated kick offset in design pixels.
+   */
+  getInterpolatedKick(alpha = 1) {
+    return {
+      x: this.prevKickOffsetX + (this.kickOffsetX - this.prevKickOffsetX) * alpha,
+      y: this.prevKickOffsetY + (this.kickOffsetY - this.prevKickOffsetY) * alpha,
+    };
   }
 
   /**

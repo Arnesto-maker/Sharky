@@ -168,6 +168,7 @@ class GameEngine {
     const rawSec = (now - this.lastFrameTime) / 1000;
     this.lastFrameTime = now;
     this.dtSec = Math.max(0, Math.min(rawSec, 0.05));
+    if (Math.abs(rawSec - this.fixedDt) < 0.0012) { this.dtSec = this.fixedDt; }
     this.frameScale = this.dtSec * 60;
   }
 
@@ -183,6 +184,7 @@ class GameEngine {
     this.world.sunbeamLayer.saveRenderSnapshot();
     this.world.particleSystem.saveRenderSnapshot();
     this.world.spawner.saveEnemySnapshots();
+    this.hapticManager.saveRenderSnapshot();
   }
 
   /**
@@ -321,10 +323,11 @@ class GameEngine {
    */
   drawScene(char) {
     const alpha = this.getRenderAlpha();
-    const camX = char.getInterpolatedCameraX(alpha) + this.hapticManager.kickOffsetX;
+    const kick = this.hapticManager.getInterpolatedKick(alpha);
+    const camX = char.getInterpolatedCameraX(alpha) + kick.x;
     const waterDrift = this.world.flowField.getInterpolatedWaterDriftX(alpha);
     this.ctx.save();
-    this.ctx.translate(0, this.hapticManager.kickOffsetY);
+    this.ctx.translate(0, kick.y);
     this.world.backgroundPackage.drawDeepLayers(this.ctx, camX, waterDrift);
     this.world.sunbeamLayer.drawWithCamera(this.ctx, camX, alpha);
     this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());
@@ -348,6 +351,24 @@ class GameEngine {
   }
 
   /**
+   * Renders Sharky with synchronized shock or poison jitter when afflicted.
+   * @param {Character} char - Playable Sharkie instance.
+   * @param {number} alpha - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawSharkyLayer(char, alpha) {
+    if ((!char.isStunned() && !char.isPoisoned()) || typeof CustomElectroPoisonVfx !== "function") {
+      char.drawInterpolated(this.ctx, alpha);
+      return;
+    }
+    const j = CustomElectroPoisonVfx.computeSharkyJitter(char, this.creatureStatus.getInterpolatedAnimSec(alpha));
+    this.ctx.save();
+    this.ctx.translate(j.jx, j.jy);
+    char.drawInterpolated(this.ctx, alpha);
+    this.ctx.restore();
+  }
+
+  /**
    * Renders visible barriers, culled interpolated particles, enemies, VFX, and Sharkie.
    * @param {Character} char - Playable Sharkie instance.
    * @param {number} camX - Subpixel camera X offset with micro-kick.
@@ -361,7 +382,7 @@ class GameEngine {
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
     this.world.spawner.drawEnemies(this.ctx, camX, alpha);
     this.combatManager.drawCombatLayer(this.ctx, camX, alpha);
-    char.drawInterpolated(this.ctx, alpha);
+    this.drawSharkyLayer(char, alpha);
     this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha, char);
     if (this.debugPanel) { this.debugPanel.drawHitboxOverlay(this.ctx); }
     this.ctx.restore();

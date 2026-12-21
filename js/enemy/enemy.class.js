@@ -31,6 +31,8 @@ class Enemy extends MovableObject {
   stunTimerSec = 0;
   stunSource = "NONE";
   poisonTimerSec = 0;
+  bumpShakeSec = 0;
+  bumpShakeDirX = 1;
 
   /**
    * Initializes shared enemy physics, world water bounds, and cascaded speed.
@@ -213,44 +215,119 @@ class Enemy extends MovableObject {
   }
 
   /**
-   * Linearly decrements contact cooldown, stun, and poison timers and applies poison DOT.
+   * Triggers a deterministic horizontal bump tremble with dual translucent motion-echo ghosts.
+   * @param {number} [durationSec=0.28] - Tremble duration in seconds.
+   * @param {number} [dirX=1] - Impact direction sign (+1 or -1).
+   * @returns {void}
+   */
+  triggerBumpShake(durationSec = 0.28, dirX = 1) {
+    this.bumpShakeSec = Math.max(this.bumpShakeSec, durationSec);
+    if (dirX < 0) { this.bumpShakeDirX = -1; }
+    else { this.bumpShakeDirX = 1; }
+  }
+
+  /**
+   * Linearly decrements contact cooldown, bump shake, stun, and poison timers.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {number} [poisonDps=6] - Poison damage per second while poisoned.
    * @returns {void}
    */
   stepStatusTimers(dtSec, poisonDps = 6) {
-    if (this.contactCooldownSec > 0) {
-      this.contactCooldownSec = Math.max(0, this.contactCooldownSec - dtSec);
-    }
+    if (this.contactCooldownSec > 0) { this.contactCooldownSec = Math.max(0, this.contactCooldownSec - dtSec); }
+    if (this.bumpShakeSec > 0) { this.bumpShakeSec = Math.max(0, this.bumpShakeSec - dtSec); }
     if (this.stunTimerSec > 0) {
       this.stunTimerSec = Math.max(0, this.stunTimerSec - dtSec);
       if (this.stunTimerSec <= 0) { this.stunSource = "NONE"; }
     }
-    if (this.poisonTimerSec > 0) {
-      const rate = Math.max(poisonDps, this.bossPoisonDps);
-      this.hp = Math.max(0, this.hp - rate * dtSec);
-      this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+    this.stepPoisonDamageTimer(dtSec, poisonDps);
+  }
+
+  /**
+   * Applies poison damage over time and linearly decrements the active poison timer.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {number} poisonDps - Baseline poison damage per second.
+   * @returns {void}
+   */
+  stepPoisonDamageTimer(dtSec, poisonDps) {
+    if (this.poisonTimerSec <= 0) { return; }
+    const rate = Math.max(poisonDps, this.bossPoisonDps);
+    this.hp = Math.max(0, this.hp - rate * dtSec);
+    this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+  }
+
+  /**
+   * Computes C0-continuous sub-frame displacement jitter for bump, electro stun, and poison states.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
+   * @returns {{jx: number, jy: number}} Pixel jitter offset for this render frame.
+   */
+  computeEffectJitter(alpha = 1) {
+    const dtRem = (1 - alpha) / 60;
+    let jx = 0; let jy = 0;
+    if (this.bumpShakeSec > 0) {
+      const tb = this.bumpShakeSec + dtRem;
+      jx += Math.sin(tb * 72) * 8 * Math.min(1, tb / 0.28) * this.bumpShakeDirX;
+    }
+    if (this.isStunned()) { jx += Math.sin((this.stunTimerSec + dtRem) * 78) * 6; jy += Math.cos((this.stunTimerSec + dtRem) * 64) * 3; }
+    if (this.isPoisoned()) { jx += Math.sin((this.poisonTimerSec + dtRem) * 22) * 3.5; jy += Math.cos((this.poisonTimerSec + dtRem) * 18) * 2.5; }
+    return { jx: jx, jy: jy };
+  }
+
+  /**
+   * Draws two subtle translucent horizontal motion-echo ghosts flanking the creature on bump.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} alpha - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawBumpGhosts(ctx, alpha) {
+    const ratio = Math.min(1, (this.bumpShakeSec + (1 - alpha) / 60) / 0.28);
+    const spread = 8 + ratio * 12;
+    ctx.save();
+    ctx.globalAlpha = 0.24 * ratio;
+    ctx.translate(-spread, 0);
+    super.drawInterpolated(ctx, alpha);
+    ctx.translate(spread * 2, 0);
+    super.drawInterpolated(ctx, alpha);
+    ctx.restore();
+  }
+
+  /**
+   * Returns whether this creature is currently under ELECTRO shock (not a BUBBLE stun).
+   * @returns {boolean} True while stunTimerSec is positive and stunSource equals "ELECTRO".
+   */
+  isElectroShocked() {
+    return this.stunTimerSec > 0 && this.stunSource === "ELECTRO";
+  }
+
+  /**
+   * Draws the enemy sprite tinted lightning-blue (electro) or toxic green (poison) via shared helper.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} alpha - Sub-frame interpolation factor in [0, 1].
+   * @returns {void}
+   */
+  drawAfflictedSprite(ctx, alpha) {
+    if (typeof CustomElectroPoisonVfx !== "function") { super.drawInterpolated(ctx, alpha); return; }
+    const dtRem = (1 - alpha) / 60;
+    let spec = CustomElectroPoisonVfx.resolvePoisonSpec(this.poisonTimerSec + dtRem, 0.56);
+    if (this.isElectroShocked()) { spec = CustomElectroPoisonVfx.resolveElectroSpec(this.stunTimerSec + dtRem); }
+    if (!CustomElectroPoisonVfx.drawTintedEntity(ctx, this, alpha, spec)) {
+      super.drawInterpolated(ctx, alpha);
     }
   }
 
   /**
-   * Draws interpolated enemy sprite with deterministic electro shock jitter or poison wobble.
+   * Draws interpolated enemy sprite with bump ghosts, electro blue shock, or poison green tinting.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
    * @returns {void}
    */
   drawInterpolated(ctx, alpha = 1) {
-    if (!this.isStunned() && !this.isPoisoned()) {
-      super.drawInterpolated(ctx, alpha);
-      return;
-    }
-    let jx = 0;
-    let jy = 0;
-    if (this.isStunned()) { jx = Math.sin(this.stunTimerSec * 68) * 5; }
-    if (this.isPoisoned()) { jy = Math.sin(this.poisonTimerSec * 14) * 3; }
+    if (!this.isStunned() && !this.isPoisoned() && this.bumpShakeSec <= 0) { super.drawInterpolated(ctx, alpha); return; }
+    if (this.bumpShakeSec > 0) { this.drawBumpGhosts(ctx, alpha); }
+    const jitter = this.computeEffectJitter(alpha);
     ctx.save();
-    ctx.translate(jx, jy);
-    super.drawInterpolated(ctx, alpha);
+    ctx.translate(jitter.jx, jitter.jy);
+    if (this.isElectroShocked() || this.isPoisoned()) { this.drawAfflictedSprite(ctx, alpha); }
+    else { super.drawInterpolated(ctx, alpha); }
     ctx.restore();
   }
 
@@ -272,5 +349,7 @@ class Enemy extends MovableObject {
    * @param {number} ny - Outward barrier unit normal Y.
    * @returns {void}
    */
-  onBarrierBounce(nx, ny) {}
+  onBarrierBounce(nx, ny) {
+    this.triggerBumpShake(0.26, nx);
+  }
 }

@@ -62,6 +62,7 @@ class CorpseLevelingSystem {
     const mouth = char.getMouthPosition();
     for (let i = this.corpses.length - 1; i >= 0; i--) {
       const c = this.corpses[i];
+      c.saveRenderSnapshot();
       c.updateCorpse(dtSec);
       this.resolveCorpsePhysics(c);
       if (!char.isDead && c.isEdibleReady() && c.isWithinEatRadius(mouth.x, mouth.y, CombatConfig.EAT_RADIUS_PX)) {
@@ -99,6 +100,7 @@ class CorpseLevelingSystem {
     if (!contact) { return false; }
     this.collisionMatrix.separatePositions(enemy, corpse, contact);
     this.collisionMatrix.resolveMomentum(enemy, corpse, contact);
+    enemy.triggerBumpShake(0.24, -contact.nx);
     this.collisionMatrix.resolveBarrierCollisions(corpse, barriers);
     this.collisionMatrix.resolveBarrierCollisions(enemy, barriers);
     enemy.clampToWaterBounds();
@@ -185,12 +187,13 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Draws all active corpses and level-up shockwaves in the canvas foreground.
+   * Draws all active corpses (interpolated) and level-up shockwaves in the canvas foreground.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} [alpha=1] - Sub-frame interpolation factor in [0, 1].
    * @returns {void}
    */
-  drawAll(ctx) {
-    for (let i = 0; i < this.corpses.length; i++) { this.corpses[i].draw(ctx); }
+  drawAll(ctx, alpha = 1) {
+    for (let i = 0; i < this.corpses.length; i++) { this.corpses[i].drawInterpolated(ctx, alpha); }
     for (let i = 0; i < this.shockwaves.length; i++) { this.drawShockwave(ctx, this.shockwaves[i]); }
   }
 
