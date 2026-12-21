@@ -3,6 +3,7 @@
  */
 class PausePopup extends BaseOverlayPopup {
   boundSyncFullscreen = null;
+  activeView = "main";
   activeTab = "audio";
   listeningAction = null;
   listeningSlot = "main";
@@ -28,10 +29,11 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Pauses simulation via super, refreshes audio and fullscreen controls, and focuses Continue.
+   * Pauses simulation via super on the Pause Main Menu, refreshes controls, and focuses Resume.
    * @returns {void}
    */
   openPopup() {
+    this.activeView = "main";
     super.pauseAndShow();
     this.syncAllControls();
     if (typeof focusElementDom === "function") {
@@ -40,14 +42,56 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Resumes simulation via super and returns keyboard focus to the game canvas.
+   * Resumes simulation via super, resets active view to main, and restores canvas focus.
    * @returns {void}
    */
   closePopup() {
     this.listeningAction = null;
+    this.activeView = "main";
     super.resumeAndHide();
     if (typeof focusElementDom === "function") {
       focusElementDom("game-canvas");
+    }
+  }
+
+  /**
+   * Navigates from the Pause Main Menu into the Settings sub-menu and focuses Back.
+   * @returns {void}
+   */
+  openSettingsView() {
+    this.activeView = "settings";
+    this.listeningAction = null;
+    this.syncAllControls();
+    if (typeof focusElementDom === "function") {
+      focusElementDom("pause-back-btn");
+    }
+  }
+
+  /**
+   * Returns from the Settings sub-menu back to the Pause Main Menu and focuses Settings.
+   * @returns {void}
+   */
+  showMainView() {
+    this.activeView = "main";
+    this.listeningAction = null;
+    this.syncPauseViewUi();
+    if (typeof focusElementDom === "function") {
+      focusElementDom("pause-settings-btn");
+    }
+  }
+
+  /**
+   * Synchronizes Pause Main Menu versus Settings sub-menu visibility and card width class.
+   * @returns {void}
+   */
+  syncPauseViewUi() {
+    const isSettings = this.activeView === "settings";
+    if (typeof setElementVisibilityDom === "function") {
+      setElementVisibilityDom("pause-main-view", !isSettings);
+      setElementVisibilityDom("pause-settings-view", isSettings);
+    }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("pause-frame-card", "ingame-frame-card--main", !isSettings);
     }
   }
 
@@ -66,14 +110,15 @@ class PausePopup extends BaseOverlayPopup {
   /**
    * Resolves the logical popup action for a keydown code without touching DOM Event objects.
    * @param {string} code - KeyboardEvent code string.
-   * @param {boolean} isSwitchFocused - True when a switch button holds focus.
-   * @returns {string} Action token ("open", "toggle", "close", "block", or "none").
+   * @param {boolean} isSwitchFocused - True when an interactive sub-action button holds focus.
+   * @returns {string} Action token ("open", "toggle", "back", "close", "block", or "none").
    */
   resolveKeyAction(code, isSwitchFocused) {
     if (code === "Tab" && !this.isOpen) { return "open"; }
+    if (this.isOpen && this.activeView === "settings" && code === "Escape") { return "back"; }
     if (code === "Escape" || code === "KeyP") { return "toggle"; }
     if (!this.isOpen) { return "none"; }
-    if (code === "Enter" && !isSwitchFocused) { return "close"; }
+    if (this.activeView === "main" && code === "Enter" && !isSwitchFocused) { return "close"; }
     return "block";
   }
 
@@ -83,13 +128,10 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   applyKeyAction(action) {
-    if (action === "open") {
-      this.openPopup();
-    } else if (action === "toggle") {
-      this.togglePopup();
-    } else if (action === "close") {
-      this.closePopup();
-    }
+    if (action === "open") { this.openPopup(); }
+    else if (action === "toggle") { this.togglePopup(); }
+    else if (action === "back") { this.showMainView(); }
+    else if (action === "close") { this.closePopup(); }
   }
 
   /**
@@ -182,6 +224,7 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   syncPauseTabUi() {
+    this.syncPauseViewUi();
     const isCtrl = this.activeTab === "controls";
     if (typeof setElementVisibilityDom === "function") {
       setElementVisibilityDom("pause-panel-audio", !isCtrl); setElementVisibilityDom("pause-panel-controls", isCtrl);

@@ -7,7 +7,9 @@
     <link rel="icon" type="image/png" href="assets/favicon/favicon.png" />
     <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
     <link rel="stylesheet" href="style/style.css" />
+    <link rel="stylesheet" href="style/portraitLock.css" />
     <link rel="stylesheet" href="style/overlay.css" />
+    <link rel="stylesheet" href="style/pauseMenu.css" />
     <link rel="stylesheet" href="style/hudCorner.css" />
     <link rel="stylesheet" href="style/bossHud.css" />
     <link rel="stylesheet" href="style/hubModal.css" />
@@ -316,95 +318,146 @@
         </section>
 
         <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
-          <div class="ingame-frame-card" onclick="stopPauseCardEvent(event)">
-            <header class="pause-frame-header">
-              <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
-              <div class="pause-tab-strip" role="tablist" aria-label="Settings categories">
-                <button type="button" id="pause-tab-audio" class="pause-tab-btn pause-tab-btn--active" role="tab" aria-selected="true" onclick="switchPauseTab('audio')">AUDIO &amp; DISPLAY</button>
-                <button type="button" id="pause-tab-controls" class="pause-tab-btn" role="tab" aria-selected="false" onclick="switchPauseTab('controls')">CONTROLS</button>
-              </div>
-            </header>
-            <div id="pause-panel-audio" class="ingame-frame-menu">
-              <div class="audio-row">
-                <div class="audio-row-head">
-                  <label class="audio-label" for="music-volume-slider">Music</label>
-                  <button type="button" id="music-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle music" onclick="toggleMusicControl()">
-                    <span class="audio-switch-knob" aria-hidden="true"></span>
-                  </button>
+          <div id="pause-frame-card" class="ingame-frame-card ingame-frame-card--main" onclick="stopPauseCardEvent(event)">
+            <div id="pause-main-view" class="pause-main-view">
+              <header class="pause-main-header">
+                <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
+              </header>
+              <nav class="pause-main-nav" aria-label="Pause menu">
+                <button type="button" id="pause-continue-btn" class="pause-menu-btn pause-menu-btn--resume" onclick="closePauseOverlay()">
+                  <span class="pause-menu-btn-left">
+                    <svg class="pause-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+                    <span>RESUME</span>
+                  </span>
+                </button>
+                <button type="button" id="pause-help-btn" class="pause-menu-btn pause-menu-btn--later" disabled aria-disabled="true">
+                  <span class="pause-menu-btn-left">
+                    <svg class="pause-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.7 1.1c0 1.6-2.3 2-2.3 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>
+                    <span>HELP</span>
+                  </span>
+                  <span class="pause-later-badge">LATER</span>
+                </button>
+                <button type="button" id="pause-settings-btn" class="pause-menu-btn pause-menu-btn--settings" onclick="openPauseSettings()">
+                  <span class="pause-menu-btn-left">
+                    <svg class="pause-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.6 4.4l-1.9.7a6.9 6.9 0 0 1-.8 1.9l.9 1.8-1.6 1.6-1.8-.9a6.9 6.9 0 0 1-1.9.8l-.7 1.9h-2.2l-.7-1.9a6.9 6.9 0 0 1-1.9-.8l-1.8.9-1.6-1.6.9-1.8a6.9 6.9 0 0 1-.8-1.9l-1.9-.7v-2.2l1.9-.7a6.9 6.9 0 0 1 .8-1.9l-.9-1.8 1.6-1.6 1.8.9a6.9 6.9 0 0 1 1.9-.8l.7-1.9h2.2l.7 1.9a6.9 6.9 0 0 1 1.9.8l1.8-.9 1.6 1.6-.9 1.8a6.9 6.9 0 0 1 .8 1.9l1.9.7V13z" fill="currentColor"/></svg>
+                    <span>SETTINGS</span>
+                  </span>
+                  <span class="pause-menu-chevron" aria-hidden="true">&#8250;</span>
+                </button>
+                <button type="button" id="pause-quit-btn" class="pause-menu-btn pause-menu-btn--quit" disabled aria-disabled="true">
+                  <span class="pause-menu-btn-left">
+                    <svg class="pause-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 16l4-4-4-4M18 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>QUIT GAME</span>
+                  </span>
+                  <span class="pause-later-badge pause-later-badge--quit">LATER</span>
+                </button>
+              </nav>
+              <p class="pause-footer-hint">TAB / ESC = Resume</p>
+            </div>
+            <div id="pause-settings-view" class="pause-settings-view d-none">
+              <header class="pause-frame-header pause-settings-header">
+                <button type="button" id="pause-back-btn" class="pause-back-btn" onclick="backToPauseMain()">
+                  <span aria-hidden="true">&#8592;</span>
+                  <span>BACK</span>
+                </button>
+                <h2 id="pause-settings-title" class="ingame-frame-title pause-settings-title">SETTINGS</h2>
+                <div class="pause-tab-strip" role="tablist" aria-label="Settings categories">
+                  <button type="button" id="pause-tab-audio" class="pause-tab-btn pause-tab-btn--active" role="tab" aria-selected="true" onclick="switchPauseTab('audio')">AUDIO &amp; DISPLAY</button>
+                  <button type="button" id="pause-tab-controls" class="pause-tab-btn" role="tab" aria-selected="false" onclick="switchPauseTab('controls')">CONTROLS</button>
                 </div>
-                <div class="audio-slider-row">
-                  <input id="music-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Music volume" oninput="handleMusicSliderInput(this)" />
-                  <span id="music-volume-percent" class="audio-percent">50%</span>
+              </header>
+              <div id="pause-panel-audio" class="ingame-frame-menu pause-settings-list">
+                <div class="audio-row settings-row-card">
+                  <label class="audio-label settings-row-label" for="music-volume-slider">Music</label>
+                  <div class="settings-row-controls">
+                    <button type="button" id="music-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle music" onclick="toggleMusicControl()">
+                      <span class="audio-switch-knob" aria-hidden="true"></span>
+                    </button>
+                    <input id="music-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Music volume" oninput="handleMusicSliderInput(this)" />
+                    <span id="music-volume-percent" class="audio-percent">50%</span>
+                  </div>
                 </div>
-              </div>
-              <div class="audio-row">
-                <div class="audio-row-head">
-                  <label class="audio-label" for="sfx-volume-slider">SFX</label>
-                  <button type="button" id="sfx-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle sound effects" onclick="toggleSfxControl()">
-                    <span class="audio-switch-knob" aria-hidden="true"></span>
-                  </button>
+                <div class="audio-row settings-row-card">
+                  <label class="audio-label settings-row-label" for="sfx-volume-slider">SFX</label>
+                  <div class="settings-row-controls">
+                    <button type="button" id="sfx-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-label="Toggle sound effects" onclick="toggleSfxControl()">
+                      <span class="audio-switch-knob" aria-hidden="true"></span>
+                    </button>
+                    <input id="sfx-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="65" aria-label="SFX volume" oninput="handleSfxSliderInput(this)" />
+                    <span id="sfx-volume-percent" class="audio-percent">65%</span>
+                  </div>
                 </div>
-                <div class="audio-slider-row">
-                  <input id="sfx-volume-slider" class="audio-slider" type="range" min="0" max="100" step="1" value="65" aria-label="SFX volume" oninput="handleSfxSliderInput(this)" />
-                  <span id="sfx-volume-percent" class="audio-percent">65%</span>
-                </div>
-              </div>
-              <div class="audio-row">
-                <div class="audio-row-head">
-                  <span id="fullscreen-toggle-label" class="audio-label">Fullscreen</span>
+                <div class="audio-row settings-row-card settings-row-card--toggle">
+                  <span id="fullscreen-toggle-label" class="audio-label settings-row-label">Fullscreen</span>
                   <button type="button" id="fullscreen-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="fullscreen-toggle-label" onclick="toggleFullscreenControl()">
                     <span class="audio-switch-knob" aria-hidden="true"></span>
                   </button>
                 </div>
-              </div>
-              <div class="audio-row">
-                <div class="audio-row-head">
-                  <span id="blood-vfx-toggle-label" class="audio-label">Blood VFX</span>
+                <div class="audio-row settings-row-card settings-row-card--toggle">
+                  <span id="blood-vfx-toggle-label" class="audio-label settings-row-label">Blood VFX</span>
                   <button type="button" id="blood-vfx-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-labelledby="blood-vfx-toggle-label" onclick="toggleBloodVfxControl()">
                     <span class="audio-switch-knob" aria-hidden="true"></span>
                   </button>
                 </div>
               </div>
+              <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings">
+                <div class="mouse-mode-row">
+                  <div class="audio-row-head">
+                    <span id="mouse-mode-toggle-label" class="audio-label">Mouse Mode</span>
+                    <button type="button" id="mouse-mode-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="mouse-mode-toggle-label" onclick="toggleMouseModeControl()">
+                      <span class="audio-switch-knob" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="audio-row-head">
+                    <span id="mouse-cursor-toggle-label" class="audio-label">Cursor</span>
+                    <button type="button" id="mouse-cursor-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-labelledby="mouse-cursor-toggle-label" onclick="toggleMouseCursorControl()">
+                      <span class="audio-switch-knob" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <button type="button" id="pause-keybind-reset" class="keybind-reset-btn" onclick="resetControllerKeyBindings()">RESET DEFAULTS</button>
+                </div>
+                <div class="audio-slider-row">
+                  <label class="audio-label" for="mouse-sensitivity-slider">Sensitivity</label>
+                  <input id="mouse-sensitivity-slider" class="audio-slider" type="range" min="25" max="200" step="5" value="100" aria-label="Mouse sensitivity" oninput="handleMouseSensitivityInput(this)" />
+                  <span id="mouse-sensitivity-percent" class="audio-percent">100%</span>
+                </div>
+                <p id="pause-keybind-status" class="keybind-status" role="status" aria-live="polite">Click MAIN or ALT to rebind (ESC cancels)</p>
+                <div class="keybind-head-row" aria-hidden="true">
+                  <span class="keybind-col-head">ACTION</span>
+                  <div class="keybind-slots">
+                    <span class="keybind-col-slot">MAIN</span>
+                    <span class="keybind-col-slot">ALT</span>
+                  </div>
+                </div>
+                <div id="pause-keybind-list" class="keybind-grid"></div>
+              </div>
+              <p class="pause-footer-hint">ESC = Back to Pause</p>
             </div>
-            <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings">
-              <div class="mouse-mode-row">
-                <div class="audio-row-head">
-                  <span id="mouse-mode-toggle-label" class="audio-label">Mouse Mode</span>
-                  <button type="button" id="mouse-mode-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="mouse-mode-toggle-label" onclick="toggleMouseModeControl()">
-                    <span class="audio-switch-knob" aria-hidden="true"></span>
-                  </button>
-                </div>
-                <div class="audio-row-head">
-                  <span id="mouse-cursor-toggle-label" class="audio-label">Cursor</span>
-                  <button type="button" id="mouse-cursor-toggle-btn" class="audio-toggle audio-toggle--on" role="switch" aria-checked="true" aria-labelledby="mouse-cursor-toggle-label" onclick="toggleMouseCursorControl()">
-                    <span class="audio-switch-knob" aria-hidden="true"></span>
-                  </button>
-                </div>
-                <button type="button" id="pause-keybind-reset" class="keybind-reset-btn" onclick="resetControllerKeyBindings()">RESET DEFAULTS</button>
-              </div>
-              <div class="audio-slider-row">
-                <label class="audio-label" for="mouse-sensitivity-slider">Sensitivity</label>
-                <input id="mouse-sensitivity-slider" class="audio-slider" type="range" min="25" max="200" step="5" value="100" aria-label="Mouse sensitivity" oninput="handleMouseSensitivityInput(this)" />
-                <span id="mouse-sensitivity-percent" class="audio-percent">100%</span>
-              </div>
-              <p id="pause-keybind-status" class="keybind-status" role="status" aria-live="polite">Click MAIN or ALT to rebind (ESC cancels)</p>
-              <div class="keybind-head-row" aria-hidden="true">
-                <span class="keybind-col-head">ACTION</span>
-                <div class="keybind-slots">
-                  <span class="keybind-col-slot">MAIN</span>
-                  <span class="keybind-col-slot">ALT</span>
-                </div>
-              </div>
-              <div id="pause-keybind-list" class="keybind-grid"></div>
-            </div>
-            <button type="button" id="pause-continue-btn" class="ingame-frame-continue" onclick="closePauseOverlay()">Tap / Enter / Click = Continue</button>
           </div>
         </section>
       </div>
     </main>
-    <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite">
+    <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite" aria-label="Portrait orientation lock">
       <div class="portrait-card">
-        <p class="portrait-text">Please rotate your device to landscape to play Sharky.</p>
+        <div class="portrait-slot-anim" aria-hidden="true">
+          <img id="portrait-anim-frame" class="portrait-anim-frame" src="assets/ui/portrait-lock/anim/1.png" alt="" />
+        </div>
+        <div class="portrait-slot-text">
+          <div class="portrait-oops-row">
+            <img class="portrait-bubbles-mini" src="assets/ui/portrait-lock/bubbles-cluster.png" alt="" />
+            <p class="portrait-oops-title">oops!</p>
+            <svg class="portrait-wave-svg" viewBox="0 0 48 24" aria-hidden="true">
+              <path d="M3 16c6-7 11-7 16 0 5-7 10-7 15 0 4-4 8-4 11 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <p class="portrait-headline">Sharky only supports Landscape Mode</p>
+          <p class="portrait-subtext">Please turn your device to landscape</p>
+          <div class="portrait-deco-strip" aria-hidden="true">
+            <img class="portrait-deco-bubbles" src="assets/ui/portrait-lock/bubbles-cluster.png" alt="" />
+            <img class="portrait-deco-shell" src="assets/ui/portrait-lock/shell-gold.png" alt="" />
+            <img class="portrait-deco-seaweed" src="assets/ui/portrait-lock/seaweed-green.png" alt="" />
+          </div>
+        </div>
       </div>
     </div>
     <script src="js/core/drawableObject.class.js"></script>
@@ -438,6 +491,7 @@
     <script src="js/hud/bossHud.class.js"></script>
     <script src="js/hud/targetArrowRenderer.class.js"></script>
     <script src="js/hud/pausePopup.class.js"></script>
+    <script src="js/hud/portraitLockController.class.js"></script>
     <script src="js/hud/marketPopup.class.js"></script>
     <script src="js/hud/skillUpgradePopup.class.js"></script>
     <script src="js/hud/unifiedHubPopup.class.js"></script>

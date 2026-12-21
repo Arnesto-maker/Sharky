@@ -43,6 +43,7 @@ class GameEngine {
    */
   initPopups() {
     this.pausePopup = new PausePopup(this);
+    this.portraitLock = new PortraitLockController(this);
     this.marketPopup = new MarketPopup(this);
     this.skillPopup = new SkillUpgradePopup(this);
     this.hubPopup = new UnifiedHubPopup(this, this.marketPopup, this.skillPopup);
@@ -90,13 +91,24 @@ class GameEngine {
   renderLoop(timestamp) {
     if (!this.isRunning || !this.world) { return; }
     this.updateDeltaSeconds(timestamp || performance.now());
-    if (!this.isPaused && !this.isViewportLocked()) {
+    const locked = this.syncPortraitLockState();
+    if (!this.isPaused && !locked) {
       this.advanceFixedSteps(this.world.character);
     } else {
       this.lastFrameTime = 0;
       this.accumulatorSec = 0;
     }
     this.finishRenderFrame();
+  }
+
+  /**
+   * Delegates portrait orientation lock pause and Landscape Pause-Menu handoff to PortraitLockController.
+   * @returns {boolean} True while portrait lock holds simulation paused.
+   */
+  syncPortraitLockState() {
+    const locked = this.isViewportLocked();
+    if (this.portraitLock) { return this.portraitLock.syncOrientation(locked, this.dtSec); }
+    return locked;
   }
 
   /**

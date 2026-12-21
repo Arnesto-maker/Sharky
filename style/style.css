@@ -115,43 +115,11 @@ body {
   outline-offset: 3px;
 }
 
-.portrait-lock {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 140;
-  padding: 1.5rem;
-  background-color: rgba(6, 24, 44, 0.96);
-  align-items: center;
-  justify-content: center;
-}
-
 .portrait-card {
   width: 100%;
   max-width: 1920px;
   max-height: 90dvh;
   overflow-y: auto;
-  padding: clamp(1rem, 2vw, 1.5rem);
-  background-color: #0e3157;
-  border: 2px solid var(--ui-hp-cyan);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.portrait-text {
-  font-family: var(--ui-sans);
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
-  line-height: 1.5;
-  color: var(--ui-white);
-}
-
-@media (orientation: portrait) {
-  .portrait-lock {
-    display: flex;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

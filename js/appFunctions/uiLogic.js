@@ -182,3 +182,55 @@ const toggleBloodVfxControl = () => {
     window.gameEngine.pausePopup.toggleBloodVfx();
   }
 };
+
+/**
+ * Navigates from the Pause Main Menu into the Settings sub-menu via PausePopup.
+ * @returns {void}
+ */
+const openPauseSettings = () => {
+  if (window.gameEngine && window.gameEngine.pausePopup) {
+    window.gameEngine.pausePopup.openSettingsView();
+  }
+};
+
+/**
+ * Navigates from the Settings sub-menu back to the Pause Main Menu via PausePopup.
+ * @returns {void}
+ */
+const backToPauseMain = () => {
+  if (window.gameEngine && window.gameEngine.pausePopup) {
+    window.gameEngine.pausePopup.showMainView();
+  }
+};
+
+/**
+ * Returns the ordered focusable DOM element IDs for the currently active Pause view.
+ * @returns {string[]} Focus trap ID list for Main Menu or Settings sub-menu.
+ */
+const getActivePauseFocusOrder = () => {
+  const popup = window.gameEngine && window.gameEngine.pausePopup;
+  if (!popup || popup.activeView !== "settings") {
+    return ["pause-continue-btn", "pause-settings-btn"];
+  }
+  if (popup.activeTab === "controls") {
+    return ["pause-back-btn", "pause-tab-audio", "pause-tab-controls", "mouse-mode-toggle-btn", "mouse-cursor-toggle-btn", "pause-keybind-reset", "mouse-sensitivity-slider"];
+  }
+  return ["pause-back-btn", "pause-tab-audio", "pause-tab-controls", "music-toggle-btn", "music-volume-slider", "sfx-toggle-btn", "sfx-volume-slider", "fullscreen-toggle-btn", "blood-vfx-toggle-btn"];
+};
+
+/**
+ * Updates the Portrait-Lock 58-frame Sharky image source cleanly in the DOM.
+ * @param {string} src - Relative PNG path for the active sequence frame.
+ * @returns {void}
+ */
+const renderPortraitLockFrameDom = (src) => {
+  const frameEl = document.getElementById("portrait-anim-frame");
+  if (!frameEl) { return; }
+  let current = frameEl.src;
+  if (typeof frameEl.getAttribute === "function") { current = frameEl.getAttribute("src"); }
+  if (current !== src) { frameEl.setAttribute("src", src); }
+  if (frameEl.style) {
+    frameEl.style.opacity = "1";
+    frameEl.style.transform = "none";
+  }
+};

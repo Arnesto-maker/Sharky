@@ -50,15 +50,14 @@ const focusElementDom = (elementId) => {
 };
 
 /**
- * Checks whether an audio or fullscreen switch button currently holds keyboard focus.
- * @returns {boolean} True when activeElement has class audio-toggle.
+ * Checks whether an interactive pause toggle, tab, or navigation button currently holds focus.
+ * @returns {boolean} True when activeElement should handle Enter natively instead of closing pause.
  */
 const isSwitchElementFocusedDom = () => {
   const active = document.activeElement;
-  if (active && active.classList && active.classList.contains("audio-toggle")) {
-    return true;
-  }
-  return false;
+  if (!active || !active.classList) { return false; }
+  if (active.classList.contains("audio-toggle") || active.classList.contains("pause-tab-btn")) { return true; }
+  return active.id === "pause-settings-btn" || active.id === "pause-back-btn";
 };
 
 /**
@@ -214,21 +213,21 @@ const stopPauseCardEvent = (event) => {
 };
 
 /**
- * Wraps Tab and Shift+Tab keyboard focus cleanly inside the modal Pause dialog.
+ * Wraps Tab and Shift+Tab keyboard focus cleanly inside the active Pause view.
  * @param {KeyboardEvent} event - Active Tab keydown event while PausePopup is open.
  * @returns {void}
  */
 const trapPauseFocusDom = (event) => {
+  let order = PAUSE_FOCUS_ORDER;
+  if (typeof getActivePauseFocusOrder === "function") { order = getActivePauseFocusOrder(); }
   const activeId = document.activeElement && document.activeElement.id;
-  const idx = PAUSE_FOCUS_ORDER.indexOf(activeId);
+  const idx = order.indexOf(activeId);
   let step = 1;
   if (event.shiftKey) { step = -1; }
   let nextIdx = 0;
-  if (idx !== -1) {
-    nextIdx = (idx + step + PAUSE_FOCUS_ORDER.length) % PAUSE_FOCUS_ORDER.length;
-  }
+  if (idx !== -1) { nextIdx = (idx + step + order.length) % order.length; }
   event.preventDefault();
-  focusElementDom(PAUSE_FOCUS_ORDER[nextIdx]);
+  focusElementDom(order[nextIdx]);
 };
 
 /**
