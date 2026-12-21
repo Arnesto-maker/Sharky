@@ -8,6 +8,7 @@ const KEY_BINDING_ACTIONS = [
   { id: "finSlap", label: "Fin Slap" },
   { id: "range", label: "Projectile" },
   { id: "cycleMode", label: "Switch Projectile" },
+  { id: "market", label: "Sharky Hub / Buy" },
 ];
 const appSettings = setDefaultSettingsTemplate();
 
@@ -64,10 +65,10 @@ const applyStoredKeyBindings = (parsed) => {
   for (let i = 0; i < KEY_BINDING_ACTIONS.length; i++) {
     const id = KEY_BINDING_ACTIONS[i].id;
     const entry = parsed.keyBindings[id];
-    if (typeof entry === "string" && entry.length > 0) { appSettings.keyBindings[id].main = entry; }
+    if (typeof entry === "string" && entry.length > 0 && entry !== "Escape") { appSettings.keyBindings[id].main = entry; }
     else if (entry && typeof entry === "object") {
-      if (typeof entry.main === "string") { appSettings.keyBindings[id].main = entry.main; }
-      if (typeof entry.alt === "string") { appSettings.keyBindings[id].alt = entry.alt; }
+      if (typeof entry.main === "string" && entry.main !== "Escape") { appSettings.keyBindings[id].main = entry.main; }
+      if (typeof entry.alt === "string" && entry.alt !== "Escape") { appSettings.keyBindings[id].alt = entry.alt; }
     }
   }
 };
@@ -308,7 +309,7 @@ const swapExistingKeyCode = (action, slot, code, prev) => {
  * @returns {boolean} True when assignment succeeds.
  */
 const setKeyBindingSetting = (action, code, slot = "main") => {
-  if (!code || !appSettings.keyBindings || !appSettings.keyBindings[action]) { return false; }
+  if (!code || code === "Escape" || !appSettings.keyBindings || !appSettings.keyBindings[action]) { return false; }
   let targetSlot = "main";
   if (slot === "alt") { targetSlot = "alt"; }
   const prev = appSettings.keyBindings[action][targetSlot] || "";

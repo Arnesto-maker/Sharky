@@ -26,8 +26,30 @@
   gap: 0.75rem;
 }
 
-.hub-tab-strip {
+.hub-desktop-title {
   display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hub-title-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: flex;
+}
+
+.hub-modal-title {
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #9ef7ff;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+  display: flex;
+}
+
+.hub-tab-strip {
+  display: none;
   align-items: center;
   gap: 0.5rem;
 }

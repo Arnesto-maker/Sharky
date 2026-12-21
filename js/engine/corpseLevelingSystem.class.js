@@ -7,6 +7,7 @@ class CorpseLevelingSystem {
   hapticManager = null;
   corpses = [];
   shockwaves = [];
+  collisionMatrix = null;
   defeatSequence = 0;
 
   /**
@@ -19,6 +20,9 @@ class CorpseLevelingSystem {
     this.world = world;
     this.audioManager = audioManager;
     this.hapticManager = hapticManager;
+    if (typeof CreatureCollisionMatrix === "function") {
+      this.collisionMatrix = new CreatureCollisionMatrix();
+    }
   }
 
   /**
@@ -48,7 +52,7 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Sinks corpses, triggers eating within EAT_RADIUS_PX, and removes expired entries.
+   * Sinks corpses, resolves normal bumps against barriers and creatures, and checks passive eating.
    * @param {Character} char - Playable Sharky.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {number} nowMs - Current simulation timestamp in milliseconds.
@@ -59,11 +63,47 @@ class CorpseLevelingSystem {
     for (let i = this.corpses.length - 1; i >= 0; i--) {
       const c = this.corpses[i];
       c.updateCorpse(dtSec);
+      this.resolveCorpsePhysics(c);
       if (!char.isDead && c.isEdibleReady() && c.isWithinEatRadius(mouth.x, mouth.y, CombatConfig.EAT_RADIUS_PX)) {
         this.consumeCorpse(char, c, nowMs);
       }
       if (c.isExpired()) { this.corpses.splice(i, 1); }
     }
+  }
+
+  /**
+   * Resolves pure physical normal bumps for a corpse against level barriers and live creatures.
+   * @param {EdibleCorpse} corpse - Active defeated enemy corpse.
+   * @returns {void}
+   */
+  resolveCorpsePhysics(corpse) {
+    if (!this.collisionMatrix || !this.world || corpse.collected) { return; }
+    const barriers = this.world.barriers || [];
+    this.collisionMatrix.resolveBarrierCollisions(corpse, barriers);
+    const enemies = this.world.spawner.getAllEnemies();
+    for (let i = 0; i < enemies.length; i++) {
+      this.resolveCorpseCreatureBump(enemies[i], corpse, barriers);
+    }
+  }
+
+  /**
+   * Resolves one elastic normal bump between a live creature and a corpse without status or VFX.
+   * @param {Enemy} enemy - Active live creature.
+   * @param {EdibleCorpse} corpse - Active defeated enemy corpse.
+   * @param {Array<Barrier>} barriers - Active level barriers for post-bump containment.
+   * @returns {boolean} True when a normal bump occurred.
+   */
+  resolveCorpseCreatureBump(enemy, corpse, barriers) {
+    if (!this.collisionMatrix.broadphaseOverlap(enemy, corpse)) { return false; }
+    const contact = this.collisionMatrix.computeContact(enemy, corpse);
+    if (!contact) { return false; }
+    this.collisionMatrix.separatePositions(enemy, corpse, contact);
+    this.collisionMatrix.resolveMomentum(enemy, corpse, contact);
+    this.collisionMatrix.resolveBarrierCollisions(corpse, barriers);
+    this.collisionMatrix.resolveBarrierCollisions(enemy, barriers);
+    enemy.clampToWaterBounds();
+    corpse.clampToWaterBounds();
+    return true;
   }
 
   /**

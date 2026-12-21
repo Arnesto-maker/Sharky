@@ -115,7 +115,38 @@ const spendSkillUpgrade = (upgradeId) => {
 };
 
 /**
- * Handles F9 (DEBUG), KeyB (MARKETPLACE), KeyU (SKILL UPGRADES), and ESC for the glass hub.
+ * Checks whether a KeyboardEvent code matches the user's bound Buy / Sharky Hub key (MAIN or ALT).
+ * @param {string} code - KeyboardEvent code string.
+ * @returns {boolean} True when the code triggers or closes the Sharky Hub.
+ */
+const isMarketActionKey = (code) => {
+  if (!code || code === "Escape") { return false; }
+  if (typeof getKeyBindingCode !== "function") { return code === "KeyB"; }
+  const mainCode = getKeyBindingCode("market", "main") || "KeyB";
+  const altCode = getKeyBindingCode("market", "alt") || "";
+  return code === mainCode || (altCode.length > 0 && code === altCode);
+};
+
+/**
+ * Synchronizes the Sharky Hub HUD key badge and Continue button label with the user's Buy key.
+ * @returns {void}
+ */
+const syncHubKeyLabelsDom = () => {
+  let mainLabel = "B";
+  let altLabel = "";
+  if (typeof getKeyBindingCode === "function" && typeof formatKeyCodeLabel === "function") {
+    mainLabel = formatKeyCodeLabel(getKeyBindingCode("market", "main") || "KeyB");
+    const altCode = getKeyBindingCode("market", "alt");
+    if (altCode) { altLabel = formatKeyCodeLabel(altCode); }
+  }
+  renderTextById("hud-key-hub", mainLabel);
+  let btnKeys = mainLabel;
+  if (altLabel) { btnKeys = mainLabel + " / " + altLabel; }
+  renderTextById("hub-continue-btn", "CONTINUE [" + btnKeys + "]");
+};
+
+/**
+ * Handles F9 (DEBUG) and the user's bound Buy / Sharky Hub key without touching Escape.
  * @param {KeyboardEvent} event - Browser keyboard event.
  * @returns {boolean} True when the key was consumed.
  */
@@ -123,21 +154,19 @@ const handleCombatModalKey = (event) => {
   if (event.code === "F9") { event.preventDefault(); toggleDebugPanel(); return true; }
   const hub = getActiveHubPopup();
   if (hub && hub.isOpen) { return consumeOpenHubKey(event, hub); }
-  if (event.code === "KeyB" && hub) { event.preventDefault(); hub.openTab("market"); return true; }
-  if (event.code === "KeyU" && hub) { event.preventDefault(); hub.openTab("skills"); return true; }
+  if (hub && isMarketActionKey(event.code)) { event.preventDefault(); hub.openTab("market"); return true; }
   return false;
 };
 
 /**
- * Handles closing, tab switching, and input blocking while the unified glass hub is open.
+ * Closes the open Sharky Hub strictly via the user's bound Buy key (never Escape) and blocks input.
  * @param {KeyboardEvent} event - Browser keyboard event.
  * @param {UnifiedHubPopup} hub - Active open glass hub instance.
- * @returns {boolean} Always true while the modal is open.
+ * @returns {boolean} True when consumed; false for Escape so browser fullscreen stays untouched.
  */
 const consumeOpenHubKey = (event, hub) => {
-  if (event.code === "Escape") { event.preventDefault(); hub.closePopup(); return true; }
-  if (event.code === "KeyB") { event.preventDefault(); hub.toggleTab("market"); return true; }
-  if (event.code === "KeyU") { event.preventDefault(); hub.toggleTab("skills"); return true; }
+  if (event.code === "Escape") { return false; }
+  if (isMarketActionKey(event.code)) { event.preventDefault(); hub.closePopup(); return true; }
   return true;
 };
 

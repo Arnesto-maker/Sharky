@@ -118,5 +118,6 @@ class UnifiedHubPopup extends BaseOverlayPopup {
     if (typeof renderHubHeaderDom === "function") {
       renderHubHeaderDom(char, this.activeTab, PlayerHud.toRomanLevel(char.level));
     }
+    if (typeof syncHubKeyLabelsDom === "function") { syncHubKeyLabelsDom(); }
   }
 }

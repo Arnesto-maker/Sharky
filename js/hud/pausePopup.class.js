@@ -108,15 +108,15 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Resolves the logical popup action for a keydown code without touching DOM Event objects.
+   * Resolves the logical popup action for a keydown code while keeping Escape disabled for fullscreen.
    * @param {string} code - KeyboardEvent code string.
    * @param {boolean} isSwitchFocused - True when an interactive sub-action button holds focus.
-   * @returns {string} Action token ("open", "toggle", "back", "close", "block", or "none").
+   * @returns {string} Action token ("open", "toggle", "close", "block", or "none").
    */
   resolveKeyAction(code, isSwitchFocused) {
+    if (code === "Escape") { return "none"; }
     if (code === "Tab" && !this.isOpen) { return "open"; }
-    if (this.isOpen && this.activeView === "settings" && code === "Escape") { return "back"; }
-    if (code === "Escape" || code === "KeyP") { return "toggle"; }
+    if (code === "KeyP") { return "toggle"; }
     if (!this.isOpen) { return "none"; }
     if (this.activeView === "main" && code === "Enter" && !isSwitchFocused) { return "close"; }
     return "block";
@@ -239,20 +239,26 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Starts listening for the next key for MAIN or ALT of a controller action.
-   * @param {string} action - Action key ("up", "dash", "finSlap", etc.).
+   * Starts listening for the next key for MAIN or ALT of an action (clicking again cancels).
+   * @param {string} action - Action key ("up", "dash", "finSlap", "market", etc.).
    * @param {string} [slot="main"] - Target slot ("main" or "alt").
    * @returns {void}
    */
   startKeyRebind(action, slot = "main") {
+    let target = "main";
+    if (slot === "alt") { target = "alt"; }
+    if (this.listeningAction === action && this.listeningSlot === target) {
+      this.listeningAction = null;
+      this.syncKeyBindingsUi("Key rebind cancelled", false);
+      return;
+    }
     this.listeningAction = action;
-    this.listeningSlot = "main";
-    if (slot === "alt") { this.listeningSlot = "alt"; }
-    this.syncKeyBindingsUi("Press any key for " + this.listeningSlot.toUpperCase() + " (ESC cancels)");
+    this.listeningSlot = target;
+    this.syncKeyBindingsUi("Press any key for " + target.toUpperCase() + " (ESC forbidden; click slot to cancel)", false);
   }
 
   /**
-   * Saves the pressed KeyCode for listeningAction & listeningSlot (Escape cancels).
+   * Saves the pressed KeyCode for listeningAction & listeningSlot, rejecting Escape with an error.
    * @param {string} code - KeyboardEvent code of the newly pressed key.
    * @returns {void}
    */
@@ -260,12 +266,13 @@ class PausePopup extends BaseOverlayPopup {
     const action = this.listeningAction;
     const slot = this.listeningSlot;
     this.listeningAction = null;
-    if (!action || code === "Escape") {
-      this.syncKeyBindingsUi("Key rebind cancelled");
+    if (!action) { return; }
+    if (code === "Escape") {
+      this.syncKeyBindingsUi("ESC is forbidden (reserved for browser fullscreen)", true);
       return;
     }
     if (typeof setKeyBindingSetting === "function") { setKeyBindingSetting(action, code, slot); }
-    this.syncKeyBindingsUi("Bound " + slot.toUpperCase() + " to [" + formatKeyCodeLabel(code) + "]");
+    this.syncKeyBindingsUi("Bound " + slot.toUpperCase() + " to [" + formatKeyCodeLabel(code) + "]", false);
   }
 
   /**
@@ -275,19 +282,22 @@ class PausePopup extends BaseOverlayPopup {
   resetKeyBindings() {
     this.listeningAction = null;
     if (typeof resetKeyBindingsSetting === "function") { resetKeyBindingsSetting(); }
-    this.syncKeyBindingsUi("Default keys restored");
+    this.syncKeyBindingsUi("Default keys restored", false);
   }
 
   /**
-   * Updates the MAIN/ALT key-binding list in the Controls sub-menu, status line, and HUD badges.
-   * @param {string} [statusText="Click MAIN or ALT to rebind (ESC cancels)"] - Status line text.
+   * Updates the MAIN/ALT key-binding list, status banner (including red error state), and HUD badges.
+   * @param {string} [statusText="Click MAIN or ALT to rebind (click slot again to cancel)"] - Status line text.
+   * @param {boolean} [isError=false] - True to display the red-bordered error state.
    * @returns {void}
    */
-  syncKeyBindingsUi(statusText = "Click MAIN or ALT to rebind (ESC cancels)") {
+  syncKeyBindingsUi(statusText = "Click MAIN or ALT to rebind (click slot again to cancel)", isError = false) {
     let listeningKey = null;
     if (this.listeningAction) { listeningKey = this.listeningAction + ":" + this.listeningSlot; }
     if (typeof renderKeyBindingsDom === "function") { renderKeyBindingsDom(listeningKey); }
     if (typeof renderTextById === "function") { renderTextById("pause-keybind-status", statusText); }
+    if (typeof setElementClassStateDom === "function") { setElementClassStateDom("pause-keybind-status", "keybind-status--error", Boolean(isError)); }
+    if (typeof syncHubKeyLabelsDom === "function") { syncHubKeyLabelsDom(); }
   }
 
   /**

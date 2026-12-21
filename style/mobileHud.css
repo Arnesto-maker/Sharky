@@ -286,6 +286,8 @@
   .hud-touch-skills { display: flex; }
   .boss-hud-section { top: 0.35rem; width: min(46vw, 370px); }
   .boss-hp-track { height: 16px; }
+  .hub-desktop-title { display: none; }
+  .hub-tab-strip { display: flex; }
   .hub-col--skills { display: none; }
   .hub-columns--skills .hub-col--market { display: none; }
   .hub-columns--skills .hub-col--skills { display: flex; }

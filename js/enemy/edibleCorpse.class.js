@@ -12,8 +12,12 @@ class EdibleCorpse extends DrawableObject {
   floorStopY = 900;
   sinkSpeed = 62;
   bobPhase = 0;
-  knockX = 0;
-  knockY = 0;
+  vx = 0;
+  vy = 0;
+  collisionRadius = 46;
+  mass = 1.0;
+  restitution = 0.55;
+  affinityType = "NORMAL";
   deathFrames = [];
   deathAnimSec = 0;
   worldWidth = 8192;
@@ -34,7 +38,7 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Copies position, size, world width, and eat yield values from the defeated enemy.
+   * Copies position, size, collision physics parameters, and eat yields from the defeated enemy.
    * @param {Enemy} enemy - Defeated enemy.
    * @returns {void}
    */
@@ -44,6 +48,8 @@ class EdibleCorpse extends DrawableObject {
     this.x = enemy.x + (enemy.width - this.width) * 0.5;
     this.y = enemy.y + (enemy.height - this.height) * 0.5;
     this.worldWidth = enemy.worldWidth || 8192;
+    this.collisionRadius = Math.max(24, (enemy.collisionRadius || Math.min(this.width, this.height) * 0.34) * 0.92);
+    this.mass = enemy.mass || 1.0;
     this.eatHealHp = enemy.eatHealHp || 15;
     this.eatExp = enemy.eatExp || 15;
     this.eatStamina = enemy.eatStamina || CombatConfig.STAMINA_EAT_GAIN;
@@ -73,8 +79,8 @@ class EdibleCorpse extends DrawableObject {
     this.remainingSec = CombatConfig.CORPSE_DURATION_SEC;
     this.maxDurationSec = CombatConfig.CORPSE_DURATION_SEC;
     if (knockDirX !== 0) {
-      this.knockX = knockDirX * 520;
-      this.knockY = -125;
+      this.vx = knockDirX * 520;
+      this.vy = -125;
       this.eatDelaySec = 0.65;
     } else {
       this.eatDelaySec = 0.35;
@@ -137,19 +143,37 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
-   * Integrates damped fin-slap knockback within safe water and world bounds.
+   * Integrates damped knockback and bump velocity within safe water and world bounds.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   stepKnockbackMotion(dtSec) {
-    if (Math.abs(this.knockX) < 1 && Math.abs(this.knockY) < 1) { return; }
-    this.x += this.knockX * dtSec;
-    this.y += this.knockY * dtSec;
+    if (Math.abs(this.vx) < 1 && Math.abs(this.vy) < 1) { return; }
+    this.x += this.vx * dtSec;
+    this.y += this.vy * dtSec;
     const damp = Math.pow(0.04, dtSec);
-    this.knockX *= damp;
-    this.knockY *= damp;
+    this.vx *= damp;
+    this.vy *= damp;
+    this.clampToWaterBounds();
+  }
+
+  /**
+   * Clamps corpse position cleanly inside horizontal world limits and the edible floor line.
+   * @returns {void}
+   */
+  clampToWaterBounds() {
     this.x = Math.max(60, Math.min(this.worldWidth - this.width - 60, this.x));
     this.y = Math.max(66, Math.min(this.floorStopY - this.height, this.y));
+  }
+
+  /**
+   * No-op barrier bounce hook preserving pure normal physical bump without extra animation or VFX.
+   * @param {number} nx - Outward barrier contact normal X.
+   * @param {number} ny - Outward barrier contact normal Y.
+   * @returns {void}
+   */
+  onBarrierBounce(nx, ny) {
+    if (nx === 0 && ny === 0) { return; }
   }
 
   /**
@@ -173,11 +197,19 @@ class EdibleCorpse extends DrawableObject {
   }
 
   /**
+   * Computes the collision center point of the corpse in world coordinates.
+   * @returns {{cx: number, cy: number}} Center point in design pixels.
+   */
+  getCollisionCenter() {
+    return { cx: this.x + this.width * 0.5, cy: this.y + this.height * 0.5 };
+  }
+
+  /**
    * Computes the center point of the corpse in world coordinates.
    * @returns {{cx: number, cy: number}} Center point in design pixels.
    */
   getCenter() {
-    return { cx: this.x + this.width * 0.5, cy: this.y + this.height * 0.5 };
+    return this.getCollisionCenter();
   }
 
   /**

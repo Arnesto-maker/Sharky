@@ -164,8 +164,8 @@ class PlayerHud {
       renderCombatHudDom(char, roman);
     }
     if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-skill-btn", "hud-trigger--alert", char.skillPoints > 0);
-      setElementClassStateDom("mob-skill-btn", "hud-trigger--alert", char.skillPoints > 0);
+      setElementClassStateDom("hud-market-btn", "hud-trigger--alert", char.skillPoints > 0);
+      setElementClassStateDom("mob-market-btn", "hud-trigger--alert", char.skillPoints > 0);
       setElementClassStateDom("hud-corner-module", "hud-stamina--low", char.staminaFeedbackSec > 0);
     }
   }

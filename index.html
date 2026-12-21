@@ -136,17 +136,11 @@
             </div>
             <div id="hud-menu-strip" class="hud-menu-strip" aria-label="Game menus">
               <div class="hud-menu-slot">
-                <button type="button" id="hud-market-btn" class="hud-menu-orb" aria-label="Open marketplace (B)" onclick="toggleMarketOverlay()">
-                  <img class="hud-menu-icon" src="assets/hud/icons/menu/market.png" alt="" />
-                </button>
-                <span class="hud-skill-key">B</span>
-              </div>
-              <div class="hud-menu-slot">
-                <button type="button" id="hud-skill-btn" class="hud-menu-orb" aria-label="Open skill upgrades (U)" onclick="toggleSkillOverlay()">
-                  <img class="hud-menu-icon" src="assets/hud/icons/menu/upgrade.png" alt="" />
+                <button type="button" id="hud-market-btn" class="hud-menu-orb" aria-label="Open Sharky Hub (B)" onclick="toggleMarketOverlay()">
+                  <img class="hud-menu-icon" src="assets/hud/icons/menu/sharky-hub.png" alt="" />
                 </button>
                 <span id="hud-skill-badge" class="hud-plus-badge d-none" aria-hidden="true">+1</span>
-                <span class="hud-skill-key">U</span>
+                <span id="hud-key-hub" class="hud-skill-key">B</span>
               </div>
               <div class="hud-menu-slot">
                 <button type="button" id="hud-pause-btn" class="hud-menu-orb" aria-label="Open pause menu (Tab)" onclick="togglePauseOverlay()">
@@ -168,12 +162,9 @@
         </div>
 
         <nav id="hud-mobile-menus" class="hud-mobile-menus" aria-label="Mobile game menus">
-          <button type="button" id="mob-market-btn" class="mob-menu-orb" aria-label="Open marketplace" onclick="toggleMarketOverlay()">
-            <img class="hud-menu-icon" src="assets/hud/icons/menu/market.png" alt="" />
-          </button>
           <div class="mob-menu-wrap">
-            <button type="button" id="mob-skill-btn" class="mob-menu-orb" aria-label="Open skill upgrades" onclick="toggleSkillOverlay()">
-              <img class="hud-menu-icon" src="assets/hud/icons/menu/upgrade.png" alt="" />
+            <button type="button" id="mob-market-btn" class="mob-menu-orb" aria-label="Open Sharky Hub" onclick="toggleMarketOverlay()">
+              <img class="hud-menu-icon" src="assets/hud/icons/menu/sharky-hub.png" alt="" />
             </button>
             <span id="mob-skill-badge" class="hud-plus-badge d-none" aria-hidden="true">+1</span>
           </div>
@@ -275,9 +266,13 @@
           </div>
         </aside>
 
-        <section id="ingame-hub-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="hub-tab-market" onclick="handleHubBackdropClick(event)">
+        <section id="ingame-hub-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="hub-modal-title" onclick="handleHubBackdropClick(event)">
           <div class="hub-glass-card" onclick="stopPauseCardEvent(event)">
             <header class="hub-glass-header">
+              <div class="hub-desktop-title">
+                <img class="hub-title-icon" src="assets/hud/icons/menu/sharky-hub.png" alt="" />
+                <h2 id="hub-modal-title" class="hub-modal-title">SHARKY HUB</h2>
+              </div>
               <div class="hub-tab-strip" role="tablist" aria-label="Marketplace and skill upgrade tabs">
                 <button type="button" id="hub-tab-market" class="hub-tab-btn hub-tab--active" role="tab" aria-selected="true" onclick="switchHubTab('market')">
                   <span class="hub-tab-key">B</span>
@@ -312,7 +307,7 @@
             </div>
             <footer class="hub-glass-footer">
               <p id="hub-status-msg" class="hub-status-msg" role="status" aria-live="polite"></p>
-              <button type="button" id="hub-continue-btn" class="hub-continue-btn" onclick="closeHubOverlay()">CONTINUE [B / U / ESC]</button>
+              <button type="button" id="hub-continue-btn" class="hub-continue-btn" onclick="closeHubOverlay()">CONTINUE [B]</button>
             </footer>
           </div>
         </section>
@@ -352,7 +347,7 @@
                   <span class="pause-later-badge pause-later-badge--quit">LATER</span>
                 </button>
               </nav>
-              <p class="pause-footer-hint">TAB / ESC = Resume</p>
+              <p class="pause-footer-hint">TAB = Pause &middot; ENTER = Resume</p>
             </div>
             <div id="pause-settings-view" class="pause-settings-view d-none">
               <header class="pause-frame-header pause-settings-header">
@@ -421,7 +416,7 @@
                   <input id="mouse-sensitivity-slider" class="audio-slider" type="range" min="25" max="200" step="5" value="100" aria-label="Mouse sensitivity" oninput="handleMouseSensitivityInput(this)" />
                   <span id="mouse-sensitivity-percent" class="audio-percent">100%</span>
                 </div>
-                <p id="pause-keybind-status" class="keybind-status" role="status" aria-live="polite">Click MAIN or ALT to rebind (ESC cancels)</p>
+                <p id="pause-keybind-status" class="keybind-status" role="status" aria-live="polite">Click MAIN or ALT to rebind (click slot again to cancel)</p>
                 <div class="keybind-head-row" aria-hidden="true">
                   <span class="keybind-col-head">ACTION</span>
                   <div class="keybind-slots">
@@ -431,7 +426,7 @@
                 </div>
                 <div id="pause-keybind-list" class="keybind-grid"></div>
               </div>
-              <p class="pause-footer-hint">ESC = Back to Pause</p>
+              <p class="pause-footer-hint">Use &larr; BACK to return to Pause</p>
             </div>
           </div>
         </section>
