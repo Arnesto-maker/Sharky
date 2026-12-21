@@ -228,7 +228,7 @@
 
         <aside id="debug-top-anchor" class="debug-top-anchor" aria-label="Debug instruments and parameters">
           <button type="button" id="debug-toggle-btn" class="debug-toggle-btn" aria-expanded="false" aria-controls="debug-drawer" onclick="toggleDebugPanel()">DEBUG [F9]</button>
-          <div id="debug-drawer" class="debug-drawer d-none">
+          <div id="debug-drawer" class="debug-drawer d-none" onscroll="handleSharkyScrollDom(this)">
             <div class="debug-metrics">
               <span id="dbg-anim" class="debug-pill debug-pill--accent">ANIM: idle</span>
               <span id="dbg-pos" class="debug-pill">POS: 240,430</span>
@@ -292,7 +292,7 @@
                 <span class="hub-stat-chip hub-stat-chip--bottle"><img class="hub-stat-icon" src="assets/hud/icons/poison.png" alt="" /><strong id="hub-bottles-val">0</strong></span>
               </div>
             </header>
-            <div id="hub-columns" class="hub-columns">
+            <div id="hub-columns" class="hub-columns" onscroll="handleSharkyScrollDom(this)">
               <div id="hub-col-market" class="hub-col hub-col--market">
                 <h2 class="hub-section-title">MARKETPLACE &mdash; 1/10 SINGLE-COIN SCALE</h2>
                 <div id="market-offer-list" class="hub-market-grid"></div>
@@ -313,12 +313,12 @@
         </section>
 
         <section id="ingame-pause-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="pause-frame-title" onclick="handlePauseBackdropClick(event)">
-          <div id="pause-frame-card" class="ingame-frame-card ingame-frame-card--main" onclick="stopPauseCardEvent(event)">
+          <div id="pause-frame-card" class="ingame-frame-card ingame-frame-card--main" tabindex="-1" onclick="stopPauseCardEvent(event)">
             <div id="pause-main-view" class="pause-main-view">
               <header class="pause-main-header">
                 <h2 id="pause-frame-title" class="ingame-frame-title">PAUSE</h2>
               </header>
-              <nav class="pause-main-nav" aria-label="Pause menu">
+              <nav class="pause-main-nav" aria-label="Pause menu" onscroll="handleSharkyScrollDom(this)">
                 <button type="button" id="pause-continue-btn" class="pause-menu-btn pause-menu-btn--resume" onclick="closePauseOverlay()">
                   <span class="pause-menu-btn-left">
                     <svg class="pause-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
@@ -360,7 +360,7 @@
                   <button type="button" id="pause-tab-controls" class="pause-tab-btn" role="tab" aria-selected="false" onclick="switchPauseTab('controls')">CONTROLS</button>
                 </div>
               </header>
-              <div id="pause-panel-audio" class="ingame-frame-menu pause-settings-list">
+              <div id="pause-panel-audio" class="ingame-frame-menu pause-settings-list" onscroll="handleSharkyScrollDom(this)">
                 <div class="audio-row settings-row-card">
                   <label class="audio-label settings-row-label" for="music-volume-slider">Music</label>
                   <div class="settings-row-controls">
@@ -394,7 +394,7 @@
                   </button>
                 </div>
               </div>
-              <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings">
+              <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings" onscroll="handleSharkyScrollDom(this)">
                 <div class="mouse-mode-row">
                   <div class="audio-row-head">
                     <span id="mouse-mode-toggle-label" class="audio-label">Mouse Mode</span>
@@ -432,7 +432,7 @@
       </div>
     </main>
     <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite" aria-label="Portrait orientation lock">
-      <div class="portrait-card">
+      <div class="portrait-card" onscroll="handleSharkyScrollDom(this)">
         <div class="portrait-slot-anim" aria-hidden="true">
           <img id="portrait-anim-frame" class="portrait-anim-frame" src="assets/ui/portrait-lock/anim/1.png" alt="" />
         </div>

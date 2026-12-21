@@ -36,6 +36,10 @@
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  *.is-scrolling {
     scrollbar-color: var(--ui-hp-cyan) rgba(4, 18, 34, 0.38);
   }
 }
@@ -54,21 +58,33 @@
 *::-webkit-scrollbar-track {
   margin-block: clamp(22px, 14dvh, 92px);
   margin-inline: clamp(22px, 12vw, 92px);
-  background: rgba(4, 18, 34, 0.42);
-  border: 1px solid var(--ui-holo-rim-soft);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 999px;
+}
+
+*.is-scrolling::-webkit-scrollbar-track {
+  background: rgba(4, 18, 34, 0.42);
+  border-color: var(--ui-holo-rim-soft);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--ui-armor-ice) 0%, var(--ui-hp-cyan) 55%, #0094c6 100%);
+  background: transparent;
   border-radius: 999px;
-  border: 1px solid rgba(4, 18, 34, 0.55);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+*.is-scrolling::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--ui-armor-ice) 0%, var(--ui-hp-cyan) 55%, #0094c6 100%);
+  border-color: rgba(4, 18, 34, 0.55);
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.48);
 }
 
-*::-webkit-scrollbar-thumb:hover,
+*.is-scrolling::-webkit-scrollbar-thumb:hover,
 *::-webkit-scrollbar-thumb:active {
   background: linear-gradient(180deg, var(--ui-gold) 0%, var(--ui-hp-cyan) 100%);
+  border-color: rgba(4, 18, 34, 0.55);
 }
 
 *::-webkit-scrollbar-corner {
@@ -163,10 +179,16 @@ body {
   display: flex;
 }
 
-#game-canvas:focus-visible,
+#game-canvas:focus,
+#game-canvas:focus-visible {
+  outline: none;
+}
+
 .skip-link:focus-visible {
-  outline: 3px solid var(--ui-gold);
-  outline-offset: 3px;
+  outline: none;
+  background-color: var(--ui-hp-cyan);
+  color: var(--ui-navy);
+  box-shadow: inset 0 0 0 3px #ffffff;
 }
 
 .portrait-card {

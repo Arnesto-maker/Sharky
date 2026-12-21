@@ -29,7 +29,7 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Pauses simulation via super on the Pause Main Menu, refreshes controls, and focuses Resume.
+   * Pauses simulation via super on the Pause Main Menu and moves dialog focus to the card frame.
    * @returns {void}
    */
   openPopup() {
@@ -37,7 +37,7 @@ class PausePopup extends BaseOverlayPopup {
     super.pauseAndShow();
     this.syncAllControls();
     if (typeof focusElementDom === "function") {
-      focusElementDom("pause-continue-btn");
+      focusElementDom("pause-frame-card");
     }
   }
 
@@ -55,20 +55,21 @@ class PausePopup extends BaseOverlayPopup {
   }
 
   /**
-   * Navigates from the Pause Main Menu into the Settings sub-menu and focuses Back.
+   * Navigates from the Pause Main Menu into the Settings sub-menu with clean dialog focus.
    * @returns {void}
    */
   openSettingsView() {
     this.activeView = "settings";
     this.listeningAction = null;
+    if (typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom()) { this.activeTab = "audio"; }
     this.syncAllControls();
     if (typeof focusElementDom === "function") {
-      focusElementDom("pause-back-btn");
+      focusElementDom("pause-frame-card");
     }
   }
 
   /**
-   * Returns from the Settings sub-menu back to the Pause Main Menu and focuses Settings.
+   * Returns from the Settings sub-menu back to the Pause Main Menu with clean dialog focus.
    * @returns {void}
    */
   showMainView() {
@@ -76,7 +77,7 @@ class PausePopup extends BaseOverlayPopup {
     this.listeningAction = null;
     this.syncPauseViewUi();
     if (typeof focusElementDom === "function") {
-      focusElementDom("pause-settings-btn");
+      focusElementDom("pause-frame-card");
     }
   }
 
@@ -213,7 +214,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   switchTab(tab) {
     this.listeningAction = null;
-    if (tab === "controls") { this.activeTab = "controls"; }
+    if (tab === "controls" && !(typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom())) { this.activeTab = "controls"; }
     else { this.activeTab = "audio"; }
     this.syncPauseTabUi();
     this.syncKeyBindingsUi();

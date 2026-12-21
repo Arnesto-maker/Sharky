@@ -263,3 +263,27 @@ const renderPortraitLockFrameDom = (src) => {
     frameEl.style.transform = "none";
   }
 };
+
+/**
+ * Reveals the Sharky-themed scrollbar only while scrolling and hides it automatically after idle.
+ * @param {HTMLElement} el - Scrollable DOM container receiving the onscroll event.
+ * @returns {void}
+ */
+const handleSharkyScrollDom = (el) => {
+  if (!el || !el.classList) { return; }
+  el.classList.add("is-scrolling");
+  if (el._scrollHideTimer) { clearTimeout(el._scrollHideTimer); }
+  el._scrollHideTimer = setTimeout(() => {
+    el.classList.remove("is-scrolling");
+    el._scrollHideTimer = null;
+  }, 750);
+};
+
+/**
+ * Detects whether the active viewport is in mobile/touch mode where keyboard controls are hidden.
+ * @returns {boolean} True when touch-only or mobile landscape layout is active.
+ */
+const isMobileControlsHiddenDom = () => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") { return false; }
+  return window.matchMedia("(hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 560px)").matches;
+};

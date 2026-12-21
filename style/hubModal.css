@@ -387,6 +387,8 @@
   justify-content: center;
 }
 
+.hub-tab-btn, .market-btn, .hub-continue-btn { transition: filter 450ms ease-in-out, background 450ms ease-in-out, color 450ms ease-in-out, border-color 450ms ease-in-out, box-shadow 450ms ease-in-out; }
+.hub-tab-btn:hover, .market-btn:hover, .hub-continue-btn:hover { filter: brightness(1.22) saturate(1.15); }
 .hub-tab-btn:focus-visible,
 .market-btn:focus-visible,
-.hub-continue-btn:focus-visible { outline: 3px solid var(--ui-hp-cyan); outline-offset: 2px; }
+.hub-continue-btn:focus-visible { outline: none; border-color: #fff2b2; background: linear-gradient(180deg, #ffe46b 0%, #f0b429 100%); color: #06182c; box-shadow: inset 0 0 0 2px #fff6cc; }
