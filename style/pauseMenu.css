@@ -5,6 +5,9 @@
 .pause-main-view,
 .pause-settings-view {
   width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13,6 +16,7 @@
 
 .pause-main-header {
   width: 100%;
+  flex-shrink: 0;
   padding-bottom: 0.7rem;
   border-bottom: 1px solid rgba(0, 229, 255, 0.3);
   display: flex;
@@ -22,10 +26,21 @@
 
 .pause-main-nav {
   width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: clamp(0.7rem, 1.4vw, 0.95rem);
+}
+
+.pause-controls-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
 }
 
 .pause-menu-btn {
@@ -294,18 +309,6 @@
   box-shadow: 0 0 14px rgba(255, 77, 94, 0.45);
   display: flex;
   align-items: center;
-}
-
-.pause-footer-hint {
-  font-family: var(--ui-sans);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: #9ec8df;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .pause-menu-btn:focus-visible,

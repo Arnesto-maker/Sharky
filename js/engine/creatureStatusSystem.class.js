@@ -226,9 +226,9 @@ class CreatureStatusSystem {
    * @returns {void}
    */
   applySharkyCollision(char, enemy, result) {
+    if (char.isDead) { enemy.triggerBumpShake(0.24, result.contact.nx); return; }
     if (char.contactCooldownSec > 0 || enemy.isStunned()) { return; }
-    char.contactCooldownSec = this.sharkyContactCooldown;
-    enemy.contactCooldownSec = this.contactCooldownDuration;
+    char.contactCooldownSec = this.sharkyContactCooldown; enemy.contactCooldownSec = this.contactCooldownDuration;
     enemy.triggerBumpShake(0.28, result.contact.nx);
     let outcome = "NONE";
     if (this.combatManager) { outcome = this.combatManager.handleSharkyContact(char, enemy); }

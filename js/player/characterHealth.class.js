@@ -110,6 +110,7 @@ class CharacterHealth extends MovableObject {
     if (this.health <= 0) {
       this.health = 0;
       this.isDead = true;
+      this.resetStatusEffects();
     }
     return true;
   }

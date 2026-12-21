@@ -268,6 +268,7 @@ class GameEngine {
    * @returns {void}
    */
   processEnvironmentFeedback(char) {
+    if (char.isDead) { return; }
     const cx = char.x + char.width * 0.5;
     const cy = char.y + char.height * 0.52;
     if (char.touchingSurface && this.triggerHapticEvent("surface", 1)) {

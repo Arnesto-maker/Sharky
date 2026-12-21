@@ -42,6 +42,7 @@ class CollisionManager {
    * @returns {number} Number of items collected during this tick.
    */
   checkCollectibles(char, items) {
+    if (char.isDead) { return 0; }
     const charBox = char.getHitboxBounds();
     let collected = 0;
     for (let i = items.length - 1; i >= 0; i--) {
@@ -170,6 +171,7 @@ class CollisionManager {
     char.x += push.dx; char.y += push.dy;
     char.prevX += push.dx; char.prevY += push.dy;
     char.applyBarrierBounce(push.nx, push.ny);
+    if (char.isDead) { return; }
     if (particleSystem) {
       particleSystem.spawnBarrierBurst(char.x + char.width * 0.5, char.y + char.height * 0.55, push.nx);
     }

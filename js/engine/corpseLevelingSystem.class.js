@@ -64,7 +64,7 @@ class CorpseLevelingSystem {
       const c = this.corpses[i];
       c.saveRenderSnapshot();
       c.updateCorpse(dtSec);
-      this.resolveCorpsePhysics(c);
+      this.resolveCorpsePhysics(c, char);
       if (!char.isDead && c.isEdibleReady() && c.isWithinEatRadius(mouth.x, mouth.y, CombatConfig.EAT_RADIUS_PX)) {
         this.consumeCorpse(char, c, nowMs);
       }
@@ -73,11 +73,12 @@ class CorpseLevelingSystem {
   }
 
   /**
-   * Resolves pure physical normal bumps for a corpse against level barriers and live creatures.
+   * Resolves pure physical normal bumps for a corpse against barriers, live creatures, and dead Sharky.
    * @param {EdibleCorpse} corpse - Active defeated enemy corpse.
+   * @param {Character|null} [char=null] - Optional playable Sharky for dead-Sharky corpse bump.
    * @returns {void}
    */
-  resolveCorpsePhysics(corpse) {
+  resolveCorpsePhysics(corpse, char = null) {
     if (!this.collisionMatrix || !this.world || corpse.collected) { return; }
     const barriers = this.world.barriers || [];
     this.collisionMatrix.resolveBarrierCollisions(corpse, barriers);
@@ -85,6 +86,26 @@ class CorpseLevelingSystem {
     for (let i = 0; i < enemies.length; i++) {
       this.resolveCorpseCreatureBump(enemies[i], corpse, barriers);
     }
+    if (char && char.isDead) { this.resolveDeadSharkyCorpseBump(char, corpse, barriers); }
+  }
+
+  /**
+   * Resolves one pure elastic normal bump between dead Sharky and an enemy corpse without VFX/status.
+   * @param {Character} char - Dead Sharky corpse instance.
+   * @param {EdibleCorpse} corpse - Active defeated enemy corpse.
+   * @param {Array<Barrier>} barriers - Active level barriers for containment.
+   * @returns {boolean} True when a normal bump occurred.
+   */
+  resolveDeadSharkyCorpseBump(char, corpse, barriers) {
+    if (!this.collisionMatrix.broadphaseOverlap(char, corpse)) { return false; }
+    const contact = this.collisionMatrix.computeContact(char, corpse);
+    if (!contact) { return false; }
+    this.collisionMatrix.separatePositions(char, corpse, contact);
+    this.collisionMatrix.resolveMomentum(char, corpse, contact);
+    this.collisionMatrix.resolveBarrierCollisions(corpse, barriers);
+    char.clampToWaterBounds();
+    corpse.clampToWaterBounds();
+    return true;
   }
 
   /**
