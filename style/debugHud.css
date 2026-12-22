@@ -1,6 +1,6 @@
 .debug-top-anchor {
   position: absolute;
-  top: clamp(4.85rem, 9.2vh, 5.6rem);
+  top: clamp(6.85rem, 12.2vh, 7.8rem);
   right: clamp(0.8rem, 1.8vw, 1.45rem);
   z-index: 28;
   width: min(94vw, 960px);
