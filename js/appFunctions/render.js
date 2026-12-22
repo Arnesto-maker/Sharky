@@ -78,25 +78,25 @@ const renderOrbFillDom = (orbId, veilId, fillId, percent) => {
   renderAttrById(orbId, "aria-valuenow", String(clamped));
 };
 /**
- * Updates the purple HP arc (desktop) and Meshy heart fill orb with <=25% warning pulse (mobile).
+ * Updates the desktop and mobile top-left medallion HP rings with <=25% warning pulse.
  * @param {number} percent - Health percentage in [0, 100].
  * @returns {void}
  */
 const renderHealthBarDom = (percent) => {
-  renderSvgArcDom("hud-arc-hp", percent, 336.15);
-  renderAttrById("hud-hp-meter", "aria-valuenow", String(percent));
-  renderOrbFillDom("mob-hp-bar", "mob-hp-veil", "mob-hp-fill", percent);
-  if (typeof setElementClassStateDom === "function") { setElementClassStateDom("mob-hp-bar", "mob-orb--critical", percent > 0 && percent <= 25); }
+  renderSvgArcDom("hud-arc-hp", percent, 263.89); renderAttrById("hud-hp-meter", "aria-valuenow", String(percent));
+  renderSvgArcDom("mob-hp-arc", percent, 263.89); renderAttrById("mob-hp-bar", "aria-valuenow", String(percent));
+  if (typeof setElementClassStateDom === "function") {
+    setElementClassStateDom("hud-hp-meter", "mob-orb--critical", percent > 0 && percent <= 25); setElementClassStateDom("mob-hp-bar", "mob-orb--critical", percent > 0 && percent <= 25);
+  }
 };
 /**
- * Updates the mint stamina arc (desktop) and Meshy stamina fill orb (mobile).
+ * Updates the horizontal mint stamina bars below the desktop and mobile medallions.
  * @param {number} percent - Stamina percentage in [0, 100].
  * @returns {void}
  */
 const renderStaminaBarDom = (percent) => {
-  renderSvgArcDom("hud-arc-stamina", percent, 292.17);
-  renderAttrById("hud-stamina-meter", "aria-valuenow", String(percent));
-  renderOrbFillDom("mob-stamina-bar", "mob-stamina-veil", "mob-stamina-fill", percent);
+  renderBarFillDom("hud-stamina-meter", "hud-arc-stamina", percent);
+  renderBarFillDom("mob-stamina-bar", "mob-stamina-fill", percent);
 };
 /**
  * Updates the dark-to-light EXP fill in the Roman level orb on desktop and mobile.
@@ -164,8 +164,8 @@ const renderCornerVitalsDom = (char, roman) => {
   const safeRoman = roman || PlayerHud.toRomanLevel(char.level);
   renderTextById("hud-roman-level", safeRoman); renderTextById("mob-roman-level", safeRoman);
   renderTextById("hud-score-val", scoreTxt); renderTextById("mob-score-val", scoreTxt);
-  renderOrbFillDom("hud-armor-group", "hud-armor-veil", "hud-armor-fill", armorPct);
-  renderOrbFillDom("mob-armor-row", "mob-armor-veil", "mob-armor-fill", armorPct);
+  renderAttrById("hud-armor-group", "aria-valuenow", String(armorPct));
+  renderAttrById("mob-armor-row", "aria-valuenow", String(armorPct));
 };
 /**
  * Updates the compact +N badges on the upgrade icon orbs and the hub tab label.

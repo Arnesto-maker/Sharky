@@ -186,7 +186,39 @@ class PlayerHud {
     const rCd = Math.round(Math.min(1, char.rangeCooldownSec / Math.max(0.01, CombatConfig.getRangeCooldownSec(char.level, char.activeRangeMode))) * 100);
     const sCd = Math.round(Math.min(1, char.finSlapCooldownSec / Math.max(0.01, CombatConfig.getFinSlapCooldownSec(char.level))) * 100);
     const canCyc = typeof computeCanCycleProjectile === "function" && computeCanCycleProjectile(char);
-    return roman + "|" + this.score + "|" + armorPct + "|" + char.skillPoints + "|" + char.activeRangeMode + "|" + char.poisonAmmo + "|" + canCyc + "|" + dCd + "|" + rCd + "|" + sCd + "|" + (char.staminaFeedbackSec > 0);
+    let bState = "hidden";
+    if (char.bubbleEffect && char.bubbleEffect.state) { bState = char.bubbleEffect.state; }
+    return roman + "|" + this.score + "|" + armorPct + "|" + bState + "|" + char.skillPoints + "|" + char.activeRangeMode + "|" + char.poisonAmmo + "|" + canCyc + "|" + dCd + "|" + rCd + "|" + sCd + "|" + (char.staminaFeedbackSec > 0);
+  }
+
+  /**
+   * Applies bubble dome crack, hit jitter, and pop shatter classes to a single HUD dome element.
+   * @param {string} domeId - Target bubble dome DOM ID.
+   * @param {boolean} hasBubble - True while bubble armor is active (> 0).
+   * @param {number} pct - Bubble armor percentage in [0, 100].
+   * @param {string} bState - Active BubbleArmorEffect state token.
+   * @returns {void}
+   */
+  applyBubbleDomeStateDom(domeId, hasBubble, pct, bState) {
+    setElementClassStateDom(domeId, "mob-bubble--crack-1", hasBubble && pct <= 66 && pct > 33);
+    setElementClassStateDom(domeId, "mob-bubble--crack-2", hasBubble && pct <= 33);
+    setElementClassStateDom(domeId, "mob-bubble--hit", hasBubble && bState === "hit");
+    setElementClassStateDom(domeId, "mob-bubble--pop", bState === "pop");
+  }
+
+  /**
+   * Synchronizes the desktop and mobile 3D bubble dome crack stages, hit jitter, and pop state.
+   * @param {Character} char - Playable Sharky.
+   * @returns {void}
+   */
+  syncMobileBubbleDome(char) {
+    if (typeof setElementClassStateDom !== "function") { return; }
+    const pct = Math.round((char.bubbleArmor / Math.max(1, char.maxBubbleArmor)) * 100);
+    let bState = "hidden";
+    if (char.bubbleEffect && char.bubbleEffect.state) { bState = char.bubbleEffect.state; }
+    const hasBubble = char.hasBubbleArmor && pct > 0;
+    this.applyBubbleDomeStateDom("hud-armor-group", hasBubble, pct, bState);
+    this.applyBubbleDomeStateDom("mob-armor-row", hasBubble, pct, bState);
   }
 
   /**
@@ -201,6 +233,7 @@ class PlayerHud {
     if (key === this.lastCombatKey) { return; }
     this.lastCombatKey = key;
     if (typeof renderCombatHudDom === "function") { renderCombatHudDom(char, roman); }
+    this.syncMobileBubbleDome(char);
     if (typeof setElementClassStateDom === "function") {
       setElementClassStateDom("hud-market-btn", "hud-trigger--alert", char.skillPoints > 0);
       setElementClassStateDom("mob-market-btn", "hud-trigger--alert", char.skillPoints > 0);
@@ -222,9 +255,8 @@ class PlayerHud {
     const key = String(nearLeft) + "|" + String(nearRight);
     if (key !== this.lastFadeKey && typeof setElementClassStateDom === "function") {
       this.lastFadeKey = key;
-      setElementClassStateDom("hud-corner-module", "hud-cluster--faded", nearLeft);
+      setElementClassStateDom("hud-skill-dock", "hud-cluster--faded", nearLeft);
       setElementClassStateDom("hud-touch-skills", "hud-cluster--faded", nearRight);
-      setElementClassStateDom("hud-mobile-vitals", "hud-cluster--faded", nearRight);
     }
     return nearLeft || nearRight;
   }

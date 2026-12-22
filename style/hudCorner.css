@@ -1,82 +1,74 @@
 .hud-corner-module {
   position: absolute;
-  left: clamp(0.65rem, 1.5vw, 1.35rem);
-  bottom: clamp(0.55rem, 1.3vh, 1.1rem);
+  inset: 0;
   z-index: 25;
   pointer-events: none;
-  transition: opacity 200ms ease;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-}
-
-.hud-corner-arc-shell {
-  position: relative;
-  width: clamp(264px, 19.5vw, 292px);
-  height: clamp(238px, 17.8vw, 264px);
-  background: transparent;
   display: flex;
 }
 
-.hud-corner-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  display: flex;
-}
-
-.hud-arc-reticle {
-  fill: none;
-  stroke: rgba(0, 229, 255, 0.24);
-  stroke-width: 1.25;
-  stroke-dasharray: 3 8;
-}
-
-.hud-arc-reticle--inner {
-  stroke: rgba(0, 255, 178, 0.22);
-  stroke-dasharray: 4 7;
-}
-
-.hud-arc-bg {
-  fill: none;
-  stroke: rgba(3, 15, 30, 0.66);
-  stroke-width: 9.5;
-  stroke-linecap: round;
-}
-
-.hud-arc-fill {
-  fill: none;
-  stroke-width: 7.5;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 140ms linear;
-}
-
-.hud-arc-fill--hp { stroke: url(#hud-hp-purple-grad); filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.92)); }
-.hud-arc-fill--stamina { stroke: var(--ui-stamina-mint); filter: drop-shadow(0 0 7px rgba(0, 255, 178, 0.9)); }
-.hud-vital--inactive { opacity: 0.2; }
-.hud-stamina--low .hud-arc-fill--stamina { stroke: var(--ui-boss-red); filter: drop-shadow(0 0 8px rgba(255, 51, 85, 0.95)); }
-
-.hud-corner-skills {
+.hud-desktop-vitals {
   position: absolute;
-  inset: 0;
+  top: clamp(0.65rem, 1.5vh, 1.15rem);
+  left: clamp(0.8rem, 1.8vw, 1.45rem);
   pointer-events: none;
-  display: flex;
-}
-
-.hud-arc-slot {
-  position: absolute;
-  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 0.34rem;
 }
 
-.hud-arc-slot--slap { left: 6%; top: 30%; }
-.hud-arc-slot--dash { left: 23.5%; top: 39%; }
-.hud-arc-slot--range { left: 39.5%; top: 51%; }
-.hud-arc-slot--coin { left: 6.5%; top: 64%; pointer-events: none; }
+.hud-desktop-medallion {
+  width: clamp(78px, 6vw, 92px);
+  height: clamp(78px, 6vw, 92px);
+}
+
+.hud-desktop-dome {
+  inset: -8px;
+}
+
+.hud-ring-arc--hp {
+  stroke: url(#hud-hp-grad);
+  stroke-width: 8.5;
+  filter: drop-shadow(0 0 4px rgba(255, 59, 107, 0.55));
+}
+
+.hud-bubble-rim {
+  fill: url(#hud-dome-fill);
+  stroke: url(#hud-bubble-grad);
+}
+
+.hud-desktop-stamina {
+  width: clamp(78px, 6vw, 92px);
+  height: 9px;
+}
+
+.hud-stamina--low .hud-desktop-stamina {
+  border-color: var(--ui-boss-red);
+}
+
+.hud-stamina--low .hud-desktop-stamina .mob-stamina-fill {
+  background: var(--ui-boss-red);
+  box-shadow: 0 0 8px rgba(255, 51, 85, 0.9);
+}
+
+.hud-skill-dock {
+  position: absolute;
+  left: clamp(0.85rem, 1.8vw, 1.45rem);
+  bottom: clamp(0.65rem, 1.5vh, 1.2rem);
+  pointer-events: auto;
+  transition: opacity 200ms ease;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.hud-arc-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
 
 .hud-skill-tile,
 .hud-menu-orb {
@@ -201,7 +193,7 @@
 }
 
 .hud-ammo-pill { background-color: rgba(5, 26, 16, 0.96); border: 1.5px solid #4aff9e; color: #c4ffdb; }
-.hud-arc-slot--range .hud-ammo-pill { top: 26px; right: auto; left: calc(50% - 31px); }
+.hud-arc-slot--range .hud-ammo-pill { top: auto; bottom: 26px; right: -6px; left: auto; }
 .hud-plus-badge { background-color: var(--ui-gold); border: 1.5px solid #041325; color: #041325; }
 
 .hud-coin-orb {
@@ -283,9 +275,9 @@
 }
 
 .hud-score-card {
-  height: 44px;
-  padding: 0 0.88rem;
-  margin-bottom: 6px;
+  min-height: 32px;
+  padding: 0.16rem 0.72rem;
+  margin-bottom: 0;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 209, 102, 0.62);
   background: var(--ui-holo-bg);
@@ -293,21 +285,25 @@
   box-shadow: 0 6px 18px rgba(0, 8, 20, 0.5), 0 0 14px rgba(255, 209, 102, 0.16);
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .hud-trophy-img { width: 24px; height: 24px; object-fit: contain; display: flex; }
-.hud-score-val { font-family: var(--ui-sans); font-weight: 900; font-size: 1.18rem; color: var(--ui-gold); display: flex; }
+.hud-score-val { font-family: var(--ui-sans); font-weight: 900; font-size: 1.12rem; color: var(--ui-gold); display: flex; }
 
 .hud-menu-strip {
-  margin-left: 0.25rem;
+  position: absolute;
+  top: clamp(0.65rem, 1.5vh, 1.15rem);
+  right: clamp(0.8rem, 1.8vw, 1.45rem);
+  pointer-events: auto;
   transition: opacity 220ms ease;
   display: flex;
-  align-items: flex-end;
-  gap: 0.48rem;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
 
 .hud-menu-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hud-menu-slot--coin { padding-top: 1px; pointer-events: none; }
 .hud-trigger--alert { border-color: var(--ui-gold); box-shadow: 0 0 16px rgba(255, 209, 102, 0.55); }
 .hud-buy-hint--blink { animation: hudHoloGoldPulse 1.4s ease-in-out infinite; }
 

@@ -1,14 +1,14 @@
 .debug-top-anchor {
   position: absolute;
-  top: clamp(0.65rem, 1.6vh, 1.25rem);
-  left: clamp(0.75rem, 1.8vw, 1.5rem);
+  top: clamp(4.85rem, 9.2vh, 5.6rem);
+  right: clamp(0.8rem, 1.8vw, 1.45rem);
   z-index: 28;
   width: min(94vw, 960px);
   max-width: 1920px;
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 0.45rem;
 }
 
@@ -135,7 +135,7 @@
 
 @media (hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 560px) {
   .debug-top-anchor {
-    top: 0.45rem;
+    top: 3.65rem;
     right: 0.55rem;
     left: auto;
     align-items: flex-end;
