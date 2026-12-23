@@ -143,6 +143,55 @@ const syncHubKeyLabelsDom = () => {
   let btnKeys = mainLabel;
   if (altLabel) { btnKeys = mainLabel + " / " + altLabel; }
   renderTextById("hub-continue-btn", "CONTINUE [" + btnKeys + "]");
+  syncBossKeyLabelDom();
+};
+
+/**
+ * Synchronizes the pulsing boss emblem key badge with the user's bound bossStats key.
+ * @returns {void}
+ */
+const syncBossKeyLabelDom = () => {
+  let label = "F";
+  if (typeof getKeyBindingCode === "function" && typeof formatKeyCodeLabel === "function") {
+    label = formatKeyCodeLabel(getKeyBindingCode("bossStats", "main") || "KeyF");
+  }
+  renderTextById("hud-key-boss", label);
+};
+
+/**
+ * Toggles the hold-to-peek boss score/timer card and held emblem highlight.
+ * @param {boolean} isHeld - True while the bound key or boss emblem is held down.
+ * @returns {void}
+ */
+const setBossPeekHoldDom = (isHeld) => {
+  const eng = window.gameEngine;
+  const canShow = Boolean(isHeld && eng && eng.bossHud && eng.bossHud.active);
+  if (typeof setElementVisibilityDom === "function") {
+    setElementVisibilityDom("hud-boss-peek-card", canShow);
+    setElementVisibilityDom("mob-boss-peek-card", canShow);
+  }
+  if (typeof setElementClassStateDom === "function") {
+    setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--held", canShow);
+    setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--held", canShow);
+  }
+};
+
+/**
+ * Shows the boss score/timer peek card on pointer press over the boss emblem.
+ * @param {Event} event - Pointer down event on the boss emblem button.
+ * @returns {void}
+ */
+const holdBossPeekDom = (event) => {
+  if (event && typeof event.preventDefault === "function") { event.preventDefault(); }
+  setBossPeekHoldDom(true);
+};
+
+/**
+ * Immediately hides the boss score/timer peek card when released or interrupted.
+ * @returns {void}
+ */
+const releaseBossPeekDom = () => {
+  setBossPeekHoldDom(false);
 };
 
 /**

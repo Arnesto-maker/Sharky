@@ -189,9 +189,8 @@ const renderBossHudDom = (state) => {
   toggleBossHudVisibilityDom(state.active);
   renderTextById("boss-hud-name", state.name);
   renderBarFillDom("boss-hp-track", "boss-hp-fill", state.hpPct);
-  const ghost = document.getElementById("boss-ghost-fill"); const armor = document.getElementById("boss-armor-fill");
+  const ghost = document.getElementById("boss-ghost-fill");
   if (ghost && ghost.style) { ghost.style.width = state.ghostPct + "%"; }
-  if (armor && armor.style) { armor.style.width = (state.armorPct || 0) + "%"; }
   renderTextById("boss-timer-text", state.timerText);
   renderTextById("hud-boss-bonus-val", "+" + formatScoreNumber(state.bonus));
   applyBossStatusIconsDom(state.poisonActive, state.stunActive, state.hasArmor);

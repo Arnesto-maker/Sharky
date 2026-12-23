@@ -14,6 +14,9 @@ class BossHud {
   bonusDecayPerSec = 9;
   poisonSec = 0;
   stunSec = 0;
+  armorState = "hidden";
+  hitTimerSec = 0;
+  popTimerSec = 0;
 
   /**
    * Initializes the boss HUD hidden during normal gameplay (display: none).
@@ -51,6 +54,9 @@ class BossHud {
     this.ghostHp = this.maxHp;
     this.maxArmor = Math.max(1, maxArmor);
     this.armor = this.maxArmor;
+    this.armorState = "idle";
+    this.hitTimerSec = 0;
+    this.popTimerSec = 0;
   }
 
   /**
@@ -61,6 +67,9 @@ class BossHud {
     this.active = false;
     this.poisonSec = 0;
     this.stunSec = 0;
+    this.armorState = "hidden";
+    this.hitTimerSec = 0;
+    this.popTimerSec = 0;
     this.syncDom();
   }
 
@@ -75,6 +84,7 @@ class BossHud {
     }
     this.activate("PREDATOR BOSS", 300, 150);
     this.armor = 78;
+    this.armorState = this.resolveBaseArmorState();
     this.elapsedMs = 74285;
     this.poisonSec = 8;
     this.stunSec = 4;
@@ -131,8 +141,51 @@ class BossHud {
       const absorbed = Math.min(this.armor, rem);
       this.armor = Math.max(0, this.armor - absorbed);
       rem -= absorbed;
+      this.onBossArmorDamaged();
     }
     if (rem > 0) { this.hp = Math.max(0, this.hp - rem); }
+  }
+
+  /**
+   * Resolves the steady bubble capsule crack state from the remaining armor ratio.
+   * @returns {string} One of "hidden", "crack-2", "crack-1", or "idle".
+   */
+  resolveBaseArmorState() {
+    if (this.armor <= 0) { return "hidden"; }
+    const pct = (this.armor / this.maxArmor) * 100;
+    if (pct <= 33) { return "crack-2"; }
+    if (pct <= 66) { return "crack-1"; }
+    return "idle";
+  }
+
+  /**
+   * Triggers the 380ms hit jitter or 300ms pop shatter when boss armor absorbs damage.
+   * @returns {void}
+   */
+  onBossArmorDamaged() {
+    if (this.armor <= 0) {
+      this.armorState = "pop";
+      this.popTimerSec = 0.3;
+      this.hitTimerSec = 0;
+      return;
+    }
+    this.hitTimerSec = 0.38;
+    this.armorState = this.resolveBaseArmorState();
+  }
+
+  /**
+   * Advances boss bubble hit jitter and pop shatter timers deterministically.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  stepArmorBubbleState(dtSec) {
+    if (this.popTimerSec > 0) {
+      this.popTimerSec = Math.max(0, this.popTimerSec - dtSec);
+      if (this.popTimerSec === 0) { this.armorState = "hidden"; }
+      return;
+    }
+    if (this.hitTimerSec > 0) { this.hitTimerSec = Math.max(0, this.hitTimerSec - dtSec); }
+    this.armorState = this.resolveBaseArmorState();
   }
 
   /**
@@ -159,6 +212,7 @@ class BossHud {
     if (Math.abs(this.ghostHp - this.hp) < 0.25) { this.ghostHp = this.hp; }
     this.poisonSec = Math.max(0, this.poisonSec - dtSec);
     this.stunSec = Math.max(0, this.stunSec - dtSec);
+    this.stepArmorBubbleState(dtSec);
     this.syncDom();
   }
 
@@ -206,9 +260,41 @@ class BossHud {
     const armorPct = Math.max(0, Math.min(100, Math.round((this.armor / this.maxArmor) * 100)));
     return {
       active: this.active, name: this.bossName, hpPct: hpPct, ghostPct: ghostPct,
-      armorPct: armorPct, hasArmor: this.armor > 0, timerText: this.formatTimeMs(this.elapsedMs),
+      armorPct: armorPct, hasArmor: this.armor > 0, armorState: this.armorState,
+      isHit: this.hitTimerSec > 0, timerText: this.formatTimeMs(this.elapsedMs),
       poisonActive: this.poisonSec > 0, stunActive: this.stunSec > 0, bonus: this.getCurrentBonus(),
     };
+  }
+
+  /**
+   * Updates crack, hit jitter, pop shatter, and inactive classes on the boss bubble capsule.
+   * @param {Object} state - Normalized view state from buildViewState.
+   * @returns {void}
+   */
+  syncBubbleCapsuleDom(state) {
+    if (typeof setElementClassStateDom !== "function") { return; }
+    setElementClassStateDom("boss-armor-fill", "boss-bubble--inactive", state.armorState === "hidden");
+    setElementClassStateDom("boss-armor-fill", "boss-bubble--crack-1", state.armorState === "crack-1");
+    setElementClassStateDom("boss-armor-fill", "boss-bubble--crack-2", state.armorState === "crack-2");
+    setElementClassStateDom("boss-armor-fill", "boss-bubble--hit", Boolean(state.isHit));
+    setElementClassStateDom("boss-armor-fill", "boss-bubble--pop", state.armorState === "pop");
+  }
+
+  /**
+   * Syncs desktop and mobile boss emblem visibility, peek reset, and mobile peek text.
+   * @param {Object} state - Normalized view state from buildViewState.
+   * @returns {void}
+   */
+  syncPeekAndMobileMetaDom(state) {
+    if (typeof setElementVisibilityDom === "function") {
+      setElementVisibilityDom("hud-boss-emblem-row", state.active);
+      setElementVisibilityDom("mob-boss-emblem-row", state.active);
+    }
+    if (!state.active && typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
+    if (typeof renderTextById === "function" && typeof formatScoreNumber === "function") {
+      renderTextById("mob-boss-timer-text", state.timerText);
+      renderTextById("mob-boss-bonus-val", "+" + formatScoreNumber(state.bonus));
+    }
   }
 
   /**
@@ -216,8 +302,9 @@ class BossHud {
    * @returns {void}
    */
   syncDom() {
-    if (typeof renderBossHudDom === "function") {
-      renderBossHudDom(this.buildViewState());
-    }
+    const state = this.buildViewState();
+    if (typeof renderBossHudDom === "function") { renderBossHudDom(state); }
+    this.syncBubbleCapsuleDom(state);
+    this.syncPeekAndMobileMetaDom(state);
   }
 }

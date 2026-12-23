@@ -1,5 +1,5 @@
 /**
- * Returns the normalized default key bindings template (main & alt) for all 9 actions.
+ * Returns the normalized default key bindings template (main & alt) for all 10 actions.
  * @returns {Object} Default key codes with main and alt slots each.
  */
 const setDefaultKeyBindingsTemplate = () => {
@@ -9,7 +9,7 @@ const setDefaultKeyBindingsTemplate = () => {
     left: { main: "KeyA", alt: "ArrowLeft" }, right: { main: "KeyD", alt: "ArrowRight" },
     dash: { main: "KeyQ", alt: "" }, finSlap: { main: "Space", alt: "" },
     range: { main: "KeyE", alt: "" }, cycleMode: { main: "ShiftLeft", alt: "ShiftRight" },
-    market: { main: "KeyB", alt: "" },
+    market: { main: "KeyB", alt: "" }, bossStats: { main: "KeyF", alt: "" },
   };
   return template;
 };

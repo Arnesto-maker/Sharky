@@ -34,6 +34,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   openPopup() {
     this.activeView = "main";
+    if (typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
     super.pauseAndShow();
     this.syncAllControls();
     if (typeof focusElementDom === "function") {

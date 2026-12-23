@@ -10,6 +10,7 @@ class Controller {
   finSlap = false;
   range = false;
   cycleMode = false;
+  bossPeek = false;
   modeKey = 0;
   pointerActive = false;
   pointerX = 0; pointerY = 0;
@@ -70,10 +71,12 @@ class Controller {
   resetStates() {
     this.left = false; this.right = false; this.up = false; this.down = false;
     this.dash = false; this.finSlap = false; this.range = false; this.cycleMode = false;
+    this.bossPeek = false;
     this.modeKey = 0; this.pointerActive = false;
     this.touchDx = 0; this.touchDy = 0; this.touchStrength = 0; this.touchActive = false;
     this.actionPulses = { dash: false, finSlap: false, range: false, cycleMode: false };
     if (this.virtualJoystick) { this.virtualJoystick.activePointerId = null; }
+    if (typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
     this.syncMoveSource();
   }
 
@@ -331,7 +334,18 @@ class Controller {
       this.finSlap = pressed;
     }
     if (this.matchesActionKey("range", code)) { this.range = pressed; }
+    if (this.matchesActionKey("bossStats", code)) { this.setBossPeekKey(pressed); }
     this.setRangeModeKey(code, pressed);
+  }
+
+  /**
+   * Updates the hold-to-peek boss score/timer state for the bound bossStats key.
+   * @param {boolean} pressed - True on keydown, false on keyup.
+   * @returns {void}
+   */
+  setBossPeekKey(pressed) {
+    this.bossPeek = Boolean(pressed);
+    if (typeof setBossPeekHoldDom === "function") { setBossPeekHoldDom(this.bossPeek); }
   }
 
   /**

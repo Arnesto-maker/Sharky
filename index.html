@@ -23,25 +23,8 @@
         <canvas id="game-canvas" width="2048" height="1280" tabindex="0" aria-label="Sharky underwater game area"></canvas>
 
         <section id="boss-hud-section" class="boss-hud-section d-none" aria-label="Boss fight status">
-          <div class="boss-hud-header">
+          <div class="boss-hud-toprow">
             <span id="boss-hud-name" class="boss-hud-name">PREDATOR BOSS</span>
-          </div>
-          <div id="boss-hp-track" class="boss-hp-track" role="progressbar" aria-label="Boss health and bubble armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-            <div id="boss-ghost-fill" class="boss-ghost-fill"></div>
-            <div id="boss-hp-fill" class="boss-hp-fill"></div>
-            <div id="boss-armor-fill" class="boss-armor-fill"></div>
-          </div>
-          <div class="boss-hud-subrow">
-            <div class="boss-sub-left">
-              <div class="boss-timer-pill" aria-label="Boss fight timer">
-                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <span id="boss-timer-text" class="boss-timer-text">00:00.000</span>
-              </div>
-              <div id="hud-boss-bonus-pill" class="hud-boss-bonus-pill" aria-label="Boss time bonus">
-                <span id="hud-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
-                <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
-              </div>
-            </div>
             <div class="boss-status-icons" aria-label="Boss status effects">
               <span id="boss-icon-poison" class="boss-status-badge boss-status-badge--poison" aria-label="Poison active">
                 <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4 4 0 0 0-3.5 5.9l1.8 3.1a2 2 0 1 0 3.4 0l1.8-3.1A4 4 0 0 0 12 2zm-5.5 9.5a4 4 0 1 0 3.5 6.8l1.2-2.1-3.5-2a4 4 0 0 0-1.2-2.7zm11 0a4 4 0 0 0-1.2 2.7l-3.5 2 1.2 2.1a4 4 0 1 0 3.5-6.8z"/></svg>
@@ -49,6 +32,49 @@
               <span id="boss-icon-stun" class="boss-status-badge boss-status-badge--stun" aria-label="Stun active">
                 <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
               </span>
+            </div>
+          </div>
+          <div class="boss-capsule-wrap">
+            <div id="boss-hp-track" class="boss-hp-track" role="progressbar" aria-label="Boss health and bubble armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="boss-ghost-fill" class="boss-ghost-fill"></div>
+              <div id="boss-hp-fill" class="boss-hp-fill"></div>
+            </div>
+            <div id="boss-armor-fill" class="boss-bubble-capsule boss-bubble--inactive" aria-hidden="true">
+              <svg class="boss-bubble-svg" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="boss-capsule-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.44" />
+                    <stop offset="32%" stop-color="#9cf8ff" stop-opacity="0.2" />
+                    <stop offset="68%" stop-color="#00e5ff" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#e0ffff" stop-opacity="0.5" />
+                  </linearGradient>
+                  <linearGradient id="boss-capsule-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                    <stop offset="40%" stop-color="#88ffff" stop-opacity="0.88" />
+                    <stop offset="75%" stop-color="#00e5ff" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#e4ffff" stop-opacity="0.95" />
+                  </linearGradient>
+                </defs>
+                <g class="boss-bubble-body">
+                  <rect class="boss-bubble-shell" x="4" y="4" width="412" height="36" rx="18" ry="18" />
+                  <path class="boss-bubble-gloss" d="M 28 11 L 165 11" />
+                  <circle class="boss-bubble-dot" cx="180" cy="11" r="2.2" />
+                  <path class="boss-bubble-bottom-glow" d="M 255 34 L 392 34" />
+                  <path class="boss-crack-s1" d="M 332 6 L 318 16 L 325 22 L 310 30 M 318 16 L 306 14" />
+                  <path class="boss-crack-s2" d="M 78 36 L 94 25 L 89 17 L 106 10 M 94 25 L 108 32 M 356 36 L 340 28 L 330 37 M 214 6 L 204 19 L 216 26 L 202 38" />
+                </g>
+                <g class="boss-pop-fx">
+                  <rect class="boss-pop-ring" x="4" y="4" width="412" height="36" rx="18" ry="18" />
+                  <circle class="boss-pop-drop" cx="30" cy="3" r="3" />
+                  <circle class="boss-pop-drop" cx="120" cy="2" r="2.6" />
+                  <circle class="boss-pop-drop" cx="228" cy="3" r="3.1" />
+                  <circle class="boss-pop-drop" cx="364" cy="4" r="2.8" />
+                  <circle class="boss-pop-drop" cx="415" cy="22" r="3" />
+                  <circle class="boss-pop-drop" cx="310" cy="41" r="2.6" />
+                  <circle class="boss-pop-drop" cx="145" cy="42" r="2.9" />
+                  <circle class="boss-pop-drop" cx="6" cy="22" r="3.1" />
+                </g>
+              </svg>
             </div>
           </div>
         </section>
@@ -116,6 +142,24 @@
             <div id="hud-score-card" class="hud-score-card" aria-label="Score">
               <img class="hud-trophy-img" src="assets/hud/icons/menu/trophy.png" alt="" />
               <span id="hud-score-val" class="hud-score-val">0</span>
+            </div>
+            <div id="hud-boss-emblem-row" class="boss-emblem-row d-none">
+              <div class="boss-emblem-trigger">
+                <button type="button" id="hud-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score and time (F)" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
+                  <img class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+                </button>
+                <span id="hud-key-boss" class="boss-emblem-key" aria-hidden="true">F</span>
+              </div>
+              <div id="hud-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score and fight time">
+                <div id="hud-boss-bonus-pill" class="hud-boss-bonus-pill">
+                  <span id="hud-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
+                  <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
+                </div>
+                <div class="boss-timer-pill">
+                  <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span id="boss-timer-text" class="boss-timer-text">00:00.000</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -243,6 +287,23 @@
           <div id="hud-mobile-score" class="hud-mobile-score" aria-label="Score">
             <img class="hud-trophy-img" src="assets/hud/icons/menu/trophy.png" alt="" />
             <span id="mob-score-val" class="mob-score-val">0</span>
+          </div>
+          <div id="mob-boss-emblem-row" class="boss-emblem-row boss-emblem-row--mobile d-none">
+            <div class="boss-emblem-trigger">
+              <button type="button" id="mob-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score and time" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
+                <img class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+              </button>
+            </div>
+            <div id="mob-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score and fight time">
+              <div class="hud-boss-bonus-pill">
+                <span id="mob-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
+                <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
+              </div>
+              <div class="boss-timer-pill">
+                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span id="mob-boss-timer-text" class="boss-timer-text">00:00.000</span>
+              </div>
+            </div>
           </div>
         </section>
 

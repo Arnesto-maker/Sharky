@@ -9,6 +9,7 @@ const KEY_BINDING_ACTIONS = [
   { id: "range", label: "Projectile" },
   { id: "cycleMode", label: "Switch Projectile" },
   { id: "market", label: "Sharky Hub / Buy" },
+  { id: "bossStats", label: "Boss Score & Time (Hold)" },
 ];
 const appSettings = setDefaultSettingsTemplate();
 
