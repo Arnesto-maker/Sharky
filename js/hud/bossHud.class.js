@@ -365,13 +365,12 @@ class BossHud {
   }
 
   /**
-   * Toggles the POISONED label and toxic-green Boss health bar classes when poison DoT is active.
+   * Toggles the toxic-green Boss health bar classes when poison DoT is active.
    * @param {Object} state - Normalized view state from buildViewState.
    * @returns {void}
    */
   syncPoisonHealthDom(state) {
     const poisoned = Boolean(state.poisonActive);
-    if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("boss-poison-tag", poisoned); }
     if (typeof setElementClassStateDom === "function") {
       setElementClassStateDom("boss-hp-track", "boss-hp-track--poisoned", poisoned);
       setElementClassStateDom("boss-hp-fill", "boss-hp-fill--poisoned", poisoned);

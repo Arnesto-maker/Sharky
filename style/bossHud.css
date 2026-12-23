@@ -58,7 +58,6 @@
 .boss-status-badge--stun { color: #00d8ff; }
 .boss-status--active { display: flex; }
 .boss-poison-icon-img { width: 18px; height: 18px; object-fit: contain; display: flex; }
-.boss-poison-tag { padding: 0.06rem 0.48rem; border-radius: 999px; border: 1.5px solid #52ff7c; background: rgba(8, 38, 18, 0.92); color: #7dff96; font-family: var(--ui-sans); font-weight: 900; font-size: 1rem; line-height: 1.05; letter-spacing: 0.05em; box-shadow: 0 0 12px rgba(56, 232, 44, 0.68); display: flex; align-items: center; }
 .boss-capsule-wrap { position: relative; width: 100%; display: flex; align-items: center; }
 .boss-hp-track {
   position: relative; flex: 1 1 auto; height: 16px; border-radius: 999px;
