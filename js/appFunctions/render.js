@@ -163,6 +163,7 @@ const renderCornerVitalsDom = (char, roman) => {
   const scoreTxt = formatScoreNumber(char.score || 0);
   const safeRoman = roman || PlayerHud.toRomanLevel(char.level);
   renderTextById("hud-roman-level", safeRoman); renderTextById("mob-roman-level", safeRoman);
+  renderAttrById("hud-roman-level", "data-roman", safeRoman); renderAttrById("mob-roman-level", "data-roman", safeRoman);
   renderTextById("hud-score-val", scoreTxt); renderTextById("mob-score-val", scoreTxt);
   renderAttrById("hud-armor-group", "aria-valuenow", String(armorPct));
   renderAttrById("mob-armor-row", "aria-valuenow", String(armorPct));

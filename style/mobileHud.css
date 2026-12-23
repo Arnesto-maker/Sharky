@@ -208,9 +208,23 @@
   font-family: Georgia, serif;
   font-weight: 900;
   font-size: 1.25rem;
+  line-height: 1;
+  white-space: nowrap;
   color: #f4fdff;
   text-shadow: 0 1px 3px rgba(0, 6, 16, 0.96);
   display: flex;
+}
+
+.mob-roman-text[data-roman="VII"] {
+  font-size: 1rem;
+  letter-spacing: -0.05em;
+  transform: scale(0.84);
+}
+
+.mob-roman-text[data-roman="VIII"] {
+  font-size: 1rem;
+  letter-spacing: -0.07em;
+  transform: scale(0.72);
 }
 
 .mob-stamina-track {

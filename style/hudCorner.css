@@ -120,7 +120,51 @@
 
 .hud-orb-veil { top: 0; height: 100%; z-index: 3; background-color: rgba(2, 9, 19, 0.78); transition: height 140ms linear; }
 .hud-orb-fill { bottom: 0; height: 0%; z-index: 1; transition: height 140ms linear; }
-.hud-orb-fill--exp { background: linear-gradient(0deg, rgba(0, 136, 208, 0.92) 0%, rgba(0, 245, 212, 0.96) 100%); border-top: 2px solid rgba(225, 255, 255, 0.9); }
+.mob-medallion-core .hud-orb-veil { z-index: 1; background: linear-gradient(180deg, rgba(2, 9, 19, 0.86) 0%, rgba(2, 13, 28, 0.44) 100%); }
+.hud-orb-fill--exp {
+  z-index: 2;
+  overflow: visible;
+  background-color: #025f9b;
+  background-image:
+    radial-gradient(circle at 22% 76%, rgba(228, 255, 255, 0.72) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at 68% 42%, rgba(190, 255, 255, 0.62) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle at 46% 88%, rgba(235, 255, 255, 0.66) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at 82% 72%, rgba(175, 252, 255, 0.56) 0 1.3px, transparent 1.8px),
+    linear-gradient(180deg, #40f4f0 0%, rgba(0, 198, 232, 0.96) 36%, rgba(0, 128, 196, 0.97) 76%, rgba(2, 62, 122, 0.99) 100%);
+  background-size: 100% 32px, 100% 48px, 100% 24px, 100% 48px, 100% 100%;
+  background-repeat: repeat-y, repeat-y, repeat-y, repeat-y, no-repeat;
+  box-shadow: inset 0 4px 10px rgba(188, 255, 255, 0.42), 0 -2px 10px rgba(0, 229, 255, 0.36);
+  animation: hudExpBubbleRise 4.2s linear infinite;
+}
+.hud-orb-fill--exp::before,
+.hud-orb-fill--exp::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 200%;
+  height: clamp(7px, 0.85vw, 11px);
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  transition: opacity 160ms ease;
+  display: flex;
+}
+.hud-orb-fill--exp::before {
+  top: calc(clamp(7px, 0.85vw, 11px) * -0.78);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q25 1 50 7 T100 7 V14 H0 Z' fill='rgba(0,212,242,0.54)'/%3E%3C/svg%3E");
+  animation: hudExpWaveBack 3.8s linear infinite;
+}
+.hud-orb-fill--exp::after {
+  top: calc(clamp(7px, 0.85vw, 11px) * -0.58);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q25 1 50 7 T100 7 V14 H0 Z' fill='%2340f4f0'/%3E%3Cpath d='M0 7 Q25 1 50 7 T100 7' fill='none' stroke='rgba(232,255,255,0.92)' stroke-width='1.5'/%3E%3C/svg%3E");
+  animation: hudExpWaveFront 2.4s linear infinite;
+}
+.mob-medallion-core[aria-valuenow="0"] .hud-orb-fill--exp::before,
+.mob-medallion-core[aria-valuenow="0"] .hud-orb-fill--exp::after { opacity: 0; }
+@keyframes hudExpWaveFront { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-25%, 1px, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+@keyframes hudExpWaveBack { 0% { transform: translate3d(-50%, 0, 0); } 50% { transform: translate3d(-25%, -1px, 0); } 100% { transform: translate3d(0, 0, 0); } }
+@keyframes hudExpBubbleRise { 0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; } 100% { background-position: 0 -96px, 0 -96px, 0 -96px, 0 -48px, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hud-orb-fill--exp, .hud-orb-fill--exp::before, .hud-orb-fill--exp::after { animation: none; } }
 .hud-orb-fill--bubble { background: linear-gradient(0deg, rgba(0, 168, 232, 0.8) 0%, rgba(168, 255, 255, 0.94) 100%); border-top: 2px solid rgba(238, 255, 255, 0.95); }
 .hud-orb-fill--hp { background: linear-gradient(0deg, rgba(109, 40, 217, 0.92) 0%, rgba(216, 180, 254, 0.96) 100%); border-top: 2px solid rgba(245, 220, 255, 0.95); }
 .hud-orb-fill--stamina { background: linear-gradient(0deg, rgba(0, 145, 105, 0.92) 0%, rgba(0, 255, 178, 0.96) 100%); border-top: 2px solid rgba(220, 255, 240, 0.95); }
@@ -276,9 +320,21 @@
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 900;
   font-size: clamp(2rem, 2.2vw, 2.35rem);
+  line-height: 1;
+  white-space: nowrap;
   color: #f4fdff;
   text-shadow: 0 1px 4px rgba(0, 6, 16, 0.96), 0 0 10px rgba(0, 229, 255, 0.8);
   display: flex;
+}
+
+.hud-roman-text[data-roman="VII"] {
+  font-size: clamp(1.35rem, 1.55vw, 1.65rem);
+  letter-spacing: -0.04em;
+}
+
+.hud-roman-text[data-roman="VIII"] {
+  font-size: clamp(1.12rem, 1.28vw, 1.38rem);
+  letter-spacing: -0.06em;
 }
 
 .hud-score-card {
