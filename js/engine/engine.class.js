@@ -180,6 +180,7 @@ class GameEngine {
   saveSimulationSnapshots(char) {
     char.saveRenderSnapshot();
     char.saveCameraSnapshot();
+    if (char.stealth) { char.stealth.saveRenderSnapshot(); }
     this.world.flowField.saveRenderSnapshot();
     this.world.sunbeamLayer.saveRenderSnapshot();
     this.world.particleSystem.saveRenderSnapshot();
@@ -359,6 +360,7 @@ class GameEngine {
    * @returns {void}
    */
   drawSharkyLayer(char, alpha) {
+    if (char.stealth) { char.stealth.setRenderAlpha(alpha); }
     if ((!char.isStunned() && !char.isPoisoned()) || typeof CustomElectroPoisonVfx !== "function") {
       char.drawInterpolated(this.ctx, alpha);
       return;

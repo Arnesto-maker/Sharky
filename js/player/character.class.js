@@ -80,9 +80,7 @@ class Character extends CharacterHealth {
    */
   getSpriteVisualOffsetY() {
     if (this.evolution && this.evolution.stage >= 2) { return 0; }
-    if (this.currentAnimation !== this.IMAGES_IDLE || this.imageCounter <= 0) {
-      return 0;
-    }
+    if (this.currentAnimation !== this.IMAGES_IDLE || this.imageCounter <= 0) { return 0; }
     const idx = (this.imageCounter - 1) % this.IDLE_FRAME_DY.length;
     return -(this.IDLE_FRAME_DY[idx] * this.height) / 1000;
   }
@@ -93,13 +91,14 @@ class Character extends CharacterHealth {
    * @returns {void}
    */
   draw(ctx) {
-    const shiftX = this.getStatusOffsetX();
-    const shiftY = this.getSpriteVisualOffsetY();
+    const shiftX = this.getStatusOffsetX(); const shiftY = this.getSpriteVisualOffsetY();
     const baseX = this.x; const baseY = this.y;
     this.x = baseX + shiftX; this.y = baseY + shiftY;
+    if (this.eatMouthRenderer) { this.eatMouthRenderer.drawWorldBlood(ctx); }
     const stealthSaved = Boolean(this.stealth && this.stealth.beginBodyDraw(ctx));
     super.draw(ctx);
-    if (this.eatMouthRenderer) { this.eatMouthRenderer.drawInMouth(ctx, this); }
+    if (this.stealth) { this.stealth.drawShadowOverlay(ctx); }
+    if (this.eatMouthRenderer) { this.eatMouthRenderer.drawMouthPrey(ctx, this); }
     if (this.bubbleEffect) { this.bubbleEffect.drawAt(ctx, this.x, this.y, this.width, this.height); }
     if (this.stealth) { this.stealth.endBodyDraw(ctx, stealthSaved); }
     this.x = baseX; this.y = baseY;
@@ -254,9 +253,7 @@ class Character extends CharacterHealth {
   getMouthPosition() {
     const b = this.getHitboxBounds();
     const cy = (b.top + b.bottom) * 0.5;
-    if (this.otherDirection) {
-      return { x: b.left, y: cy, dirX: -1 };
-    }
+    if (this.otherDirection) { return { x: b.left, y: cy, dirX: -1 }; }
     return { x: b.right, y: cy, dirX: 1 };
   }
 

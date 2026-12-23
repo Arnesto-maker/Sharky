@@ -192,20 +192,38 @@ class EatMouthRenderer {
   }
 
   /**
+   * Renders lingering world-space underwater blood clouds decoupled from Sharky's body stealth state.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @returns {boolean} True when at least one blood cloud rendered.
+   */
+  drawWorldBlood(ctx) {
+    if (this.bloodClouds.length === 0 || !this.isBloodEnabled()) { return false; }
+    this.drawBloodClouds(ctx);
+    return true;
+  }
+
+  /**
+   * Renders only Layer 2 clipped chewing prey and Layer 3 upper-jaw teeth overlay inside Sharky's mouth.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {Character} char - Playable Sharky instance.
+   * @returns {boolean} True when an active in-mouth bite rendered.
+   */
+  drawMouthPrey(ctx, char) {
+    if (!this.active || !this.preyImage) { return false; }
+    this.drawChewComposite(ctx, char);
+    return true;
+  }
+
+  /**
    * Renders lingering world-space blood clouds plus Layer 2 prey and Layer 3 upper-jaw overlay.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Character} char - Playable Sharky instance.
    * @returns {boolean} True when either blood clouds or an active in-mouth bite rendered.
    */
   drawInMouth(ctx, char) {
-    let drew = false;
-    if (this.bloodClouds.length > 0 && this.isBloodEnabled()) {
-      this.drawBloodClouds(ctx);
-      drew = true;
-    }
-    if (!this.active || !this.preyImage) { return drew; }
-    this.drawChewComposite(ctx, char);
-    return true;
+    const drewBlood = this.drawWorldBlood(ctx);
+    const drewMouth = this.drawMouthPrey(ctx, char);
+    return drewBlood || drewMouth;
   }
 
   /**
