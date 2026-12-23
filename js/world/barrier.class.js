@@ -7,6 +7,11 @@ class Barrier extends DrawableObject {
   windShadowWidth = 420;
   windShadowDamping = 0.25;
   windShadowFeather = 120;
+  isHalfDestroyed = false;
+  damageStage = 0;
+  maxDamageStage = 3;
+  isFullyDestroyed = false;
+  hitCooldownSec = 0;
 
   /**
    * Creates a positioned rock barrier from variant PNG 1, 2, or 3.
@@ -59,36 +64,83 @@ class Barrier extends DrawableObject {
    * @returns {Array<{left: number, right: number, top: number, bottom: number}>} Hitbox list.
    */
   getHitboxes() {
-    if (this.variant === 1) {
-      return this.getTunnelHitboxes();
-    }
+    if (this.isFullyDestroyed) { return []; }
+    if (this.variant === 1) { return this.getTunnelHitboxes(); }
     return [this.getSingleHitbox()];
   }
 
   /**
-   * Computes a single offset-adjusted AABB hitbox for floor rock or pillar barriers.
+   * Restores this barrier back to its 100% intact collision and visual state.
+   * @returns {void}
+   */
+  resetDestruction() {
+    this.damageStage = 0;
+    this.isHalfDestroyed = false;
+    this.isFullyDestroyed = false;
+    this.hitCooldownSec = 0;
+  }
+
+  /**
+   * Decays the per-barrier shatter cooldown timer between repeated Boss impacts.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  stepDestructionCooldown(dtSec) {
+    if (this.hitCooldownSec > 0) { this.hitCooldownSec = Math.max(0, this.hitCooldownSec - dtSec); }
+  }
+
+  /**
+   * Advances barrier destruction by one stage (100% -> 50% -> 25% -> 0% completely gone).
+   * @returns {boolean} True when destruction progressed by one stage.
+   */
+  advanceDestruction() {
+    if (this.isFullyDestroyed || this.hitCooldownSec > 0) { return false; }
+    this.damageStage = Math.min(this.maxDamageStage, this.damageStage + 1);
+    this.isHalfDestroyed = this.damageStage >= 1;
+    this.isFullyDestroyed = this.damageStage >= this.maxDamageStage;
+    this.hitCooldownSec = 0.95;
+    return true;
+  }
+
+  /**
+   * Marks an intact barrier as 50% shattered (Stage 1) when struck during cutscene or skip.
+   * @returns {boolean} True when newly shattered from intact state.
+   */
+  destroyHalf() {
+    if (this.damageStage >= 1) { return false; }
+    return this.advanceDestruction();
+  }
+
+  /**
+   * Computes a single offset-adjusted AABB hitbox scaled by the barrier's destruction stage.
    * @returns {{left: number, right: number, top: number, bottom: number}} AABB bounds.
    */
   getSingleHitbox() {
+    let topY = this.y + this.offset.top;
+    const innerH = this.height - this.offset.top - this.offset.bottom;
+    if (this.damageStage === 1) { topY += innerH * 0.52; }
+    if (this.damageStage === 2) { topY += innerH * 0.76; }
     return {
       left: this.x + this.offset.left,
       right: this.x + this.width - this.offset.right,
-      top: this.y + this.offset.top,
+      top: topY,
       bottom: this.y + this.height - this.offset.bottom,
     };
   }
 
   /**
-   * Computes separate top and bottom AABB hitboxes for tunnel barrier variant 1.
+   * Computes top and bottom AABB hitboxes for tunnel variant 1, widening the channel per stage.
    * @returns {Array<{left: number, right: number, top: number, bottom: number}>} Top and bottom bounds.
    */
   getTunnelHitboxes() {
-    const left = this.x + this.offset.left;
-    const right = this.x + this.width - this.offset.right;
+    const left = this.x + this.offset.left; const right = this.x + this.width - this.offset.right;
     const baseY = this.y + this.offset.top;
     const innerH = this.height - this.offset.top - this.offset.bottom;
-    const topBox = { left: left, right: right, top: baseY, bottom: baseY + innerH * 0.34 };
-    const botBox = { left: left, right: right, top: baseY + innerH * 0.78, bottom: baseY + innerH };
+    let topFrac = 0.34; let botFrac = 0.78;
+    if (this.damageStage === 1) { topFrac = 0.17; botFrac = 0.89; }
+    if (this.damageStage === 2) { topFrac = 0.08; botFrac = 0.95; }
+    const topBox = { left: left, right: right, top: baseY, bottom: baseY + innerH * topFrac };
+    const botBox = { left: left, right: right, top: baseY + innerH * botFrac, bottom: baseY + innerH };
     return [topBox, botBox];
   }
 
@@ -195,6 +247,10 @@ class Barrier extends DrawableObject {
    * @returns {void}
    */
   draw(ctx) {
-    super.draw(ctx);
+    if (this.isFullyDestroyed) { return; }
+    if (!this.isHalfDestroyed) { super.draw(ctx); return; }
+    if (typeof BossBarrierDestruction === "function") {
+      BossBarrierDestruction.drawHalfBarrier(ctx, this);
+    }
   }
 }

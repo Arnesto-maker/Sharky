@@ -179,6 +179,10 @@ const unlockBackgroundMusic = () => {
  * @returns {void}
  */
 const togglePauseOverlay = () => {
+  if (typeof getActiveBossCutscene === "function") {
+    const cs = getActiveBossCutscene();
+    if (cs && cs.isPlaying) { cs.handleTabOrPauseInput(); return; }
+  }
   const popup = getActivePausePopup();
   if (popup) { popup.togglePopup(); }
 };
@@ -236,6 +240,7 @@ const trapPauseFocusDom = (event) => {
  * @returns {boolean} True when key is consumed and blocked from gameplay movement.
  */
 const handlePauseOverlayKey = (event) => {
+  if (typeof handleCutsceneKeyDom === "function" && handleCutsceneKeyDom(event)) { return true; }
   const popup = getActivePausePopup();
   if (!popup) { return false; }
   if (popup.isOpen && popup.listeningAction) { event.preventDefault(); popup.captureKeyBinding(event.code); return true; }

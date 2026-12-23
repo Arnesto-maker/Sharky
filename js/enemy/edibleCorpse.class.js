@@ -21,6 +21,7 @@ class EdibleCorpse extends DrawableObject {
   mass = 1.0;
   restitution = 0.55;
   affinityType = "NORMAL";
+  isBossCorpse = false;
   deathFrames = [];
   deathAnimSec = 0;
   worldWidth = 8192;
@@ -47,17 +48,28 @@ class EdibleCorpse extends DrawableObject {
    * @returns {void}
    */
   initGeometryAndYield(enemy) {
-    this.width = enemy.width * 0.92;
-    this.height = enemy.height * 0.92;
+    this.width = enemy.width * 0.92; this.height = enemy.height * 0.92;
     this.x = enemy.x + (enemy.width - this.width) * 0.5;
     this.y = enemy.y + (enemy.height - this.height) * 0.5;
     this.worldWidth = enemy.worldWidth || 8192;
     this.collisionRadius = Math.max(24, (enemy.collisionRadius || Math.min(this.width, this.height) * 0.34) * 0.92);
     this.mass = enemy.mass || 1.0;
-    this.eatHealHp = enemy.eatHealHp || 15;
-    this.eatExp = enemy.eatExp || 15;
+    this.eatHealHp = enemy.eatHealHp || 15; this.eatExp = enemy.eatExp || 15;
     this.eatStamina = enemy.eatStamina || CombatConfig.STAMINA_EAT_GAIN;
+    this.applyBossCorpseOverrides(enemy);
     this.capturePreyVisual(enemy);
+  }
+
+  /**
+   * Configures floor landing depth and extended duration when the corpse belongs to the Final Boss.
+   * @param {Enemy} enemy - Defeated enemy instance.
+   * @returns {void}
+   */
+  applyBossCorpseOverrides(enemy) {
+    this.isBossCorpse = Boolean(enemy.isBoss);
+    if (this.isBossCorpse) {
+      this.floorStopY = (enemy.sandLineY || 1095) - 35;
+    }
   }
 
   /**
@@ -80,8 +92,10 @@ class EdibleCorpse extends DrawableObject {
    * @returns {void}
    */
   initKnockbackAndTimers(knockDirX) {
-    this.remainingSec = CombatConfig.CORPSE_DURATION_SEC;
-    this.maxDurationSec = CombatConfig.CORPSE_DURATION_SEC;
+    let dur = CombatConfig.CORPSE_DURATION_SEC;
+    if (this.isBossCorpse) { dur = 10.0; }
+    this.remainingSec = dur;
+    this.maxDurationSec = dur;
     if (knockDirX !== 0) {
       this.vx = knockDirX * 520;
       this.vy = -125;
@@ -225,9 +239,11 @@ class EdibleCorpse extends DrawableObject {
    */
   isWithinEatRadius(mouthX, mouthY, radiusPx) {
     const c = this.getCenter();
+    let r = radiusPx;
+    if (this.isBossCorpse && this.collisionRadius > r) { r = this.collisionRadius; }
     const dx = c.cx - mouthX;
     const dy = c.cy - mouthY;
-    return dx * dx + dy * dy <= radiusPx * radiusPx;
+    return dx * dx + dy * dy <= r * r;
   }
 
   /**
@@ -259,8 +275,7 @@ class EdibleCorpse extends DrawableObject {
     if (!this.isImageLoaded() || this.collected) { return; }
     const sx = this.x; const sy = this.y;
     const bob = Math.sin(this.prevBobPhase + (this.bobPhase - this.prevBobPhase) * alpha) * 4;
-    ctx.save();
-    ctx.globalAlpha = this.computeFadeAlpha();
+    ctx.save(); ctx.globalAlpha = this.computeFadeAlpha();
     this.x = this.prevX + (sx - this.prevX) * alpha;
     this.y = this.prevY + (sy - this.prevY) * alpha + bob;
     super.draw(ctx);
@@ -275,13 +290,10 @@ class EdibleCorpse extends DrawableObject {
    */
   draw(ctx) {
     if (!this.isImageLoaded() || this.collected) { return; }
-    const baseY = this.y;
-    const bobY = Math.sin(this.bobPhase) * 4;
-    ctx.save();
-    ctx.globalAlpha = this.computeFadeAlpha();
+    const baseY = this.y; const bobY = Math.sin(this.bobPhase) * 4;
+    ctx.save(); ctx.globalAlpha = this.computeFadeAlpha();
     this.y = baseY + bobY;
     super.draw(ctx);
-    this.y = baseY;
-    ctx.restore();
+    this.y = baseY; ctx.restore();
   }
 }

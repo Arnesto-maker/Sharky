@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="style/hubModal.css" />
     <link rel="stylesheet" href="style/mobileHud.css" />
     <link rel="stylesheet" href="style/debugHud.css" />
+    <link rel="stylesheet" href="style/cutscene.css" />
   </head>
   <body onload="initGame()">
     <a class="skip-link" href="#game-canvas">Skip to game area</a>
@@ -26,8 +27,9 @@
           <div class="boss-hud-toprow">
             <span id="boss-hud-name" class="boss-hud-name">PREDATOR BOSS</span>
             <div class="boss-status-icons" aria-label="Boss status effects">
+              <span id="boss-poison-tag" class="boss-poison-tag d-none">POISONED</span>
               <span id="boss-icon-poison" class="boss-status-badge boss-status-badge--poison" aria-label="Poison active">
-                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4 4 0 0 0-3.5 5.9l1.8 3.1a2 2 0 1 0 3.4 0l1.8-3.1A4 4 0 0 0 12 2zm-5.5 9.5a4 4 0 1 0 3.5 6.8l1.2-2.1-3.5-2a4 4 0 0 0-1.2-2.7zm11 0a4 4 0 0 0-1.2 2.7l-3.5 2 1.2 2.1a4 4 0 1 0 3.5-6.8z"/></svg>
+                <img class="boss-poison-icon-img" src="assets/hud/icons/poison.png" alt="" />
               </span>
               <span id="boss-icon-stun" class="boss-status-badge boss-status-badge--stun" aria-label="Stun active">
                 <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
@@ -387,6 +389,7 @@
               <button type="button" class="debug-btn" onclick="runDebugAction('unlockModes')">ALL MODES</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('stunNear')">STUN NEAR</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('spawnCorpse')">SLAP KILL</button>
+              <button type="button" id="dbg-btn-boss-intro" class="debug-btn debug-btn--gold" onclick="runDebugAction('playBossIntro')">BOSS INTRO</button>
               <button type="button" id="dbg-btn-boss" class="debug-btn debug-btn--danger" onclick="runDebugAction('toggleBossHud')">BOSS HUD: OFF</button>
               <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('bossHit')">BOSS -35</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('bossDebuff')">BOSS DEBUFF</button>
@@ -560,6 +563,16 @@
             </div>
           </div>
         </section>
+        <section id="cutscene-skip-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="cutscene-skip-title" onclick="handleCutsceneSkipBackdropClick(event)">
+          <div id="cutscene-skip-card" class="cutscene-skip-card" onclick="stopPauseCardEvent(event)">
+            <h2 id="cutscene-skip-title" class="cutscene-skip-title">SKIP CUTSCENE?</h2>
+            <p class="cutscene-skip-sub">Skip the Boss introduction scene and start the encounter?</p>
+            <div class="cutscene-skip-actions">
+              <button type="button" id="cutscene-skip-confirm-btn" class="cutscene-skip-btn cutscene-skip-btn--primary" onclick="confirmSkipBossCutscene()">SKIP</button>
+              <button type="button" id="cutscene-skip-cancel-btn" class="cutscene-skip-btn" onclick="resumeWatchBossCutscene()">WATCH</button>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
     <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite" aria-label="Portrait orientation lock">
@@ -613,6 +626,12 @@
     <script src="js/enemy/edibleCorpse.class.js"></script>
     <script src="js/enemy/jellyFish.class.js"></script>
     <script src="js/enemy/pufferFish.class.js"></script>
+    <script src="js/boss/bossBarrierDestruction.class.js"></script>
+    <script src="js/boss/bossFrame5Scenery.class.js"></script>
+    <script src="js/boss/bossPredatorCombat.class.js"></script>
+    <script src="js/boss/bossWoundOverlay.class.js"></script>
+    <script src="js/boss/finalBoss.class.js"></script>
+    <script src="js/boss/bossIntroCutscene.class.js"></script>
     <script src="js/hud/playerHud.class.js"></script>
     <script src="js/hud/bossHud.class.js"></script>
     <script src="js/hud/targetArrowRenderer.class.js"></script>

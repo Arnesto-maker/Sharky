@@ -3,31 +3,23 @@
  * @returns {UnifiedHubPopup|null} Active UnifiedHubPopup instance or null.
  */
 const getActiveHubPopup = () => {
-  if (window.gameEngine && window.gameEngine.hubPopup) {
-    return window.gameEngine.hubPopup;
-  }
+  if (window.gameEngine && window.gameEngine.hubPopup) { return window.gameEngine.hubPopup; }
   return null;
 };
-
 /**
  * Returns the active OOP MarketPopup instance from window.gameEngine.
  * @returns {MarketPopup|null} Active MarketPopup instance or null.
  */
 const getActiveMarketPopup = () => {
-  if (window.gameEngine && window.gameEngine.marketPopup) {
-    return window.gameEngine.marketPopup;
-  }
+  if (window.gameEngine && window.gameEngine.marketPopup) { return window.gameEngine.marketPopup; }
   return null;
 };
-
 /**
  * Returns the active OOP SkillUpgradePopup instance from window.gameEngine.
  * @returns {SkillUpgradePopup|null} Active SkillUpgradePopup instance or null.
  */
 const getActiveSkillPopup = () => {
-  if (window.gameEngine && window.gameEngine.skillPopup) {
-    return window.gameEngine.skillPopup;
-  }
+  if (window.gameEngine && window.gameEngine.skillPopup) { return window.gameEngine.skillPopup; }
   return null;
 };
 
@@ -235,50 +227,36 @@ const triggerHudSkillAction = (action) => {
  * @returns {void}
  */
 const toggleDebugPanel = () => {
-  if (window.gameEngine && window.gameEngine.debugPanel) {
-    window.gameEngine.debugPanel.togglePanel();
-  }
+  if (window.gameEngine && window.gameEngine.debugPanel) { window.gameEngine.debugPanel.togglePanel(); }
 };
-
 /**
  * Forwards a top debug UI button click to DebugPanel.executeAction.
  * @param {string} action - Debug action key.
  * @returns {void}
  */
 const runDebugAction = (action) => {
-  if (window.gameEngine && window.gameEngine.debugPanel) {
-    window.gameEngine.debugPanel.executeAction(action);
-  }
+  if (window.gameEngine && window.gameEngine.debugPanel) { window.gameEngine.debugPanel.executeAction(action); }
 };
-
 /**
  * Toggles underwater blood VFX during Sharky's eating animation via PausePopup.
  * @returns {void}
  */
 const toggleBloodVfxControl = () => {
-  if (window.gameEngine && window.gameEngine.pausePopup) {
-    window.gameEngine.pausePopup.toggleBloodVfx();
-  }
+  if (window.gameEngine && window.gameEngine.pausePopup) { window.gameEngine.pausePopup.toggleBloodVfx(); }
 };
-
 /**
  * Navigates from the Pause Main Menu into the Settings sub-menu via PausePopup.
  * @returns {void}
  */
 const openPauseSettings = () => {
-  if (window.gameEngine && window.gameEngine.pausePopup) {
-    window.gameEngine.pausePopup.openSettingsView();
-  }
+  if (window.gameEngine && window.gameEngine.pausePopup) { window.gameEngine.pausePopup.openSettingsView(); }
 };
-
 /**
  * Navigates from the Settings sub-menu back to the Pause Main Menu via PausePopup.
  * @returns {void}
  */
 const backToPauseMain = () => {
-  if (window.gameEngine && window.gameEngine.pausePopup) {
-    window.gameEngine.pausePopup.showMainView();
-  }
+  if (window.gameEngine && window.gameEngine.pausePopup) { window.gameEngine.pausePopup.showMainView(); }
 };
 
 /**
@@ -335,4 +313,67 @@ const handleSharkyScrollDom = (el) => {
 const isMobileControlsHiddenDom = () => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") { return false; }
   return window.matchMedia("(hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 560px)").matches;
+};
+
+/**
+ * Returns the active BossIntroCutscene controller from window.gameEngine when available.
+ * @returns {BossIntroCutscene|null} Active BossIntroCutscene instance or null.
+ */
+const getActiveBossCutscene = () => {
+  if (window.gameEngine && window.gameEngine.bossCutscene) { return window.gameEngine.bossCutscene; }
+  return null;
+};
+/**
+ * Skips the active Boss Introduction Cutscene immediately from the "Skip Cutscene?" dialog.
+ * @returns {void}
+ */
+const confirmSkipBossCutscene = () => {
+  const cs = getActiveBossCutscene();
+  if (cs) { cs.confirmSkipCutscene(); }
+};
+/**
+ * Closes the "Skip Cutscene?" dialog and continues watching the Boss Introduction Cutscene.
+ * @returns {void}
+ */
+const resumeWatchBossCutscene = () => {
+  const cs = getActiveBossCutscene();
+  if (cs) { cs.resumeCutsceneWatch(); }
+};
+/**
+ * Resumes watching the Boss Introduction Cutscene when clicking the outer skip backdrop.
+ * @param {Event} event - Backdrop click or tap event.
+ * @returns {void}
+ */
+const handleCutsceneSkipBackdropClick = (event) => {
+  if (event && event.target === event.currentTarget) { resumeWatchBossCutscene(); }
+};
+/**
+ * Cycles keyboard Tab focus between the SKIP and WATCH buttons while the skip modal is open.
+ * @param {KeyboardEvent} event - Active Tab keydown event.
+ * @returns {void}
+ */
+const cycleCutsceneSkipFocusDom = (event) => {
+  event.preventDefault();
+  const activeId = document.activeElement && document.activeElement.id;
+  if (activeId === "cutscene-skip-confirm-btn") { focusElementDom("cutscene-skip-cancel-btn"); }
+  else { focusElementDom("cutscene-skip-confirm-btn"); }
+};
+/**
+ * Intercepts keyboard input during the Boss Introduction Cutscene (TAB opens "Skip Cutscene?").
+ * @param {KeyboardEvent} event - Browser keyboard event.
+ * @returns {boolean} True when consumed by the active cutscene.
+ */
+const handleCutsceneKeyDom = (event) => {
+  const cs = getActiveBossCutscene();
+  if (!cs || !cs.isPlaying || event.code === "Escape") { return false; }
+  if (event.code === "F9") { event.preventDefault(); toggleDebugPanel(); return true; }
+  if (event.code === "Tab") {
+    if (cs.isOpen) { cycleCutsceneSkipFocusDom(event); } else { event.preventDefault(); cs.handleTabOrPauseInput(); }
+    return true;
+  }
+  if (cs.isOpen && event.code === "Enter") {
+    event.preventDefault();
+    if (document.activeElement && document.activeElement.id === "cutscene-skip-cancel-btn") { cs.resumeCutsceneWatch(); } else { cs.confirmSkipCutscene(); }
+  }
+  return true;
 };

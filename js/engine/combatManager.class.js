@@ -275,7 +275,7 @@ class CombatManager {
    */
   applyPoisonImpact(char, enemy) {
     if (!enemy.isBoss) { this.defeatEnemy(enemy); return; }
-    const s = CombatConfig.getBossPoisonStats(char.level, char.marketPoisonUpgradeTier);
+    const s = CombatConfig.getBossPoisonStats(char.finSlapBossTier || 0, char.marketPoisonUpgradeTier || 0);
     enemy.applyBossPoison(s.direct, s.dps, s.duration);
     if (enemy.hp <= 0) { this.defeatEnemy(enemy); }
   }

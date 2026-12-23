@@ -48,6 +48,7 @@ class GameEngine {
     this.skillPopup = new SkillUpgradePopup(this);
     this.hubPopup = new UnifiedHubPopup(this, this.marketPopup, this.skillPopup);
     this.bossHud = new BossHud();
+    this.bossCutscene = new BossIntroCutscene(this); this.bossHud.cutscene = this.bossCutscene;
     this.targetArrowRenderer = new TargetArrowRenderer();
     this.debugPanel = new DebugPanel(this);
     this.wasInSunbeam = false;
@@ -195,10 +196,10 @@ class GameEngine {
    * @returns {void}
    */
   stepSimulation(char, dtSec = 1 / 60) {
+    if (this.bossCutscene && this.bossCutscene.stepCutscene(char, dtSec)) { return; }
     this.saveSimulationSnapshots(char);
     this.simTimeMs += dtSec * 1000;
-    this.world.flowField.update(dtSec);
-    this.world.sunbeamLayer.update(dtSec * 60);
+    this.world.flowField.update(dtSec); this.world.sunbeamLayer.update(dtSec * 60);
     char.updateCharacter(this.controller, this.world.flowField, this.world.barriers, dtSec);
     this.processDashFeedback(char);
     this.resolveWorldCollisions(char);
@@ -386,6 +387,7 @@ class GameEngine {
     this.world.particleSystem.drawInterpolated(this.ctx, alpha, camX);
     this.world.spawner.drawEnemies(this.ctx, camX, alpha);
     this.combatManager.drawCombatLayer(this.ctx, camX, alpha);
+    if (this.bossCutscene) { this.bossCutscene.drawBossAndDebris(this.ctx, alpha, camX); }
     this.drawSharkyLayer(char, alpha);
     this.creatureStatus.drawVfx(this.ctx, camX, this.world.spawner.getAllEnemies(), alpha, char);
     if (this.debugPanel) { this.debugPanel.drawHitboxOverlay(this.ctx); }

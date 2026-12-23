@@ -1,0 +1,97 @@
+.cutscene--active .hud-corner-module,
+.cutscene--active .debug-top-anchor,
+.cutscene--active .hud-mobile-vitals,
+.cutscene--active .hud-touch-joystick,
+.cutscene--active .hud-touch-skills,
+.cutscene--active #mob-coin-orb,
+.cutscene--active .mob-menu-wrap {
+  display: none;
+}
+
+.cutscene-skip-card {
+  width: min(90vw, 430px);
+  max-width: 1920px;
+  max-height: 90dvh;
+  padding: clamp(1.15rem, 2.4vw, 1.65rem);
+  border-radius: 22px;
+  border: 1.8px solid rgba(0, 229, 255, 0.62);
+  background: linear-gradient(165deg, rgba(6, 24, 46, 0.94) 0%, rgba(3, 13, 26, 0.97) 100%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0, 6, 18, 0.85), 0 0 24px rgba(0, 229, 255, 0.24);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.cutscene-skip-title {
+  margin: 0;
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 1.8vw, 1.48rem);
+  letter-spacing: 0.08em;
+  color: var(--ui-text-ice);
+  text-shadow: 0 2px 8px rgba(0, 6, 16, 0.95);
+  display: flex;
+}
+
+.cutscene-skip-sub {
+  margin: 0;
+  font-family: var(--ui-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+  color: rgba(206, 242, 255, 0.88);
+  display: flex;
+}
+
+.cutscene-skip-actions {
+  width: 100%;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.cutscene-skip-btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0.55rem 1rem;
+  border-radius: 14px;
+  border: 1.6px solid rgba(0, 229, 255, 0.58);
+  background: rgba(8, 30, 56, 0.92);
+  color: var(--ui-text-ice);
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: filter 450ms ease-in-out, background 450ms ease-in-out, border-color 450ms ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cutscene-skip-btn--primary {
+  border-color: rgba(255, 209, 102, 0.88);
+  background: linear-gradient(180deg, rgba(255, 198, 76, 0.28) 0%, rgba(78, 46, 8, 0.92) 100%);
+  color: #ffe899;
+}
+
+.cutscene-skip-btn:hover {
+  filter: brightness(1.16) drop-shadow(0 0 10px rgba(0, 229, 255, 0.45));
+}
+
+.cutscene-skip-btn--primary:hover {
+  filter: brightness(1.16) drop-shadow(0 0 12px rgba(255, 209, 102, 0.55));
+}
+
+.cutscene-skip-btn:focus-visible {
+  outline: none;
+  border-color: #ffe46b;
+  background: linear-gradient(180deg, rgba(255, 228, 107, 0.46) 0%, rgba(168, 110, 14, 0.82) 100%);
+  color: #fffbe6;
+}

@@ -82,18 +82,33 @@ class EatMouthRenderer {
   }
 
   /**
-   * Spawns a deterministic burst of expanding crimson underwater blood clouds at Sharky's mouth.
-   * @param {Character} char - Playable Sharky instance.
+   * Spawns a deterministic burst of expanding crimson underwater blood clouds at an actor's mouth.
+   * @param {Character|FinalBoss} char - Actor providing getMouthPosition().
    * @param {number} count - Number of blood cloud particles to emit.
    * @param {number} spreadScale - Velocity and size scale multiplier.
    * @returns {void}
    */
   triggerMouthBlood(char, count, spreadScale) {
     const mouth = char.getMouthPosition();
+    this.spawnWorldBloodAt(mouth.x, mouth.y, mouth.dirX, count, spreadScale);
+  }
+
+  /**
+   * Spawns deterministic underwater crimson blood clouds at any world-space bite or wound point.
+   * @param {number} x - Wound world X coordinate.
+   * @param {number} y - Wound world Y coordinate.
+   * @param {number} dirX - Horizontal spray direction (+1 or -1).
+   * @param {number} count - Number of blood cloud particles to emit.
+   * @param {number} spreadScale - Speed and radius multiplier.
+   * @returns {void}
+   */
+  spawnWorldBloodAt(x, y, dirX, count, spreadScale) {
+    if (!this.isBloodEnabled()) { return; }
+    let sign = 1; if (dirX < 0) { sign = -1; }
     for (let i = 0; i < count; i++) {
       this.bloodSeed += 1;
-      if (this.bloodClouds.length >= 64) { this.bloodClouds.shift(); }
-      this.bloodClouds.push(this.createBloodCloud(mouth.x, mouth.y, mouth.dirX, i, spreadScale));
+      if (this.bloodClouds.length >= 96) { this.bloodClouds.shift(); }
+      this.bloodClouds.push(this.createBloodCloud(x, y, sign, i, spreadScale));
     }
   }
 

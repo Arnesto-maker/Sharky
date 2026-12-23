@@ -26,7 +26,7 @@ class Enemy extends MovableObject {
   baseStunSec = 1.5;
   isBoss = false;
   spikedStateBlocksDashRam = false;
-  bossPoisonDps = 6;
+  bossPoisonDps = 0;
   contactCooldownSec = 0;
   stunTimerSec = 0;
   stunSource = "NONE";
@@ -99,8 +99,12 @@ class Enemy extends MovableObject {
    * @returns {void}
    */
   clampVerticalBounds() {
-    const minY = this.surfaceY + 40;
-    const maxY = this.sandLineY - this.height - 30;
+    let minY = this.surfaceY + 40;
+    let maxY = this.sandLineY - this.height - 30;
+    if (this.isBoss) {
+      minY = this.surfaceY - this.offset.top + 36;
+      maxY = this.sandLineY - (this.height - this.offset.bottom) - 12;
+    }
     if (this.y < minY) { this.y = minY; this.vy = 0; }
     if (this.y > maxY) { this.y = maxY; this.vy = 0; }
   }
@@ -203,15 +207,24 @@ class Enemy extends MovableObject {
 
   /**
    * Applies direct poison damage and timed boss poison DOT to this enemy.
-   * @param {number} directDmg - Immediate direct damage.
+   * @param {number} directDmg - Immediate direct damage (0 for pure DoT).
    * @param {number} dps - Poison damage per second.
    * @param {number} durationSec - DOT duration in seconds.
    * @returns {void}
    */
   applyBossPoison(directDmg, dps, durationSec) {
     this.hp = Math.max(0, this.hp - directDmg);
-    this.bossPoisonDps = Math.max(this.bossPoisonDps, dps);
+    this.bossPoisonDps = dps;
     this.poisonTimerSec = Math.max(this.poisonTimerSec, durationSec);
+  }
+
+  /**
+   * Neutralizes active poison damage over time and resets bossPoisonDps immediately.
+   * @returns {void}
+   */
+  clearPoisonStatus() {
+    this.poisonTimerSec = 0;
+    this.bossPoisonDps = 0;
   }
 
   /**
@@ -250,9 +263,11 @@ class Enemy extends MovableObject {
    */
   stepPoisonDamageTimer(dtSec, poisonDps) {
     if (this.poisonTimerSec <= 0) { return; }
+    const activeDt = Math.min(dtSec, this.poisonTimerSec);
     const rate = Math.max(poisonDps, this.bossPoisonDps);
-    this.hp = Math.max(0, this.hp - rate * dtSec);
+    this.hp = Math.max(0, this.hp - rate * activeDt);
     this.poisonTimerSec = Math.max(0, this.poisonTimerSec - dtSec);
+    if (this.poisonTimerSec <= 0) { this.bossPoisonDps = 0; }
   }
 
   /**

@@ -135,7 +135,7 @@ class CombatConfig {
    * @returns {number} Direct damage dealt to the boss.
    */
   static getFinSlapBossDamage(finSlapBossTier) {
-    return 150 * (1 + finSlapBossTier * 0.15);
+    return Math.round(40 * (1 + finSlapBossTier * 0.15));
   }
 
   /**
@@ -156,19 +156,17 @@ class CombatConfig {
   }
 
   /**
-   * Computes direct and DoT damage for POISON mode against bosses starting at level 5.
-   * @param {number} level - Current player level (5 to 10).
-   * @param {number} marketPoisonTier - Purchased market upgrades for poison duration (0 to 3).
-   * @returns {{direct: number, dps: number, duration: number}} Poison damage profile.
+   * Computes pure DoT stats for POISON against bosses (1.25x Normal Fin-Slap damage over 5.0s base).
+   * @param {number} [finSlapBossTier=0] - Skill points invested in Normal/Fin-Slap boss damage (0 to 4).
+   * @param {number} [marketPoisonTier=0] - Purchased market upgrades for poison duration (+1s each, 0 to 3).
+   * @returns {{direct: number, dps: number, duration: number, totalBaseDot: number}} Poison DoT profile.
    */
-  static getBossPoisonStats(level, marketPoisonTier) {
-    const lvlDelta = Math.max(0, Math.min(5, level - 5));
-    const p = lvlDelta / 5;
-    return {
-      direct: 30 + p * 30,
-      dps: 10 + lvlDelta * 2,
-      duration: 5.0 + marketPoisonTier,
-    };
+  static getBossPoisonStats(finSlapBossTier = 0, marketPoisonTier = 0) {
+    const normalDmg = CombatConfig.getFinSlapBossDamage(finSlapBossTier || 0);
+    const totalBaseDot = normalDmg * 1.25;
+    const dps = totalBaseDot / 5.0;
+    const duration = 5.0 + (marketPoisonTier || 0);
+    return { direct: 0, dps: dps, duration: duration, totalBaseDot: totalBaseDot };
   }
 
   /**

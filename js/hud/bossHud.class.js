@@ -4,11 +4,11 @@
 class BossHud {
   active = false;
   bossName = "PREDATOR BOSS";
-  maxHp = 300;
-  hp = 300;
-  ghostHp = 300;
-  maxArmor = 150;
-  armor = 150;
+  maxHp = 1000;
+  hp = 1000;
+  ghostHp = 1000;
+  maxArmor = 500;
+  armor = 500;
   elapsedMs = 0;
   maxBonus = 15000;
   bonusDecayPerSec = 9;
@@ -18,6 +18,7 @@ class BossHud {
   hitTimerSec = 0;
   popTimerSec = 0;
   targetGone = false;
+  cutscene = null;
 
   /**
    * Initializes the boss HUD hidden during normal gameplay (display: none).
@@ -29,11 +30,11 @@ class BossHud {
   /**
    * Activates the boss fight with a bubble armor layer over full red HP and a +15,000 bonus.
    * @param {string} [name="PREDATOR BOSS"] - Centered display name of the final boss.
-   * @param {number} [maxHp=300] - Maximum red boss HP underneath the armor.
-   * @param {number} [maxArmor=150] - Maximum bubble armor layer over the red bar.
+   * @param {number} [maxHp=1000] - Maximum red boss HP underneath the armor.
+   * @param {number} [maxArmor=500] - Maximum bubble armor layer over the red bar.
    * @returns {void}
    */
-  activate(name = "PREDATOR BOSS", maxHp = 300, maxArmor = 150) {
+  activate(name = "PREDATOR BOSS", maxHp = 1000, maxArmor = 500) {
     this.active = true;
     this.bossName = name;
     this.resetVitals(maxHp, maxArmor);
@@ -85,8 +86,8 @@ class BossHud {
       this.deactivate();
       return false;
     }
-    this.activate("PREDATOR BOSS", 300, 150);
-    this.armor = 78;
+    this.activate("PREDATOR BOSS", 1000, 500);
+    this.armor = 260;
     this.armorState = this.resolveBaseArmorState();
     this.elapsedMs = 74285;
     this.poisonSec = 8;
@@ -101,6 +102,11 @@ class BossHud {
    * @returns {boolean} True if a boss action was executed.
    */
   runDebugAction(action) {
+    if (action === "playBossIntro" && this.cutscene) {
+      if (this.cutscene.engine.debugPanel && this.cutscene.engine.debugPanel.isOpen) { this.cutscene.engine.debugPanel.togglePanel(); }
+      this.cutscene.startCutscene(true);
+      return true;
+    }
     if (action === "toggleBossHud") { this.togglePreview(); return true; }
     if (action === "bossHit") { this.applyPreviewHit(35); return true; }
     if (action === "bossDebuff") { this.applyPreviewDebuff(); return true; }
@@ -114,21 +120,25 @@ class BossHud {
    */
   applyPreviewHit(amount) {
     if (!this.active) { this.togglePreview(); return; }
-    this.applyDamage(amount);
-    if (this.armor <= 0 && this.hp <= 0) {
-      this.resetVitals(this.maxHp, this.maxArmor);
+    if (this.cutscene && this.cutscene.boss && this.cutscene.boss.active) {
+      this.cutscene.boss.applyBossDamage(amount, this.cutscene.engine);
+      this.syncDom(); return;
     }
+    this.applyDamage(amount);
+    if (this.armor <= 0 && this.hp <= 0) { this.resetVitals(this.maxHp, this.maxArmor); }
     this.syncDom();
   }
-
   /**
-   * Activates poison and stun status icons simultaneously for the live preview.
+   * Activates poison and stun status icons (and afflicts a live unarmored Boss) for testing.
    * @returns {void}
    */
   applyPreviewDebuff() {
     if (!this.active) { this.togglePreview(); }
-    this.poisonSec = 6;
-    this.stunSec = 3;
+    this.poisonSec = 6; this.stunSec = 3;
+    const boss = this.cutscene && this.cutscene.boss;
+    if (boss && boss.active && boss.armor <= 0) {
+      boss.applyBossPoison(0, 10, 6.0); boss.applyCombatStun(3.0, "ELECTRO");
+    }
     this.syncDom();
   }
 
@@ -201,7 +211,16 @@ class BossHud {
     if (kind === "poison") { this.poisonSec = Math.max(this.poisonSec, durationSec); }
     if (kind === "stun") { this.stunSec = Math.max(this.stunSec, durationSec); }
   }
-
+  /**
+   * Immediately clears an active poison or stun status indicator and resyncs the Boss HUD DOM.
+   * @param {string} kind - Status type ("poison" or "stun").
+   * @returns {void}
+   */
+  clearStatus(kind) {
+    if (kind === "poison") { this.poisonSec = 0; }
+    if (kind === "stun") { this.stunSec = 0; }
+    if (this.active) { this.syncDom(); }
+  }
   /**
    * Updates the ms timer, ghost damage damping, status timers, and decaying +15,000 bonus.
    * @param {number} dtSec - Fixed simulation step in seconds.
@@ -218,7 +237,6 @@ class BossHud {
     this.stepArmorBubbleState(dtSec);
     this.syncDom();
   }
-
   /**
    * Calculates the currently remaining time bonus starting from +15,000 points.
    * @returns {number} Current integer boss bonus >= 0.
@@ -227,7 +245,6 @@ class BossHud {
     const decayed = (this.elapsedMs / 1000) * this.bonusDecayPerSec;
     return Math.max(0, Math.round(this.maxBonus - decayed));
   }
-
   /**
    * Deterministically formats the elapsed fight time as MM:SS.mmm.
    * @param {number} totalMs - Total time in milliseconds.
@@ -240,7 +257,6 @@ class BossHud {
     const ms = safe % 1000;
     return this.padInt(mins, 2) + ":" + this.padInt(secs, 2) + "." + this.padInt(ms, 3);
   }
-
   /**
    * Left-pads a positive integer with zeros to the desired digit count.
    * @param {number} value - Positive integer.
@@ -252,7 +268,6 @@ class BossHud {
     while (text.length < digits) { text = "0" + text; }
     return text;
   }
-
   /**
    * Updates whether the Boss currently perceives Sharky as "gone" in sea-floor flora.
    * @param {boolean} isGone - True while Sharky is hidden from the Boss.
@@ -264,7 +279,6 @@ class BossHud {
     this.targetGone = next;
     if (this.active) { this.syncDom(); }
   }
-
   /**
    * Builds the normalized view model including armorPct for renderBossHudDom.
    * @returns {Object} Current display state of the boss HUD.
@@ -281,7 +295,6 @@ class BossHud {
       poisonActive: this.poisonSec > 0, stunActive: this.stunSec > 0, bonus: this.getCurrentBonus(),
     };
   }
-
   /**
    * Updates crack, hit jitter, pop shatter, and inactive classes on the boss bubble capsule.
    * @param {Object} state - Normalized view state from buildViewState.
@@ -352,6 +365,19 @@ class BossHud {
   }
 
   /**
+   * Toggles the POISONED label and toxic-green Boss health bar classes when poison DoT is active.
+   * @param {Object} state - Normalized view state from buildViewState.
+   * @returns {void}
+   */
+  syncPoisonHealthDom(state) {
+    const poisoned = Boolean(state.poisonActive);
+    if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("boss-poison-tag", poisoned); }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("boss-hp-track", "boss-hp-track--poisoned", poisoned);
+      setElementClassStateDom("boss-hp-fill", "boss-hp-fill--poisoned", poisoned);
+    }
+  }
+  /**
    * Loosely passes the current boss HUD state to render.js and ui.js.
    * @returns {void}
    */
@@ -359,6 +385,7 @@ class BossHud {
     const state = this.buildViewState();
     if (typeof renderBossHudDom === "function") { renderBossHudDom(state); }
     this.syncBubbleCapsuleDom(state);
+    this.syncPoisonHealthDom(state);
     this.syncPeekAndMobileMetaDom(state);
     this.syncTargetEmblemDom(Boolean(state.targetGone));
     this.syncTargetStatusLabelsDom(Boolean(state.targetGone));

@@ -73,6 +73,22 @@ class CorpseLevelingSystem {
   }
 
   /**
+   * Advances corpses and shockwaves during active cutscenes without auto-eating for hidden Sharky.
+   * @param {number} dtSec - Fixed simulation step in seconds.
+   * @returns {void}
+   */
+  stepCutsceneCorpses(dtSec) {
+    for (let i = this.corpses.length - 1; i >= 0; i--) {
+      const c = this.corpses[i];
+      c.saveRenderSnapshot();
+      c.updateCorpse(dtSec);
+      this.resolveCorpsePhysics(c, null);
+      if (c.isExpired()) { this.corpses.splice(i, 1); }
+    }
+    this.stepShockwaves(dtSec);
+  }
+
+  /**
    * Resolves pure physical normal bumps for a corpse against barriers, live creatures, and dead Sharky.
    * @param {EdibleCorpse} corpse - Active defeated enemy corpse.
    * @param {Character|null} [char=null] - Optional playable Sharky for dead-Sharky corpse bump.

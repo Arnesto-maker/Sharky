@@ -54,61 +54,31 @@
   justify-content: center;
 }
 
-.boss-status-badge--poison { color: var(--ui-poison-purple); }
-.boss-status-badge--stun { color: var(--ui-gold); }
+.boss-status-badge--poison { color: #38e82c; }
+.boss-status-badge--stun { color: #00d8ff; }
 .boss-status--active { display: flex; }
-
-.boss-capsule-wrap {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-}
-
+.boss-poison-icon-img { width: 18px; height: 18px; object-fit: contain; display: flex; }
+.boss-poison-tag { padding: 0.06rem 0.48rem; border-radius: 999px; border: 1.5px solid #52ff7c; background: rgba(8, 38, 18, 0.92); color: #7dff96; font-family: var(--ui-sans); font-weight: 900; font-size: 1rem; line-height: 1.05; letter-spacing: 0.05em; box-shadow: 0 0 12px rgba(56, 232, 44, 0.68); display: flex; align-items: center; }
+.boss-capsule-wrap { position: relative; width: 100%; display: flex; align-items: center; }
 .boss-hp-track {
-  position: relative;
-  flex: 1 1 auto;
-  height: 16px;
-  border-radius: 999px;
-  border: 1.6px solid rgba(255, 77, 109, 0.84);
-  background-color: rgba(3, 13, 26, 0.88);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 16px rgba(0, 8, 20, 0.65), 0 0 12px rgba(255, 51, 85, 0.28);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-  overflow: hidden;
-  display: flex;
+  position: relative; flex: 1 1 auto; height: 16px; border-radius: 999px;
+  border: 1.6px solid rgba(255, 77, 109, 0.84); background-color: rgba(3, 13, 26, 0.88);
+  backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0, 8, 20, 0.65), 0 0 12px rgba(255, 51, 85, 0.28);
+  transition: border-color 180ms ease, box-shadow 180ms ease; overflow: hidden; display: flex;
 }
-
-.boss-hp-track--shielded {
-  border-color: rgba(136, 255, 255, 0.9);
-  box-shadow: 0 4px 16px rgba(0, 8, 20, 0.65), 0 0 16px rgba(125, 249, 255, 0.48);
-}
-
+.boss-hp-track--shielded { border-color: rgba(136, 255, 255, 0.9); box-shadow: 0 4px 16px rgba(0, 8, 20, 0.65), 0 0 16px rgba(125, 249, 255, 0.48); }
+.boss-hp-track--poisoned { border-color: rgba(82, 255, 124, 0.94); box-shadow: 0 4px 16px rgba(0, 8, 20, 0.65), 0 0 18px rgba(56, 232, 44, 0.72); }
 .boss-ghost-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
-  width: 100%;
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 100%;
   background: linear-gradient(90deg, rgba(255, 190, 150, 0.65), rgba(255, 228, 190, 0.84));
-  transition: width 80ms linear;
-  display: flex;
+  transition: width 80ms linear; display: flex;
 }
-
 .boss-hp-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 100%;
-  border-radius: 999px;
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; width: 100%; border-radius: 999px;
   background: linear-gradient(90deg, var(--ui-boss-red) 0%, #ff7340 100%);
-  box-shadow: 0 0 10px rgba(255, 51, 85, 0.8);
-  transition: width 120ms ease;
-  display: flex;
+  box-shadow: 0 0 10px rgba(255, 51, 85, 0.8); transition: width 120ms ease, background 180ms ease; display: flex;
 }
+.boss-hp-fill--poisoned { background: linear-gradient(90deg, #12a642 0%, #38e82c 55%, #9eff4a 100%); box-shadow: 0 0 12px rgba(56, 232, 44, 0.92); }
 
 .boss-bubble-capsule {
   position: absolute;
