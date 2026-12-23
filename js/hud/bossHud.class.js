@@ -17,6 +17,7 @@ class BossHud {
   armorState = "hidden";
   hitTimerSec = 0;
   popTimerSec = 0;
+  targetGone = false;
 
   /**
    * Initializes the boss HUD hidden during normal gameplay (display: none).
@@ -39,6 +40,7 @@ class BossHud {
     this.elapsedMs = 0;
     this.poisonSec = 0;
     this.stunSec = 0;
+    this.targetGone = false;
     this.syncDom();
   }
 
@@ -70,6 +72,7 @@ class BossHud {
     this.armorState = "hidden";
     this.hitTimerSec = 0;
     this.popTimerSec = 0;
+    this.targetGone = false;
     this.syncDom();
   }
 
@@ -251,6 +254,18 @@ class BossHud {
   }
 
   /**
+   * Updates whether the Boss currently perceives Sharky as "gone" in sea-floor flora.
+   * @param {boolean} isGone - True while Sharky is hidden from the Boss.
+   * @returns {void}
+   */
+  setTargetGone(isGone) {
+    const next = Boolean(isGone);
+    if (this.targetGone === next) { return; }
+    this.targetGone = next;
+    if (this.active) { this.syncDom(); }
+  }
+
+  /**
    * Builds the normalized view model including armorPct for renderBossHudDom.
    * @returns {Object} Current display state of the boss HUD.
    */
@@ -261,7 +276,8 @@ class BossHud {
     return {
       active: this.active, name: this.bossName, hpPct: hpPct, ghostPct: ghostPct,
       armorPct: armorPct, hasArmor: this.armor > 0, armorState: this.armorState,
-      isHit: this.hitTimerSec > 0, timerText: this.formatTimeMs(this.elapsedMs),
+      isHit: this.hitTimerSec > 0, targetGone: this.targetGone,
+      timerText: this.formatTimeMs(this.elapsedMs),
       poisonActive: this.poisonSec > 0, stunActive: this.stunSec > 0, bonus: this.getCurrentBonus(),
     };
   }
@@ -298,6 +314,44 @@ class BossHud {
   }
 
   /**
+   * Syncs the dual-use boss emblem icon (boss-emblem vs boss-emblem-gone) and calm gone state.
+   * @param {boolean} gone - True when the Boss perceives Sharky as "gone".
+   * @returns {void}
+   */
+  syncTargetEmblemDom(gone) {
+    let iconSrc = "assets/hud/icons/menu/boss-emblem.png";
+    if (gone) { iconSrc = "assets/hud/icons/menu/boss-emblem-gone.png"; }
+    if (typeof renderAttrById === "function") {
+      renderAttrById("hud-boss-emblem-img", "src", iconSrc);
+      renderAttrById("mob-boss-emblem-img", "src", iconSrc);
+    }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--gone", gone);
+      setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--gone", gone);
+    }
+  }
+
+  /**
+   * Syncs the ! / ? sight badge and VISIBLE / GONE status line in desktop and mobile peek cards.
+   * @param {boolean} gone - True when the Boss perceives Sharky as "gone".
+   * @returns {void}
+   */
+  syncTargetStatusLabelsDom(gone) {
+    let badge = "!"; let status = "VISIBLE";
+    if (gone) { badge = "?"; status = "GONE"; }
+    if (typeof renderTextById === "function") {
+      renderTextById("hud-boss-sight-badge", badge); renderTextById("mob-boss-sight-badge", badge);
+      renderTextById("hud-boss-peek-status", status); renderTextById("mob-boss-peek-status", status);
+    }
+    if (typeof setElementClassStateDom === "function") {
+      setElementClassStateDom("hud-boss-sight-badge", "boss-sight-badge--gone", gone);
+      setElementClassStateDom("mob-boss-sight-badge", "boss-sight-badge--gone", gone);
+      setElementClassStateDom("hud-boss-peek-status", "boss-peek-status--gone", gone);
+      setElementClassStateDom("mob-boss-peek-status", "boss-peek-status--gone", gone);
+    }
+  }
+
+  /**
    * Loosely passes the current boss HUD state to render.js and ui.js.
    * @returns {void}
    */
@@ -306,5 +360,7 @@ class BossHud {
     if (typeof renderBossHudDom === "function") { renderBossHudDom(state); }
     this.syncBubbleCapsuleDom(state);
     this.syncPeekAndMobileMetaDom(state);
+    this.syncTargetEmblemDom(Boolean(state.targetGone));
+    this.syncTargetStatusLabelsDom(Boolean(state.targetGone));
   }
 }

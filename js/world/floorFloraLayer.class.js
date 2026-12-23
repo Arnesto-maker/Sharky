@@ -210,7 +210,7 @@ class FloorFloraLayer extends DrawableObject {
       const item = list[i];
       const wx = tileX + item.x;
       if (!checkRock || !this.isBuriedByFloorRock(wx, item.w, barriers)) {
-        out.push({ wx: wx, y: item.y, w: item.w, h: item.h, maxShift: 4 * (item.stepPx || 0) });
+        out.push({ wx: wx, y: item.y, w: item.w, h: item.h, maxShift: 4 * (item.stepPx || 0), canHide: Boolean(item.canHide) });
       }
     }
   }

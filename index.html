@@ -145,12 +145,14 @@
             </div>
             <div id="hud-boss-emblem-row" class="boss-emblem-row d-none">
               <div class="boss-emblem-trigger">
-                <button type="button" id="hud-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score and time (F)" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
-                  <img class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+                <button type="button" id="hud-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score, time, and stealth status (F)" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
+                  <img id="hud-boss-emblem-img" class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
                 </button>
+                <span id="hud-boss-sight-badge" class="boss-sight-badge" aria-hidden="true">!</span>
                 <span id="hud-key-boss" class="boss-emblem-key" aria-hidden="true">F</span>
               </div>
-              <div id="hud-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score and fight time">
+              <div id="hud-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score, fight time, and sight status">
+                <span id="hud-boss-peek-status" class="boss-peek-status">VISIBLE</span>
                 <div id="hud-boss-bonus-pill" class="hud-boss-bonus-pill">
                   <span id="hud-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
                   <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
@@ -290,11 +292,13 @@
           </div>
           <div id="mob-boss-emblem-row" class="boss-emblem-row boss-emblem-row--mobile d-none">
             <div class="boss-emblem-trigger">
-              <button type="button" id="mob-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score and time" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
-                <img class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+              <button type="button" id="mob-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score, time, and stealth status" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
+                <img id="mob-boss-emblem-img" class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
               </button>
+              <span id="mob-boss-sight-badge" class="boss-sight-badge" aria-hidden="true">!</span>
             </div>
-            <div id="mob-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score and fight time">
+            <div id="mob-boss-peek-card" class="boss-peek-card d-none" role="status" aria-live="polite" aria-label="Boss bonus score, fight time, and sight status">
+              <span id="mob-boss-peek-status" class="boss-peek-status">VISIBLE</span>
               <div class="hud-boss-bonus-pill">
                 <span id="mob-boss-bonus-val" class="hud-boss-bonus-val">+15,000</span>
                 <span class="hud-boss-bonus-arrow" aria-hidden="true">&#9660;</span>
@@ -603,6 +607,7 @@
     <script src="js/player/eatMouthRenderer.class.js"></script>
     <script src="js/player/sharkyEvolution.class.js"></script>
     <script src="js/player/characterHealth.class.js"></script>
+    <script src="js/player/floraStealthSystem.class.js"></script>
     <script src="js/player/character.class.js"></script>
     <script src="js/enemy/enemy.class.js"></script>
     <script src="js/enemy/edibleCorpse.class.js"></script>

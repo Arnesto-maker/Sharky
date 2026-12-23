@@ -5,20 +5,22 @@ class FloorFloraCatalog {
   assetBase = "assets/background/layers/floor/sharky_floor_flora_assets_v2/";
 
   /**
-   * Creates a cluster descriptor from manifest rect [x, y, w, h] and calibrated stepPx.
+   * Creates a cluster descriptor from manifest rect [x, y, w, h], stepPx, and stealth eligibility.
    * @param {string} name - Cluster identifier.
    * @param {string} zLayer - Layer order key.
    * @param {number} anchorX - Local tile X anchor for FlowField phase sampling.
    * @param {Array<number>} rect - Local engine rect [x, y, w, h].
    * @param {number} stepPx - Calibrated top-edge horizontal shift per state step.
    * @param {string} relPath - Path relative to assetBase.
+   * @param {boolean} [canHide=true] - True for large flora clusters #1-#9 supporting Sharky stealth.
    * @returns {Object} Cluster descriptor object.
    */
-  createClusterSpec(name, zLayer, anchorX, rect, stepPx, relPath) {
+  createClusterSpec(name, zLayer, anchorX, rect, stepPx, relPath, canHide = true) {
     return {
       name: name, zLayer: zLayer, anchorX: anchorX,
       x: rect[0], y: rect[1], w: rect[2], h: rect[3],
       frames: 9, stepPx: stepPx, path: this.assetBase + relPath,
+      canHide: Boolean(canHide),
     };
   }
 
@@ -68,7 +70,7 @@ class FloorFloraCatalog {
   buildLight1FrontClusters(pre) {
     return [
       this.createClusterSpec("l1_kelp_left", "above_floor_behind_occluder", 393, [159, 715, 463, 440], 7.81, pre + "flow_states/l1_kelp_left/l1_kelp_left_flow_strip.png"),
-      this.createClusterSpec("l1_grass_right", "above_floor_behind_occluder", 1448, [1395, 903, 106, 210], 4.29, pre + "flow_states/l1_grass_right/l1_grass_right_flow_strip.png"),
+      this.createClusterSpec("l1_grass_right", "above_floor_behind_occluder", 1448, [1395, 903, 106, 210], 4.29, pre + "flow_states/l1_grass_right/l1_grass_right_flow_strip.png", false),
       this.createClusterSpec("l1_anemone_right", "above_floor_behind_occluder", 1742, [1623, 966, 235, 233], 3.19, pre + "flow_states/l1_anemone_right/l1_anemone_right_flow_strip.png"),
     ];
   }

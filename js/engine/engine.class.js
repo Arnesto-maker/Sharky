@@ -222,6 +222,7 @@ class GameEngine {
     }
     this.combatManager.stepCombat(this.world.character, this.controller, dtSec, this.simTimeMs);
     this.world.spawner.stepLightModeRespawn(this.world.character, this.combatManager.corpses, dtSec);
+    if (this.world.character.stealth) { this.world.character.stealth.update(dtSec, this.world, this.bossHud); }
     if (this.bossHud) { this.bossHud.update(dtSec); }
     this.hud.updateProximityFade(this.world.character, enemies, this.combatManager.corpses, this.world.character.cameraX);
     this.world.particleSystem.update(this.world.flowField, this.world.barriers, dtSec);
