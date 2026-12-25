@@ -182,21 +182,24 @@ class BossBarrierDestruction {
     if (!barrier || !barrier.advanceDestruction()) { return false; }
     this.shakeTimerSec = this.shakeDurationSec;
     this.spawnDebrisBurst(barrier.x + barrier.width * 0.5, Math.max(impactY, barrier.y + barrier.height * 0.35), 12);
-    this.triggerShatterFeedback(engine);
+    this.triggerShatterFeedback(engine, Boolean(barrier.isFullyDestroyed));
     return true;
   }
   /**
-   * Triggers hardware phone vibration (65ms), camera haptic kick, and barrier-hit audio feedback.
+   * Triggers hardware phone vibration (65ms), camera haptic kick, and crack or collapse audio feedback.
    * @param {GameEngine|null} engine - Active GameEngine instance.
+   * @param {boolean} [isCollapse=false] - True when the barrier reaches 0% full destruction.
    * @returns {void}
    */
-  triggerShatterFeedback(engine) {
+  triggerShatterFeedback(engine, isCollapse = false) {
     if (typeof isHapticsAllowed === "function" && isHapticsAllowed() && typeof runDeviceVibrationDom === "function") {
       runDeviceVibrationDom(65);
     }
     if (!engine) { return; }
     if (engine.hapticManager) { engine.hapticManager.triggerEvent("barrier", -1, 1); }
-    if (engine.audioManager) { engine.audioManager.playSfx("barrier"); }
+    let sfxKey = "barrierCrack";
+    if (isCollapse) { sfxKey = "barrierCollapse"; }
+    if (engine.audioManager) { engine.audioManager.playSynthTone(sfxKey); }
   }
   /**
    * Emits a deterministic burst of spinning underwater rock chunks without Math.random().

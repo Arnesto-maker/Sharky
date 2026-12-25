@@ -14,6 +14,8 @@ class AudioCatalog {
     coin: "assets/sounds/coin-pickup.wav",
     poison: "assets/sounds/poison-pickup.wav",
     barrier: "assets/sounds/barrier-hit.wav",
+    barrierCrack: "assets/sounds/barrier-crack.wav",
+    barrierCollapse: "assets/sounds/barrier-collapse.wav",
     sand: "assets/sounds/sand-touch.wav",
     surface: "assets/sounds/ocean-breach-splash.mp3",
     creatureBump: "assets/sounds/creature-bump.wav",
@@ -67,6 +69,8 @@ class AudioCatalog {
    */
   static getSynthSpec(kind) {
     if (kind && kind.indexOf("mosa") === 0) { return AudioCatalog.getBossSynthSpec(kind); }
+    if (kind === "barrierCrack") { return { f0: 260, f1: 68, dur: 0.24, type: "sawtooth" }; }
+    if (kind === "barrierCollapse") { return { f0: 155, f1: 34, dur: 0.44, type: "sawtooth" }; }
     if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
     if (kind === "shoot") { return { f0: 520, f1: 780, dur: 0.12, type: "sine" }; }
     if (kind === "eat") { return { f0: 280, f1: 560, dur: 0.14, type: "sine" }; }
