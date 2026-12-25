@@ -1,0 +1,182 @@
+.dossier-card {
+  width: min(94vw, 980px);
+  max-width: 1920px;
+  max-height: 90dvh;
+  padding: clamp(0.95rem, 2vw, 1.45rem);
+  border-radius: 24px;
+  border: 2px solid rgba(0, 229, 255, 0.72);
+  background: linear-gradient(168deg, rgba(6, 26, 52, 0.96) 0%, rgba(3, 12, 26, 0.98) 100%);
+  box-shadow: 0 22px 54px rgba(0, 4, 16, 0.92), 0 0 32px rgba(0, 229, 255, 0.24);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.6rem, 1.3vh, 0.95rem);
+}
+
+.dossier-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dossier-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.dossier-badge {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: var(--ui-boss-red);
+  color: var(--ui-white);
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  display: flex;
+}
+
+.dossier-title {
+  margin: 0;
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+  letter-spacing: 0.08em;
+  color: var(--ui-text-ice);
+  display: flex;
+}
+
+.dossier-slide-tag {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.14);
+  color: var(--ui-hp-cyan);
+  font-family: var(--ui-sans);
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+}
+
+.dossier-stage {
+  width: 100%;
+  border-radius: 18px;
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  overflow: hidden;
+  background: #04162c;
+  display: flex;
+}
+
+.dossier-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 440;
+  display: flex;
+}
+
+.dossier-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.dossier-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dossier-dot-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.65);
+  background: rgba(8, 30, 56, 0.9);
+  transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
+  display: flex;
+}
+
+.dossier-dot--active .dossier-dot-core {
+  transform: scale(1.22);
+  border-color: var(--ui-gold);
+  background: var(--ui-gold);
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.8);
+}
+
+.dossier-hint-box {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  background: rgba(4, 18, 36, 0.86);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.dossier-hint-label {
+  color: var(--ui-gold);
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  display: flex;
+}
+
+.dossier-hint-text {
+  margin: 0;
+  color: var(--ui-text-ice);
+  font-family: var(--ui-sans);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.35;
+  display: flex;
+}
+
+.dossier-continue-btn {
+  min-width: min(86vw, 340px);
+  min-height: 52px;
+  padding: 0.7rem 1.6rem;
+  border-radius: 16px;
+  border: 2px solid var(--ui-hp-cyan);
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.34) 0%, rgba(4, 62, 92, 0.96) 100%);
+  color: var(--ui-white);
+  font-family: var(--ui-sans);
+  font-weight: 900;
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  animation: dossierPulse 1.6s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dossier-continue-btn:focus-visible,
+.dossier-dot:focus-visible {
+  outline: 3px solid var(--ui-gold);
+  outline-offset: 2px;
+}
+
+@keyframes dossierPulse {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.45), 0 0 0 0 rgba(0, 229, 255, 0.52);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.85), 0 0 0 10px rgba(0, 229, 255, 0);
+    transform: scale(1.03);
+  }
+}

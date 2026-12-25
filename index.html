@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="style/mobileHud.css" />
     <link rel="stylesheet" href="style/debugHud.css" />
     <link rel="stylesheet" href="style/cutscene.css" />
+    <link rel="stylesheet" href="style/bossDossier.css" />
   </head>
   <body onload="initGame()">
     <a class="skip-link" href="#game-canvas">Skip to game area</a>
@@ -389,6 +390,7 @@
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('stunNear')">STUN NEAR</button>
               <button type="button" class="debug-btn debug-btn--gold" onclick="runDebugAction('spawnCorpse')">SLAP KILL</button>
               <button type="button" id="dbg-btn-boss-intro" class="debug-btn debug-btn--gold" onclick="runDebugAction('playBossIntro')">BOSS INTRO</button>
+              <button type="button" id="dbg-btn-dossier" class="debug-btn debug-btn--gold" onclick="runDebugAction('openBossDossier')">DOSSIER</button>
               <button type="button" id="dbg-btn-mosa" class="debug-btn debug-btn--gold debug-btn--active" onclick="runDebugAction('toggleMosasaurus')">BOSS: MOSA</button>
               <button type="button" id="dbg-btn-boss" class="debug-btn debug-btn--danger" onclick="runDebugAction('toggleBossHud')">BOSS HUD: OFF</button>
               <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('bossHit')">BOSS -35</button>
@@ -573,6 +575,32 @@
             </div>
           </div>
         </section>
+        <section id="boss-dossier-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="dossier-boss-name">
+          <div id="boss-dossier-card" class="dossier-card" onclick="stopPauseCardEvent(event)">
+            <header class="dossier-header">
+              <div class="dossier-title-group">
+                <span class="dossier-badge">BOSS DOSSIER</span>
+                <h2 id="dossier-boss-name" class="dossier-title">MOSASAURUS</h2>
+              </div>
+              <span id="dossier-slide-tag" class="dossier-slide-tag">1 &middot; STEALTH &amp; HUNT</span>
+            </header>
+            <div class="dossier-stage">
+              <canvas id="boss-dossier-canvas" class="dossier-canvas" width="960" height="440" aria-label="Boss tactical briefing animation"></canvas>
+              <canvas id="boss-dossier-mask-canvas" class="d-none" width="680" height="553" aria-hidden="true"></canvas>
+            </div>
+            <div class="dossier-dots" role="tablist" aria-label="Boss dossier slides">
+              <button type="button" id="dossier-dot-0" class="dossier-dot dossier-dot--active" aria-label="Slide 1: Stealth and Hunt" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(0)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
+              <button type="button" id="dossier-dot-1" class="dossier-dot" aria-label="Slide 2: Critical Zones" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(1)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
+              <button type="button" id="dossier-dot-2" class="dossier-dot" aria-label="Slide 3: Avoid Projectiles" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(2)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
+              <button type="button" id="dossier-dot-3" class="dossier-dot" aria-label="Slide 4: Haki Mode" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(3)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
+            </div>
+            <div class="dossier-hint-box" role="status" aria-live="polite">
+              <span class="dossier-hint-label">HINT:</span>
+              <p id="dossier-hint-text" class="dossier-hint-text">Use stealth to avoid detection and plan your next move to hunt the Beast.</p>
+            </div>
+            <button type="button" id="boss-dossier-continue-btn" class="dossier-continue-btn" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.confirmContinue()">PRESS ENTER TO CONTINUE</button>
+          </div>
+        </section>
       </div>
     </main>
     <div id="portrait-lock" class="portrait-lock" role="status" aria-live="polite" aria-label="Portrait orientation lock">
@@ -629,6 +657,9 @@
     <script src="js/boss/bossBarrierDestruction.class.js"></script>
     <script src="js/boss/bossFrame5Scenery.class.js"></script>
     <script src="js/boss/bossPredatorCombat.class.js"></script>
+    <script src="js/boss/bossOrbMechanics.class.js"></script>
+    <script src="js/boss/bossCriticalZones.class.js"></script>
+    <script src="js/boss/bossDossierPopup.class.js"></script>
     <script src="js/boss/bossMosasaurusStages.class.js"></script>
     <script src="js/boss/bossMosasaurusSkin.class.js"></script>
     <script src="js/boss/bossWoundOverlay.class.js"></script>

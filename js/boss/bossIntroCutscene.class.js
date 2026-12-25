@@ -369,6 +369,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     char.cameraX = cam; char.prevCameraX = cam;
     if (char.stealth) { char.stealth.update(1 / 60, this.engine.world, this.engine.bossHud); }
     this.engine.lastFrameTime = 0;
+    if (this.engine.bossDossier) { this.engine.bossDossier.openDossier(); }
   }
   /**
    * Renders Frame 5 rocky/turbulent layers, flying barrier debris, and the interpolated FinalBoss.

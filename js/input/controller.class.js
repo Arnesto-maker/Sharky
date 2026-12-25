@@ -282,6 +282,7 @@ class Controller {
    * @returns {boolean} True when key was consumed by the overlay.
    */
   dispatchOverlayKey(event) {
+    if (typeof window !== "undefined" && window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.handleKeyDown(event)) { return true; }
     if (typeof handlePauseOverlayKey === "function") { return handlePauseOverlayKey(event); }
     return false;
   }

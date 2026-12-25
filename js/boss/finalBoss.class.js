@@ -123,9 +123,10 @@ class FinalBoss extends Enemy {
    * @returns {{x: number, y: number, dirX: number}} Mouth world position and facing direction.
    */
   getMouthPosition() {
-    let dirX = -1; let fracX = 0.16;
-    if (this.otherDirection) { dirX = 1; fracX = 0.84; }
-    return { x: this.x + this.width * fracX, y: this.y + this.height * 0.72, dirX: dirX };
+    let fx = 0.16; let fy = 0.72; let dirX = -1;
+    if (this.width >= 760) { fx = 0.135; fy = 0.625; }
+    if (this.otherDirection) { dirX = 1; fx = 1 - fx; }
+    return { x: this.x + this.width * fx, y: this.y + this.height * fy, dirX: dirX };
   }
   /**
    * Triggers the brief attack-jaw chomp animation when the Boss devours a colliding creature.
@@ -259,6 +260,7 @@ class FinalBoss extends Enemy {
   stepActiveBossTick(dtSec, sharky, barriers, destruction, engine) {
     const wasPoisoned = this.isPoisoned();
     this.cycleTime += dtSec; this.stepStatusTimers(dtSec, 0);
+    if (typeof BossCriticalZones === "function") { BossCriticalZones.stepWoundDot(this, dtSec, engine); }
     if (wasPoisoned) { this.syncBossHudVitals(engine, false); }
     if (this.hp <= 0) { if (this.predatorCombat) { this.predatorCombat.spawnBossCorpseOnDeath(this, sharky, engine); } return; }
     const gone = Boolean(sharky && sharky.stealth && sharky.stealth.isTargetGone());

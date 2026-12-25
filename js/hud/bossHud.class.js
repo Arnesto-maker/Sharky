@@ -99,12 +99,10 @@ class BossHud {
   runDebugAction(action) {
     if (action === "playBossIntro" && this.cutscene) {
       if (this.cutscene.engine.debugPanel && this.cutscene.engine.debugPanel.isOpen) { this.cutscene.engine.debugPanel.togglePanel(); }
-      this.cutscene.startCutscene(true);
-      return true;
+      this.cutscene.startCutscene(true); return true;
     }
-    if (action === "toggleMosasaurus" && this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay) {
-      return this.cutscene.boss.woundOverlay.toggleMosasaurusSkin(this);
-    }
+    if (action === "toggleMosasaurus" && this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay) { return this.cutscene.boss.woundOverlay.toggleMosasaurusSkin(this); }
+    if (action === "openBossDossier" && this.cutscene && this.cutscene.engine && this.cutscene.engine.bossDossier) { this.cutscene.engine.bossDossier.openDossier(); return true; }
     if (action === "toggleBossHud") { this.togglePreview(); return true; }
     if (action === "bossHit") { this.applyPreviewHit(35); return true; }
     if (action === "bossDebuff") { this.applyPreviewDebuff(); return true; }

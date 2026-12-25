@@ -180,7 +180,7 @@ class BossAttackPhases {
    * @returns {void}
    */
   firePhaseVolley(boss, phase, engine) {
-    if (phase === 1) { this.spawnFanVolley(boss, [0], 94, 680, 960, false, engine); return; }
+    if (phase === 1) { this.spawnFanVolley(boss, [-16, 0, 16], 94, 680, 960, false, engine); return; }
     if (phase === 2) { this.spawnFanVolley(boss, [-18, 0, 18], 86, 640, 940, false, engine); return; }
     this.spawnVerticalColumn(boss, 86, 980, 1420, engine);
     this.burstWavesLeft = 2; this.burstDelaySec = 0.18;
@@ -235,8 +235,9 @@ class BossAttackPhases {
    */
   stepProjectiles(char, boss, dtSec, engine) {
     if (!engine) { return; }
+    if (engine.combatManager) { BossOrbMechanics.checkSharkyVsBossOrbs(this.projectiles, engine.combatManager.projectiles); }
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
-      const p = this.projectiles[i]; p.stepProjectile(dtSec, engine.world);
+      const p = this.projectiles[i]; BossOrbMechanics.stepHoming(p, char, dtSec); p.stepProjectile(dtSec, engine.world);
       if (p.active && p.hitsSharky(char)) { this.applyBossProjectileToSharky(p, char, engine); }
       if (!p.active) { if (p.readyForDrop) { this.convertProjectileToLoot(p, engine); } this.projectiles.splice(i, 1); }
     }
@@ -326,7 +327,7 @@ class BossAttackPhases {
   drawTelegraph(ctx, boss) {
     if (!boss || !boss.active || boss.hp <= 0 || this.actionState === "idle" || this.actionState === "dashing") { return; }
     ctx.save(); const m = boss.getMouthPosition();
-    if (this.actionState === "telegraphShot") { this.drawShotTelegraph(ctx, m.x, m.y); }
+    if (this.actionState === "telegraphShot") { BossOrbMechanics.drawChargeGlow(ctx, boss, 1 - Math.max(0, this.stateTimerSec / 0.6), this.telegraphClock, this.resolvePhase(boss) === 3); }
     if (this.actionState === "telegraphDash") { this.drawDashTelegraph(ctx, m.x, m.y); }
     if (this.actionState === "dashRecovery") { this.drawRecoveryStars(ctx, boss); } ctx.restore();
   }

@@ -111,8 +111,8 @@ class BossMosasaurusSkin {
    */
   applyMosasaurusBounds(boss) {
     boss.width = 860; boss.height = 700;
-    boss.offset.top = 215; boss.offset.bottom = 95;
-    boss.offset.left = 48; boss.offset.right = 64;
+    boss.offset.top = 338; boss.offset.bottom = 115;
+    boss.offset.left = 22; boss.offset.right = 80;
     boss.bubbleDrawW = 1180; boss.bubbleDrawH = 760;
     if (this.catalog) { boss.IMAGES_SWIM = this.catalog.floating; }
     this.applyBubbleFrames(boss, this.mosaBubble);

@@ -2,7 +2,7 @@
  * Handles Boss devouring all colliding creatures/corpses (0 regen), deadlier Boss Bubble hits, and Sharky attacks on Boss.
  */
 class BossPredatorCombat {
-  preyImg = null; eatTimerSec = 0; eatDurationSec = 0.52;
+  preyImg = null; eatTimerSec = 0; eatDurationSec = 0.90;
   /**
    * Advances the Boss jaw-bite meal timer and clears the prey sprite when finished.
    * @param {number} dtSec - Fixed simulation step in seconds.
@@ -134,15 +134,7 @@ class BossPredatorCombat {
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @returns {void}
    */
-  drawMouthPrey(ctx, boss) {
-    if (this.eatTimerSec <= 0 || !this.preyImg || !this.preyImg.complete || this.preyImg.naturalWidth <= 0) { return; }
-    const p = 1 - this.eatTimerSec / this.eatDurationSec; const mouth = boss.getMouthPosition();
-    const size = 124 * (1 - 0.78 * p); const px = mouth.x - mouth.dirX * 24 * p;
-    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p * 0.85);
-    ctx.translate(px, mouth.y); ctx.rotate(p * 0.7 * mouth.dirX);
-    ctx.drawImage(this.preyImg, -size * 0.5, -size * 0.5, size, size);
-    ctx.restore();
-  }
+  drawMouthPrey(ctx, boss) { BossCriticalZones.drawSlowMouthPrey(ctx, boss, this); }
   /**
    * Resolves Sharky vs Boss via CreatureCollisionMatrix, branching into deadlier Bubble vs normal body impact.
    * @param {Character} char - Playable Sharky instance.
@@ -232,7 +224,9 @@ class BossPredatorCombat {
     if (!char.isDashing() || boss.armor > 0 || boss.hurtTimerSec > 0) { return; }
     char.triggerAttackState("eat"); engine.combatManager.playTone("eat");
     this.emitCombatBlood(engine, contact.midX, contact.midY, contact.nx, 13, 1.28);
-    boss.applyBossDamage(25, engine);
+    const z = BossCriticalZones.resolveHitZone(boss, contact.midX, contact.midY);
+    if (z === "head") { BossCriticalZones.applyHeadWoundDot(boss, 25); }
+    boss.applyBossDamage(Math.round(25 * BossCriticalZones.computeZoneMultiplier(z, true)), engine);
   }
   /**
    * Evaluates Sharky projectile hits and Fin Slap strikes against the armored or unarmored Boss.
@@ -279,7 +273,8 @@ class BossPredatorCombat {
     }
     if (proj.mode === "STUN") { this.applyElectroStunToBoss(char, boss, engine); return; }
     if (proj.mode === "POISON") { this.applyPoisonToUnarmoredBoss(char, boss, engine); return; }
-    boss.applyBossDamage(85, engine);
+    const z = BossCriticalZones.resolveHitZone(boss, proj.x + proj.width * 0.5, proj.y + proj.height * 0.5);
+    boss.applyBossDamage(Math.round(85 * BossCriticalZones.computeZoneMultiplier(z, false)), engine);
   }
   /**
    * Paralyzes an unarmored Boss with the same lightning-blue ELECTRO stun effect as Sharky.
@@ -388,6 +383,9 @@ class BossPredatorCombat {
     const bc = boss.getCollisionCenter();
     if (engine.creatureStatus) { engine.creatureStatus.spawnVfx("FIN_SLAP_HIT", bc.cx, bc.cy, dirX); }
     this.emitCombatBlood(engine, bc.cx - dirX * 36, bc.cy + 16, dirX, 6, 1.35);
-    boss.applyBossDamage(CombatConfig.getFinSlapBossDamage(char.finSlapBossTier || 0), engine);
+    const base = CombatConfig.getFinSlapBossDamage(char.finSlapBossTier || 0);
+    const z = BossCriticalZones.resolveHitZone(boss, char.getMouthPosition().x, char.getMouthPosition().y);
+    if (z === "head") { BossCriticalZones.applyHeadWoundDot(boss, base); }
+    boss.applyBossDamage(Math.round(base * BossCriticalZones.computeZoneMultiplier(z, true)), engine);
   }
 }

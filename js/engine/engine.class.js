@@ -49,6 +49,7 @@ class GameEngine {
     this.hubPopup = new UnifiedHubPopup(this, this.marketPopup, this.skillPopup);
     this.bossHud = new BossHud();
     this.bossCutscene = new BossIntroCutscene(this); this.bossHud.cutscene = this.bossCutscene;
+    this.bossDossier = new BossDossierPopup(this);
     this.targetArrowRenderer = new TargetArrowRenderer();
     this.debugPanel = new DebugPanel(this);
     this.wasInSunbeam = false;
