@@ -36,6 +36,7 @@ class BossMosasaurusSkin {
     };
     this.preloadCatalog(boss);
     this.registerBubbleCatalog(boss);
+    if (this.enabled) { boss.IMAGES_SWIM = this.catalog.floating; }
   }
 
   /**
@@ -113,6 +114,7 @@ class BossMosasaurusSkin {
     boss.offset.top = 215; boss.offset.bottom = 95;
     boss.offset.left = 48; boss.offset.right = 64;
     boss.bubbleDrawW = 1180; boss.bubbleDrawH = 760;
+    if (this.catalog) { boss.IMAGES_SWIM = this.catalog.floating; }
     this.applyBubbleFrames(boss, this.mosaBubble);
   }
 
@@ -126,6 +128,7 @@ class BossMosasaurusSkin {
     boss.offset.top = 231; boss.offset.bottom = 77;
     boss.offset.left = 59; boss.offset.right = 59;
     boss.bubbleDrawW = 997.5; boss.bubbleDrawH = 997.5;
+    if (boss.FRAMES_FLOAT) { boss.IMAGES_SWIM = boss.FRAMES_FLOAT; }
     this.applyBubbleFrames(boss, this.orcaBubble);
   }
 
