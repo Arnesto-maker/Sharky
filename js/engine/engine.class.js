@@ -59,29 +59,21 @@ class GameEngine {
    * @returns {void}
    */
   initLoopState() {
-    this.isPaused = false;
-    this.isRunning = true;
-    this.animationFrameId = null;
-    this.lastFrameTime = 0;
-    this.fixedDt = 1 / 60;
-    this.accumulatorSec = 0;
-    this.simTimeMs = 0;
-    this.dtSec = 1 / 60;
-    this.frameScale = 1;
+    this.isPaused = false; this.isRunning = true; this.pausedFrameDrawn = false;
+    this.animationFrameId = null; this.lastFrameTime = 0;
+    this.fixedDt = 1 / 60; this.accumulatorSec = 0; this.simTimeMs = 0;
+    this.dtSec = 1 / 60; this.frameScale = 1;
   }
 
   /**
-   * Pauses or resumes simulation and resets frame timer and accumulator.
+   * Pauses or resumes simulation and resets frame timer, accumulator, and paused-redraw flag.
    * @param {boolean} paused - True to pause simulation.
    * @returns {void}
    */
   setPausedState(paused) {
-    this.isPaused = Boolean(paused);
-    this.lastFrameTime = 0;
-    this.accumulatorSec = 0;
-    if (this.isPaused) {
-      this.controller.resetStates();
-    }
+    this.isPaused = Boolean(paused); this.pausedFrameDrawn = false;
+    this.lastFrameTime = 0; this.accumulatorSec = 0;
+    if (this.isPaused) { this.controller.resetStates(); }
   }
 
   /**
@@ -150,12 +142,15 @@ class GameEngine {
   }
 
   /**
-   * Draws current frame and schedules next animation frame.
+   * Draws active frames (or one frozen frame when paused) and schedules next animation frame.
    * @returns {void}
    */
   finishRenderFrame() {
     if (!this.isRunning) { return; }
-    this.drawScene(this.world.character);
+    if (!this.isPaused || !this.pausedFrameDrawn) {
+      this.drawScene(this.world.character);
+      this.pausedFrameDrawn = this.isPaused;
+    }
     this.animationFrameId = requestAnimationFrame(this.boundRenderLoop);
   }
 

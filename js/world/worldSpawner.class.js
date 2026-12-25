@@ -235,18 +235,22 @@ class WorldSpawner {
   }
 
   /**
-   * Deterministically spawns a coin or poison bottle drop after defeating an enemy.
-   * @param {number} x - Drop world X coordinate.
-   * @param {number} y - Drop world Y coordinate.
-   * @param {boolean} isBottle - True for a poison bottle, false for a single coin.
-   * @returns {void}
+   * Deterministically spawns a centered coin or floating poison bottle drop at world coordinates.
+   * @param {number} x - Drop center world X coordinate.
+   * @param {number} y - Drop center world Y coordinate.
+   * @param {boolean} isBottle - True for a poison bottle, false for a single gold coin.
+   * @returns {CollectibleItem} Newly spawned collectible item instance.
    */
   spawnCombatDrop(x, y, isBottle) {
+    let item = null;
     if (isBottle) {
-      this.items.push(new Bottle(this.canvas, { x: x, y: y, isOnFloor: false, isLightTheme: true }));
+      item = new Bottle(this.canvas, { x: x - 44, y: y - 60, isOnFloor: false, isLightBackground: true });
     } else {
-      this.items.push(new Coin(this.canvas, { x: x, y: y }));
+      item = new Coin(this.canvas, x - 34, y - 32, 0);
     }
+    item.isCombatDrop = true;
+    this.items.push(item);
+    return item;
   }
 
   /**

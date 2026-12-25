@@ -107,5 +107,6 @@ class ViewportManager {
       this.canvasElement.style.width = cssW + "px";
       this.canvasElement.style.height = cssH + "px";
     }
+    if (typeof window !== "undefined" && window.gameEngine) { window.gameEngine.pausedFrameDrawn = false; }
   }
 }

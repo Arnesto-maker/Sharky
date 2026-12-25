@@ -2,15 +2,21 @@
  * Manages the pre-baked assets/enemies/boss_wounded/stage-1..3 sprite family and Stage-3 blood trail by Boss HP.
  */
 class BossWoundOverlay {
+  owner = null;
   catalogs = {};
+  evolution1 = null;
   trailTimerSec = 0;
 
   /**
-   * Registers and preloads all three boss_wounded sprite stages into the owning FinalBoss imageCache.
+   * Registers and preloads boss_wounded stage-1..3 and boss_evolution_1 into FinalBoss imageCache.
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
-    if (boss) { this.registerAllStages(boss); }
+    this.owner = boss;
+    if (boss) {
+      this.registerAllStages(boss);
+      this.registerEvolution1(boss);
+    }
   }
 
   /**
@@ -23,18 +29,35 @@ class BossWoundOverlay {
   }
 
   /**
-   * Maps current Boss HP and maxHp to deterministic wound stage 0 (unscathed) through 3 (critical).
+   * Maps current Boss HP and maxHp to stage 0 (pristine), 1-3 (wounded), or 4 (Boss Evolution 1 < 40% HP).
    * @param {number} hp - Current Boss health points.
    * @param {number} maxHp - Maximum Boss health points.
-   * @returns {number} Integer wound stage in [0, 3].
+   * @returns {number} Integer visual stage in [0, 4].
    */
   static computeStage(hp, maxHp) {
     const cap = Math.max(1, maxHp || 1000);
     if (hp >= cap) { return 0; }
     const ratio = hp / cap;
-    if (ratio > 0.66) { return 1; }
-    if (ratio > 0.33) { return 2; }
-    return 3;
+    if (ratio > 0.72) { return 1; }
+    if (ratio > 0.52) { return 2; }
+    if (ratio >= 0.4) { return 3; }
+    return 4;
+  }
+
+  /**
+   * Registers and preloads the Boss Evolution 1 (One Piece Haki + fangs) sprite family.
+   * @param {FinalBoss} boss - Owning FinalBoss instance providing loadSpriteRange and loadImages.
+   * @returns {void}
+   */
+  registerEvolution1(boss) {
+    const base = "assets/enemies/boss_evolution_1/";
+    this.evolution1 = {
+      floating: boss.loadSpriteRange(base + "floating/", 1, 13),
+      attack: boss.loadSpriteRange(base + "attack/", 1, 6),
+      hurt: boss.loadSpriteRange(base + "hurt/", 1, 4),
+      dead: boss.loadSpriteRange(base + "dead/", 1, 6),
+    };
+    this.preloadStageCatalog(boss, this.evolution1);
   }
 
   /**
@@ -70,25 +93,30 @@ class BossWoundOverlay {
   }
 
   /**
-   * Resolves the active wounded frame list for a mode, or null when Stage 0 / Blood Effects OFF applies.
+   * Resolves Haki Evolution 1 (< 40% HP), bloody Stage 1-3 wound frames, or null for pristine sprites.
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {string} mode - Animation mode ("introduce", "floating", "attack", "hurt", or "dead").
-   * @returns {Array<string>|null} Wounded sprite path array or null for pristine fallback.
+   * @returns {Array<string>|null} Active sprite path array or null for pristine fallback.
    */
   resolveWoundedFrames(boss, mode) {
-    if (mode === "introduce" || !BossWoundOverlay.isBloodAllowed()) { return null; }
-    let stage = BossWoundOverlay.computeStage(boss.hp, boss.maxHp);
-    if (boss.hp <= 0) { stage = 3; }
-    if (stage <= 0 || !this.catalogs[stage]) { return null; }
+    if (mode === "introduce") { return null; }
+    const stage = BossWoundOverlay.computeStage(boss.hp, boss.maxHp);
+    if ((stage === 4 || boss.hp <= 0) && this.evolution1) {
+      return this.evolution1[mode] || this.evolution1.floating || null;
+    }
+    if (!BossWoundOverlay.isBloodAllowed() || stage <= 0 || !this.catalogs[stage]) { return null; }
     return this.catalogs[stage][mode] || this.catalogs[stage].floating || null;
   }
 
   /**
-   * Returns Stage-3 wounded death frames when Blood Effects are ON, or pristine death frames otherwise.
+   * Returns Evolution-1 Haki death frames (< 40% HP), Stage-3 wounded frames, or pristine death frames.
    * @param {Array<string>} pristineDead - Default pristine Boss death frame paths.
    * @returns {Array<string>} Ordered 6-frame death sprite list for EdibleCorpse.
    */
   getCorpseDeathFrames(pristineDead) {
+    if (this.owner && BossWoundOverlay.computeStage(this.owner.hp, this.owner.maxHp) === 4 && this.evolution1) {
+      return this.evolution1.dead;
+    }
     if (BossWoundOverlay.isBloodAllowed() && this.catalogs[3] && this.catalogs[3].dead) {
       return this.catalogs[3].dead;
     }

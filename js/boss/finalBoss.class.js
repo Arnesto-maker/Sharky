@@ -7,7 +7,7 @@ class FinalBoss extends Enemy {
   pitchAngleDeg = 0; patrolDirX = -1;
   bubbleVisible = false; bubbleScale = 1; bubblePulseSec = 0;
   hurtTimerSec = 0; eatAnimSec = 0;
-  bubbleEffect = null; predatorCombat = null; woundOverlay = null;
+  bubbleEffect = null; predatorCombat = null; woundOverlay = null; attackPhases = null;
   IMAGES_SWIM = []; FRAMES_INTRO = []; FRAMES_FLOAT = [];
   FRAMES_ATTACK = []; FRAMES_HURT = []; FRAMES_DEAD = [];
   /**
@@ -39,7 +39,7 @@ class FinalBoss extends Enemy {
     this.FRAMES_ATTACK = this.loadSpriteRange("assets/enemies/final-boss/attack/", 1, 6);
     this.FRAMES_HURT = this.loadSpriteRange("assets/enemies/final-boss/hurt/", 1, 4);
     this.FRAMES_DEAD = this.loadSpriteRange("assets/enemies/final-boss/dead/", 1, 6);
-    this.IMAGES_SWIM = this.FRAMES_FLOAT; this.preloadBossCache(); this.woundOverlay = new BossWoundOverlay(this);
+    this.IMAGES_SWIM = this.FRAMES_FLOAT; this.preloadBossCache(); this.woundOverlay = new BossWoundOverlay(this); this.attackPhases = new BossAttackPhases();
   }
   /**
    * Returns the six original Orca death sprites for the Boss EdibleCorpse phase.
@@ -106,9 +106,8 @@ class FinalBoss extends Enemy {
     this.pitchAngleDeg = 0; this.hurtTimerSec = 0; this.eatAnimSec = 0;
     this.clearPoisonStatus(); this.stunTimerSec = 0;
     this.patrolDirX = -1; this.otherDirection = false;
-    if (this.bubbleEffect) {
-      this.bubbleEffect.state = "idle"; this.bubbleEffect.hitTimerSec = 0; this.bubbleEffect.popTimerSec = 0;
-    }
+    if (this.bubbleEffect) { this.bubbleEffect.state = "idle"; this.bubbleEffect.hitTimerSec = 0; this.bubbleEffect.popTimerSec = 0; }
+    if (this.attackPhases) { this.attackPhases.reset(); }
     this.setCutscenePose(spawnX, spawnY, "floating", 0, 0, false);
   }
   /**
@@ -263,20 +262,23 @@ class FinalBoss extends Enemy {
     if (wasPoisoned) { this.syncBossHudVitals(engine, false); }
     if (this.hp <= 0) { if (this.predatorCombat) { this.predatorCombat.spawnBossCorpseOnDeath(this, sharky, engine); } return; }
     const gone = Boolean(sharky && sharky.stealth && sharky.stealth.isTargetGone());
-    if (!this.isStunned()) { this.steerBossMovement(dtSec, sharky, gone); }
+    if (this.attackPhases) { this.attackPhases.onBossStunnedOrInactive(this); }
+    if (!this.isStunned()) { this.steerBossMovement(dtSec, sharky, gone, engine); }
     this.integrateRecoilVelocity(dtSec); this.clampToWaterBounds(); this.advanceLoopSprite(dtSec);
     if (this.woundOverlay) { this.woundOverlay.stepCriticalTrail(this, dtSec, engine); }
     if (this.predatorCombat) { this.predatorCombat.stepPlayerAttacksOnBoss(sharky, this, engine); }
     if (destruction) { destruction.checkArmoredBossVsBarriers(this, barriers, engine); }
   }
   /**
-   * Steers calm multi-frame patrol when Sharky is "gone" or aggressive pursuit when Sharky is visible nearby.
+   * Steers active Boss attack phases, calm patrol when hidden, or pursuit when Sharky is visible nearby.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {Character} sharky - Playable Sharky instance.
    * @param {boolean} sharkyGone - True while Sharky is hidden in Flora #1-#9.
+   * @param {GameEngine|null} [engine=null] - Active GameEngine instance.
    * @returns {void}
    */
-  steerBossMovement(dtSec, sharky, sharkyGone) {
+  steerBossMovement(dtSec, sharky, sharkyGone, engine = null) {
+    if (this.attackPhases && this.attackPhases.stepPhases(this, sharky, sharkyGone, dtSec, engine)) { return; }
     const bc = this.getCollisionCenter(); const sc = sharky.getCollisionCenter();
     const dx = sc.cx - bc.cx; const dy = sc.cy - bc.cy;
     const canSee = !sharkyGone && !sharky.isDead && Math.hypot(dx, dy) <= 960;
@@ -331,8 +333,7 @@ class FinalBoss extends Enemy {
    */
   draw(ctx) {
     if (!this.active || !this.isImageLoaded()) { return; }
-    if (Math.abs(this.pitchAngleDeg) > 0.2) { this.drawRotatedBoss(ctx); }
-    else { super.draw(ctx); }
+    if (Math.abs(this.pitchAngleDeg) > 0.2) { this.drawRotatedBoss(ctx); } else { super.draw(ctx); }
     this.drawBossOverlays(ctx);
   }
   /**
@@ -352,8 +353,8 @@ class FinalBoss extends Enemy {
    */
   drawBossOverlays(ctx) {
     if (this.predatorCombat) { this.predatorCombat.drawMouthPrey(ctx, this); }
-    const showBubble = this.bubbleVisible && (this.armor > 0 || (this.bubbleEffect && this.bubbleEffect.state === "pop"));
-    if (showBubble) { this.drawBossBubbleSphere(ctx); }
+    if (this.attackPhases) { this.attackPhases.drawTelegraph(ctx, this); }
+    if (this.bubbleVisible && (this.armor > 0 || (this.bubbleEffect && this.bubbleEffect.state === "pop"))) { this.drawBossBubbleSphere(ctx); }
   }
   /**
    * Draws the Orca sprite tilted cleanly nose-up around its body center during the Frame 5 jump.
@@ -391,7 +392,6 @@ class FinalBoss extends Enemy {
    */
   drawBubbleImpactRing(ctx, cx, cy, rad, pulse) {
     ctx.save(); ctx.strokeStyle = "#bdf9ff"; ctx.globalAlpha = 0.85 * pulse; ctx.lineWidth = 6 * pulse;
-    ctx.beginPath(); ctx.arc(cx, cy, rad * (0.92 + 0.26 * (1 - pulse)), 0, Math.PI * 2);
-    ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, rad * (0.92 + 0.26 * (1 - pulse)), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
 }

@@ -377,3 +377,23 @@ const handleCutsceneKeyDom = (event) => {
   }
   return true;
 };
+/**
+ * Automatically triggers Tab-Pause when the browser loses focus (e.g. during IDE code synthesis).
+ * @returns {void}
+ */
+const autoPauseOnFocusLossDom = () => {
+  const eng = typeof window !== "undefined" && window.gameEngine;
+  if (!eng || eng.isPaused) { return; }
+  if (eng.bossCutscene && eng.bossCutscene.isPlaying) { eng.bossCutscene.handleTabOrPauseInput(); return; }
+  if (eng.pausePopup && !eng.pausePopup.isOpen) { eng.pausePopup.openPopup(); }
+};
+/**
+ * Binds window blur and document visibility change handlers without addEventListener.
+ * @returns {void}
+ */
+const bindAutoPauseFocusDom = () => {
+  if (typeof window !== "undefined") { window.onblur = autoPauseOnFocusLossDom; }
+  if (typeof document !== "undefined") {
+    document.onvisibilitychange = () => { if (document.hidden) { autoPauseOnFocusLossDom(); } };
+  }
+};

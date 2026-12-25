@@ -59,6 +59,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
    */
   prepareDebugReplay() {
     this.destruction.resetAll(this.engine.world.barriers);
+    if (this.boss && this.boss.attackPhases) { this.boss.attackPhases.reset(); }
     if (this.engine.bossHud) { this.engine.bossHud.deactivate(); }
   }
   /**
@@ -69,10 +70,8 @@ class BossIntroCutscene extends BaseOverlayPopup {
   prepareCutsceneActors(char) {
     this.engine.controller.resetStates();
     char.isDead = false; char.vx = 0; char.vy = 0; char.otherDirection = false;
-    char.resetActionStates();
-    if (char.stealth) { char.stealth.reset(); }
-    char.x = this.startSharkyX; char.y = this.startSharkyY;
-    char.saveRenderSnapshot();
+    char.resetActionStates(); if (char.stealth) { char.stealth.reset(); }
+    char.x = this.startSharkyX; char.y = this.startSharkyY; char.saveRenderSnapshot();
     this.cutsceneCamX = this.arenaCamX; this.prevCutsceneCamX = this.arenaCamX;
     char.cameraX = this.arenaCamX; char.prevCameraX = this.arenaCamX;
     this.boss.active = false; this.boss.bubbleVisible = false;
@@ -155,6 +154,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
    * @returns {void}
    */
   stepLiveBossGameplay(char, dtSec) {
+    if (this.boss.attackPhases) { this.boss.attackPhases.stepProjectiles(char, this.boss, dtSec, this.engine); }
     if (!this.boss.active) { return; }
     this.boss.stepGameplay(dtSec, char, this.engine.world.barriers, this.destruction, this.engine);
     this.destruction.checkBossPredatorKills(this.boss, this.engine, false);
@@ -389,6 +389,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     const reduced = this.engine.isMotionReduced();
     this.frame5Scenery.drawBackLayer(ctx, camX, simSec, reduced, this.isPlaying);
     this.destruction.drawDebris(ctx);
+    if (this.boss && this.boss.attackPhases) { this.boss.attackPhases.drawProjectiles(ctx, alpha, camX); }
     if (this.boss && this.boss.active) {
       this.boss.drawInterpolated(ctx, alpha);
       if (this.boss.predatorCombat) { this.boss.predatorCombat.drawBossStatusVfx(ctx, this.boss, this.engine, camX, alpha); }
