@@ -35,13 +35,12 @@ class BossHud {
    * @returns {void}
    */
   activate(name = "PREDATOR BOSS", maxHp = 1000, maxArmor = 500) {
-    this.active = true;
-    this.bossName = name;
+    this.active = true; this.bossName = name;
     this.resetVitals(maxHp, maxArmor);
-    this.elapsedMs = 0;
-    this.poisonSec = 0;
-    this.stunSec = 0;
-    this.targetGone = false;
+    this.elapsedMs = 0; this.poisonSec = 0; this.stunSec = 0; this.targetGone = false;
+    const mosa = this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay && this.cutscene.boss.woundOverlay.mosasaurus;
+    if (mosa) { this.bossName = mosa.getDisplayName(); }
+    if (this.cutscene && this.cutscene.engine && this.cutscene.engine.audioManager) { this.cutscene.engine.audioManager.setBossMusicActive(true); }
     this.syncDom();
   }
 
@@ -67,13 +66,9 @@ class BossHud {
    * @returns {void}
    */
   deactivate() {
-    this.active = false;
-    this.poisonSec = 0;
-    this.stunSec = 0;
-    this.armorState = "hidden";
-    this.hitTimerSec = 0;
-    this.popTimerSec = 0;
-    this.targetGone = false;
+    this.active = false; this.poisonSec = 0; this.stunSec = 0;
+    this.armorState = "hidden"; this.hitTimerSec = 0; this.popTimerSec = 0; this.targetGone = false;
+    if (this.cutscene && this.cutscene.engine && this.cutscene.engine.audioManager) { this.cutscene.engine.audioManager.setBossMusicActive(false); }
     this.syncDom();
   }
 
@@ -106,6 +101,9 @@ class BossHud {
       if (this.cutscene.engine.debugPanel && this.cutscene.engine.debugPanel.isOpen) { this.cutscene.engine.debugPanel.togglePanel(); }
       this.cutscene.startCutscene(true);
       return true;
+    }
+    if (action === "toggleMosasaurus" && this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay) {
+      return this.cutscene.boss.woundOverlay.toggleMosasaurusSkin(this);
     }
     if (action === "toggleBossHud") { this.togglePreview(); return true; }
     if (action === "bossHit") { this.applyPreviewHit(35); return true; }
@@ -332,8 +330,10 @@ class BossHud {
    * @returns {void}
    */
   syncTargetEmblemDom(gone) {
+    const mosa = this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay && this.cutscene.boss.woundOverlay.mosasaurus;
     let iconSrc = "assets/hud/icons/menu/boss-emblem.png";
     if (gone) { iconSrc = "assets/hud/icons/menu/boss-emblem-gone.png"; }
+    if (mosa) { iconSrc = mosa.resolveEmblemSrc(gone); }
     if (typeof renderAttrById === "function") {
       renderAttrById("hud-boss-emblem-img", "src", iconSrc);
       renderAttrById("mob-boss-emblem-img", "src", iconSrc);

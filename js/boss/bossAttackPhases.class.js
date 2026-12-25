@@ -54,7 +54,10 @@ class BossAttackPhases {
    */
   stepPhases(boss, sharky, sharkyGone, dtSec, engine) {
     this.telegraphClock += dtSec;
-    if (!this.evolvedHaki && this.resolvePhase(boss) === 3) { this.evolvedHaki = true; boss.triggerBumpShake(0.32, 1); }
+    if (!this.evolvedHaki && this.resolvePhase(boss) === 3) {
+      this.evolvedHaki = true; boss.triggerBumpShake(0.32, 1);
+      BossMosasaurusStages.playBossSfx(boss, engine, "mosaRoar", "evolution");
+    }
     if (sharkyGone && (this.actionState === "telegraphShot" || this.actionState === "telegraphDash" || this.burstWavesLeft > 0)) {
       this.abortActiveAction(1.1); boss.animMode = "floating"; return false;
     }

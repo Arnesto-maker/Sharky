@@ -18,6 +18,8 @@ class AudioManager {
     creaturePoison: -9999,
   };
   lightMusicPath = AudioCatalog.LIGHT_MUSIC_PATH;
+  bossMusicPath = AudioCatalog.BOSS_MUSIC_PATH;
+  bossMusicActive = false;
   soundPaths = AudioCatalog.createSoundPaths();
   soundTrackPool = {};
   soundPoolCursor = {};
@@ -135,15 +137,37 @@ class AudioManager {
   }
 
   /**
-   * Lazily creates and caches the looping Light Mode background music HTMLAudioElement.
+   * Returns the active looping background music path (Boss Fight theme or calm Reef loop).
+   * @returns {string} Relative audio path for the active music track.
+   */
+  resolveActiveMusicPath() {
+    if (this.bossMusicActive && this.bossMusicPath) { return this.bossMusicPath; }
+    return this.lightMusicPath;
+  }
+
+  /**
+   * Switches looping background music seamlessly between Boss Fight music and calm Reef music.
+   * @param {boolean} active - True to play Boss Fight music, false to restore Reef music.
+   * @returns {void}
+   */
+  setBossMusicActive(active) {
+    const next = Boolean(active);
+    if (this.bossMusicActive === next) { return; }
+    this.bossMusicActive = next;
+    if (this.musicTrack && typeof this.musicTrack.pause === "function") { this.musicTrack.pause(); }
+    this.musicTrack = null;
+    this.ensureMusicTrack();
+    this.syncMusicVolume();
+  }
+
+  /**
+   * Lazily creates and caches the looping background music HTMLAudioElement for the active track.
    * @returns {HTMLAudioElement|null} Configured looping music element or null.
    */
   ensureMusicTrack() {
-    if (typeof Audio !== "function") {
-      return null;
-    }
+    if (typeof Audio !== "function") { return null; }
     if (!this.musicTrack) {
-      this.musicTrack = new Audio(this.lightMusicPath);
+      this.musicTrack = new Audio(this.resolveActiveMusicPath());
       this.musicTrack.preload = "auto";
       this.musicTrack.loop = true;
       this.musicTrack.volume = this.getEffectiveMusicVolume();

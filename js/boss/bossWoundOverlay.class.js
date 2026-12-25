@@ -5,10 +5,11 @@ class BossWoundOverlay {
   owner = null;
   catalogs = {};
   evolution1 = null;
+  mosasaurus = null;
   trailTimerSec = 0;
 
   /**
-   * Registers and preloads boss_wounded stage-1..3 and boss_evolution_1 into FinalBoss imageCache.
+   * Registers wounded stages, Evolution 1, and optional Mosasaurus Boss skin into imageCache.
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
@@ -16,6 +17,7 @@ class BossWoundOverlay {
     if (boss) {
       this.registerAllStages(boss);
       this.registerEvolution1(boss);
+      this.mosasaurus = new BossMosasaurusSkin(boss);
     }
   }
 
@@ -99,6 +101,7 @@ class BossWoundOverlay {
    * @returns {Array<string>|null} Active sprite path array or null for pristine fallback.
    */
   resolveWoundedFrames(boss, mode) {
+    if (this.mosasaurus && this.mosasaurus.enabled) { return this.mosasaurus.resolveFrames(mode, boss); }
     if (mode === "introduce") { return null; }
     const stage = BossWoundOverlay.computeStage(boss.hp, boss.maxHp);
     if ((stage === 4 || boss.hp <= 0) && this.evolution1) {
@@ -109,11 +112,12 @@ class BossWoundOverlay {
   }
 
   /**
-   * Returns Evolution-1 Haki death frames (< 40% HP), Stage-3 wounded frames, or pristine death frames.
+   * Returns Mosasaurus, Evolution-1 Haki, Stage-3 wounded, or pristine death frames.
    * @param {Array<string>} pristineDead - Default pristine Boss death frame paths.
    * @returns {Array<string>} Ordered 6-frame death sprite list for EdibleCorpse.
    */
   getCorpseDeathFrames(pristineDead) {
+    if (this.mosasaurus && this.mosasaurus.enabled) { return this.mosasaurus.resolveDeathFrames(this.owner); }
     if (this.owner && BossWoundOverlay.computeStage(this.owner.hp, this.owner.maxHp) === 4 && this.evolution1) {
       return this.evolution1.dead;
     }
@@ -121,6 +125,21 @@ class BossWoundOverlay {
       return this.catalogs[3].dead;
     }
     return pristineDead;
+  }
+
+  /**
+   * Toggles the active Mosasaurus Boss skin and synchronizes the Boss HUD display title.
+   * @param {BossHud|null} bossHud - Active BossHud instance.
+   * @returns {boolean} True when handled.
+   */
+  toggleMosasaurusSkin(bossHud) {
+    if (!this.mosasaurus) { return false; }
+    this.mosasaurus.toggle(this.owner);
+    if (bossHud) {
+      bossHud.bossName = this.mosasaurus.getDisplayName();
+      bossHud.syncDom();
+    }
+    return true;
   }
 
   /**

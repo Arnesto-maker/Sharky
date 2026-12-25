@@ -5,7 +5,7 @@ class FinalBoss extends Enemy {
   active = false; armor = 500; maxArmor = 500;
   animMode = "floating"; frameIdx = 0; animTimerSec = 0;
   pitchAngleDeg = 0; patrolDirX = -1;
-  bubbleVisible = false; bubbleScale = 1; bubblePulseSec = 0;
+  bubbleVisible = false; bubbleScale = 1; bubblePulseSec = 0; bubbleDrawW = 997.5; bubbleDrawH = 997.5;
   hurtTimerSec = 0; eatAnimSec = 0;
   bubbleEffect = null; predatorCombat = null; woundOverlay = null; attackPhases = null;
   IMAGES_SWIM = []; FRAMES_INTRO = []; FRAMES_FLOAT = [];
@@ -115,7 +115,7 @@ class FinalBoss extends Enemy {
    * @returns {number} Active collision radius in design pixels.
    */
   getActiveCollisionRadius() {
-    if (this.bubbleVisible && this.armor > 0) { return Math.round(997.5 * this.bubbleScale * 0.42); }
+    if (this.bubbleVisible && this.armor > 0) { return Math.round(this.bubbleDrawW * this.bubbleScale * 0.42); }
     return this.collisionRadius;
   }
   /**
@@ -139,7 +139,7 @@ class FinalBoss extends Enemy {
    * @returns {{cx: number, cy: number, radius: number}} Bubble Armor collision circle.
    */
   getBubbleArmorBounds() {
-    return { cx: this.x + this.width * 0.48, cy: this.y + this.height * 0.58, radius: 997.5 * this.bubbleScale * 0.42 };
+    return { cx: this.x + this.width * 0.486, cy: this.y + this.height * 0.58, radius: this.bubbleDrawW * this.bubbleScale * 0.42 };
   }
   /**
    * Triggers a cyan-white collision shock pulse and BubbleArmorEffect hit jitter.
@@ -173,7 +173,7 @@ class FinalBoss extends Enemy {
       if (this.hp <= 0 && this.predatorCombat) {
         this.predatorCombat.spawnBossCorpseOnDeath(this, engine && engine.world && engine.world.character, engine); return;
       }
-      if (engine && engine.audioManager) { engine.audioManager.playSynthTone("armorHit"); }
+      BossMosasaurusStages.playBossSfx(this, engine, "mosaHurt", "armorHit");
     }
     this.syncBossHudVitals(engine, armorHit);
   }
@@ -367,31 +367,31 @@ class FinalBoss extends Enemy {
     ctx.drawImage(this.img, -this.width * 0.5, -this.height * 0.58, this.width, this.height); ctx.restore();
   }
   /**
-   * Draws the 1.5x animated BubbleArmorEffect dome and impact shock ring around the Orca Boss.
+   * Draws the animated Boss BubbleArmorEffect shield (elliptical or spherical) and impact shock ring.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   drawBossBubbleSphere(ctx) {
     if (!this.bubbleEffect) { return; }
-    const pulse = this.bubblePulseSec / 0.26;
-    const size = 997.5 * this.bubbleScale * (1 + 0.08 * Math.sin(pulse * Math.PI));
-    const midX = this.x + this.width * 0.48; const midY = this.y + this.height * 0.58;
-    ctx.save(); ctx.globalAlpha = 0.82;
-    this.bubbleEffect.drawAt(ctx, midX - size * 0.5, midY - size * 0.5, size, size);
-    ctx.restore();
-    if (pulse > 0) { this.drawBubbleImpactRing(ctx, midX, midY, size * 0.46, pulse); }
+    const pulse = this.bubblePulseSec / 0.26; const scale = this.bubbleScale * (1 + 0.08 * Math.sin(pulse * Math.PI));
+    const bw = this.bubbleDrawW * scale; const bh = this.bubbleDrawH * scale;
+    const midX = this.x + this.width * 0.486; const midY = this.y + this.height * 0.58;
+    ctx.save(); ctx.globalAlpha = 0.86; this.bubbleEffect.drawAt(ctx, midX - bw * 0.5, midY - bh * 0.5, bw, bh); ctx.restore();
+    if (pulse > 0) { this.drawBubbleImpactRing(ctx, midX, midY, bw * 0.45, bh * 0.43, pulse); }
   }
   /**
-   * Draws an expanding electric-cyan destruction shock ring around the Boss Bubble Armor.
+   * Draws an expanding electric-cyan destruction shock ellipse around the Boss Bubble Armor.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} cx - Center world X coordinate.
    * @param {number} cy - Center world Y coordinate.
-   * @param {number} rad - Base ring radius in pixels.
+   * @param {number} rx - Horizontal ring radius in pixels.
+   * @param {number} ry - Vertical ring radius in pixels.
    * @param {number} pulse - Normalized remaining pulse intensity in (0, 1].
    * @returns {void}
    */
-  drawBubbleImpactRing(ctx, cx, cy, rad, pulse) {
-    ctx.save(); ctx.strokeStyle = "#bdf9ff"; ctx.globalAlpha = 0.85 * pulse; ctx.lineWidth = 6 * pulse;
-    ctx.beginPath(); ctx.arc(cx, cy, rad * (0.92 + 0.26 * (1 - pulse)), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  drawBubbleImpactRing(ctx, cx, cy, rx, ry, pulse) {
+    const k = 0.92 + 0.24 * (1 - pulse); ctx.save(); ctx.strokeStyle = "#bdf9ff"; ctx.globalAlpha = 0.85 * pulse; ctx.lineWidth = 6 * pulse;
+    ctx.beginPath(); if (ctx.ellipse) { ctx.ellipse(cx, cy, rx * k, ry * k, 0, 0, Math.PI * 2); } else { ctx.arc(cx, cy, rx * k, 0, Math.PI * 2); }
+    ctx.stroke(); ctx.restore();
   }
 }

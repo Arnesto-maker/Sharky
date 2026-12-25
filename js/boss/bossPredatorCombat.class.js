@@ -125,7 +125,8 @@ class BossPredatorCombat {
     }
     const em = engine.world.character && engine.world.character.eatMouthRenderer;
     if (em && em.isBloodEnabled()) { em.triggerMouthBlood(boss, 8, 1.15); }
-    if (engine.audioManager) { engine.audioManager.playSynthTone("enemyDeath"); engine.audioManager.playSynthTone("eat"); }
+    if (engine.audioManager) { engine.audioManager.playSynthTone("enemyDeath"); }
+    BossMosasaurusStages.playBossSfx(boss, engine, "mosaBite", "eat");
   }
   /**
    * Draws the devoured creature shrinking inside the Orca Boss open jaws during the bite window.
@@ -210,7 +211,7 @@ class BossPredatorCombat {
     if (boss.isStunned()) { this.trySharkyDashBiteBoss(char, boss, res.contact, engine); return; }
     if (char.contactCooldownSec > 0 || char.hurtInvulnerableTimer > 0) { return; }
     char.contactCooldownSec = 0.5; boss.onPreyDevoured();
-    engine.combatManager.playTone("eat");
+    BossMosasaurusStages.playBossSfx(boss, engine, "mosaBite", "eat");
     const out = engine.combatManager.handleSharkyContact(char, boss);
     if (out === "DAMAGED" || out === "DEAD") {
       if (out === "DAMAGED") { char.triggerHurtState("hurtNormal"); }
@@ -338,7 +339,7 @@ class BossPredatorCombat {
    * @returns {void}
    */
   emitBossVictoryDrops(boss, engine) {
-    engine.combatManager.playTone("enemyDeath");
+    BossMosasaurusStages.playBossSfx(boss, engine, "mosaDeath", "enemyDeath");
     const cx = boss.x + boss.width * 0.5; const cy = boss.y + boss.height * 0.55;
     engine.world.spawner.spawnCombatDrop(cx - 56, cy, false); engine.world.spawner.spawnCombatDrop(cx + 56, cy, false);
     engine.world.spawner.spawnCombatDrop(cx, cy - 32, true);

@@ -3,6 +3,7 @@
  */
 class AudioCatalog {
   static LIGHT_MUSIC_PATH = "assets/sounds/coral-reef-light-loop.mp3";
+  static BOSS_MUSIC_PATH = "assets/sounds/mosasaurus-boss-fight-loop.wav";
   static COOLDOWNS = {
     barrier: 240,
     sand: 320,
@@ -33,6 +34,10 @@ class AudioCatalog {
     buy: "assets/sounds/underwater-shop-purchase-sfx.mp3",
     upgrade: "assets/sounds/underwater-glass-powerup-chime.mp3",
     modeSwitch: "assets/sounds/underwater-glass-toggle-click.mp3",
+    mosaRoar: "assets/sounds/mosasaurus-roar.wav",
+    mosaBite: "assets/sounds/mosasaurus-bite.wav",
+    mosaHurt: "assets/sounds/mosasaurus-hurt.wav",
+    mosaDeath: "assets/sounds/mosasaurus-death.wav",
   };
 
   /**
@@ -44,11 +49,24 @@ class AudioCatalog {
   }
 
   /**
+   * Returns deterministic fallback Web Audio synthesis specs for Mosasaurus Boss SFX.
+   * @param {string} kind - Mosasaurus sound key ("mosaRoar", "mosaBite", "mosaHurt", or "mosaDeath").
+   * @returns {{f0: number, f1: number, dur: number, type: string}} Deterministic oscillator specification.
+   */
+  static getBossSynthSpec(kind) {
+    if (kind === "mosaRoar") { return { f0: 145, f1: 48, dur: 0.42, type: "sawtooth" }; }
+    if (kind === "mosaBite") { return { f0: 230, f1: 62, dur: 0.16, type: "sawtooth" }; }
+    if (kind === "mosaHurt") { return { f0: 185, f1: 82, dur: 0.22, type: "triangle" }; }
+    return { f0: 135, f1: 36, dur: 0.52, type: "sawtooth" };
+  }
+
+  /**
    * Returns deterministic fallback Web Audio synthesis parameters when HTMLAudio is unavailable.
    * @param {string} kind - Sound key (e.g. "finSlap", "shoot", "eat", "levelUp", "bubblePop", "buy").
    * @returns {{f0: number, f1: number, dur: number, type: string}} Deterministic oscillator specification.
    */
   static getSynthSpec(kind) {
+    if (kind && kind.indexOf("mosa") === 0) { return AudioCatalog.getBossSynthSpec(kind); }
     if (kind === "finSlap") { return { f0: 210, f1: 75, dur: 0.11, type: "triangle" }; }
     if (kind === "shoot") { return { f0: 520, f1: 780, dur: 0.12, type: "sine" }; }
     if (kind === "eat") { return { f0: 280, f1: 560, dur: 0.14, type: "sine" }; }

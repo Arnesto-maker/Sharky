@@ -26,19 +26,13 @@ class BossIntroCutscene extends BaseOverlayPopup {
    * @param {number} t - Raw normalized phase progress.
    * @returns {number} Smoothly eased progress in [0, 1].
    */
-  smooth(t) {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  }
+  smooth(t) { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); }
   /**
    * Checks whether Sharky has reached at least Level 6 to auto-start the Boss Introduction Cutscene.
    * @param {Character} char - Playable Sharky instance.
    * @returns {boolean} True when the Boss Introduction Cutscene should auto-start.
    */
-  shouldAutoTrigger(char) {
-    if (this.hasTriggeredOnce || this.isPlaying || !char || char.isDead) { return false; }
-    return char.level >= 6;
-  }
+  shouldAutoTrigger(char) { if (this.hasTriggeredOnce || this.isPlaying || !char || char.isDead) { return false; } return char.level >= 6; }
   /**
    * Starts or replays the 5-phase Boss Introduction Cutscene and switches HUD into Cutscene Mode.
    * @param {boolean} [isDebugReplay=false] - True when launched manually from the Debug UI button.
@@ -52,6 +46,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     this.elapsedSec = 0; this.hudActivated = false;
     this.prepareCutsceneActors(char);
     this.setCutsceneHudMode(true);
+    if (this.engine.audioManager) { this.engine.audioManager.setBossMusicActive(true); }
   }
   /**
    * Restores Pillar Barrier b3 and deactivates BossHud before replaying the cutscene from Debug UI.
@@ -102,10 +97,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
    * Resumes watching the Boss Introduction Cutscene from the "Skip Cutscene?" dialog.
    * @returns {void}
    */
-  resumeCutsceneWatch() {
-    super.resumeAndHide();
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
-  }
+  resumeCutsceneWatch() { super.resumeAndHide(); if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); } }
   /**
    * Immediately skips to Ende Introduction with identical deterministic world, stealth, barrier, and Boss state.
    * @returns {void}
@@ -260,6 +252,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     this.engine.world.particleSystem.spawnSurfaceRipple(splashX, sy);
     this.engine.world.particleSystem.spawnBarrierBurst(splashX, sy + 28, -1);
     this.engine.audioManager.playSurfaceSplash(this.engine.simTimeMs);
+    BossMosasaurusStages.playBossSfx(this.boss, this.engine, "mosaRoar", "");
   }
   /**
    * Phase 3 (4.6-6.8s): Camera pans back to Frame 3.5-4; Boss plunges in & activates 100% Bubble Armor + BossHud.
