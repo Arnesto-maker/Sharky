@@ -117,7 +117,7 @@ Designed to be immediately welcoming while rewarding curiosity and tactical play
 | **Rendering &amp; UI** | `HTML5 Canvas 2D` (`2048×1280`), `CSS3` (`Flexbox`, `clamp()`) | Crisp 60-FPS ocean visuals, parallax lighting, and responsive HUD across desktop &amp; mobile |
 | **Game Logic** | Vanilla `JavaScript ES6+` (OOP &amp; fixed-timestep delta engine) | Zero external runtime frameworks — fast loading, deterministic physics &amp; smooth animations |
 | **Audio &amp; Feel** | `HTML5 Audio` (pooled SFX &amp; dynamic music), `Web Audio API` | Seamless Reef ↔ Boss Fight soundtrack switching, custom roar/bite SFX &amp; haptic feedback |
-| **Asset &amp; VFX Factory** | `Google Colab (Tesla T4)`, `Python 3`, `PyTorch CUDA`, `NumPy`, `Pillow`, `rembg`, AI/Meshy art | GPU-accelerated Fresnel bubble shields, wounded &amp; Haki sprite baking, alpha cutouts &amp; DSP audio |
+| **Asset &amp; VFX Factory** | `Google Colab (Tesla T4)`, `Python 3`, `PyTorch CUDA`, `NumPy`, `Pillow`, `rembg`, AI/Meshy art | GPU-accelerated Fresnel bubble shields, wounded &amp; Rage sprite baking, alpha cutouts &amp; DSP audio |
 | **Quality &amp; Persistence** | `localStorage`, `WCAG 2.1 AA`, Automated Python Audit, `Git` / `GitHub` | Saved settings, accessible contrast/sizing, and verified codebase quality |
 
 ---

@@ -7,26 +7,29 @@ class GameEngine {
    * @param {HTMLCanvasElement} canvasElement - Target game canvas (2048x1280).
    * @param {Controller} inputController - Normalized input controller.
    * @param {World} world - Active light underwater World instance.
+   * @param {AudioManager|null} [audioManager=null] - Optional pre-initialized AudioManager started before World images.
    */
-  constructor(canvasElement, inputController, world) {
+  constructor(canvasElement, inputController, world, audioManager = null) {
     this.canvasElement = canvasElement;
     this.ctx = canvasElement.getContext("2d", { alpha: false });
     this.designCanvas = { width: 2048, height: 1280 };
     this.viewportManager = new ViewportManager(canvasElement, this.designCanvas);
     this.controller = inputController;
     this.world = world;
-    this.initComponents();
+    this.initComponents(audioManager);
     this.boundRenderLoop = this.renderLoop.bind(this);
     this.initLoopState();
-    this.animationFrameId = requestAnimationFrame(this.boundRenderLoop);
+    this.assetLoader = new AssetStageLoader(this);
+    this.assetLoader.startPreloadGate();
   }
 
   /**
    * Instantiates composed OOP audio, haptic, HUD, collision, and pause popup components.
+   * @param {AudioManager|null} [audioManager=null] - Optional pre-initialized AudioManager.
    * @returns {void}
    */
-  initComponents() {
-    this.audioManager = new AudioManager();
+  initComponents(audioManager = null) {
+    this.audioManager = audioManager || new AudioManager();
     this.hapticManager = new HapticManager();
     this.hud = new PlayerHud();
     this.collisionManager = new CollisionManager(2, this.hud, this.audioManager, this.hapticManager);
@@ -60,10 +63,20 @@ class GameEngine {
    * @returns {void}
    */
   initLoopState() {
-    this.isPaused = false; this.isRunning = true; this.pausedFrameDrawn = false;
+    this.isPaused = false; this.isRunning = false; this.pausedFrameDrawn = false;
     this.animationFrameId = null; this.lastFrameTime = 0;
     this.fixedDt = 1 / 60; this.accumulatorSec = 0; this.simTimeMs = 0;
     this.dtSec = 1 / 60; this.frameScale = 1;
+  }
+
+  /**
+   * Releases the engine render and simulation loop once AssetStageLoader completes all stages.
+   * @returns {void}
+   */
+  startEngineLoop() {
+    if (this.isRunning) { return; }
+    this.isRunning = true; this.lastFrameTime = 0; this.accumulatorSec = 0;
+    this.animationFrameId = requestAnimationFrame(this.boundRenderLoop);
   }
 
   /**
@@ -86,12 +99,8 @@ class GameEngine {
     if (!this.isRunning || !this.world) { return; }
     this.updateDeltaSeconds(timestamp || performance.now());
     const locked = this.syncPortraitLockState();
-    if (!this.isPaused && !locked) {
-      this.advanceFixedSteps(this.world.character);
-    } else {
-      this.lastFrameTime = 0;
-      this.accumulatorSec = 0;
-    }
+    if (!this.isPaused && !locked) { this.advanceFixedSteps(this.world.character); }
+    else { this.lastFrameTime = 0; this.accumulatorSec = 0; }
     this.finishRenderFrame();
   }
 
@@ -125,9 +134,7 @@ class GameEngine {
    * @returns {boolean} True when locked.
    */
   isViewportLocked() {
-    if (typeof isLandscapeLocked === "function") {
-      return isLandscapeLocked();
-    }
+    if (typeof isLandscapeLocked === "function") { return isLandscapeLocked(); }
     return false;
   }
 
@@ -136,9 +143,7 @@ class GameEngine {
    * @returns {boolean} True when prefers-reduced-motion is active.
    */
   isMotionReduced() {
-    if (typeof isReducedMotionActive === "function") {
-      return isReducedMotionActive();
-    }
+    if (typeof isReducedMotionActive === "function") { return isReducedMotionActive(); }
     return false;
   }
 

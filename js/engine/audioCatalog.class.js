@@ -38,6 +38,8 @@ class AudioCatalog {
     modeSwitch: "assets/sounds/underwater-glass-toggle-click.mp3",
     mosaRoar: "assets/sounds/mosasaurus-roar.wav",
     mosaBite: "assets/sounds/mosasaurus-bite.wav",
+    mosaDevour: "assets/sounds/mosasaurus-devour.wav",
+    mosaSonar: "assets/sounds/mosasaurus-sonar.wav",
     mosaHurt: "assets/sounds/mosasaurus-hurt.wav",
     mosaDeath: "assets/sounds/mosasaurus-death.wav",
   };
@@ -52,12 +54,14 @@ class AudioCatalog {
 
   /**
    * Returns deterministic fallback Web Audio synthesis specs for Mosasaurus Boss SFX.
-   * @param {string} kind - Mosasaurus sound key ("mosaRoar", "mosaBite", "mosaHurt", or "mosaDeath").
+   * @param {string} kind - Mosasaurus sound key ("mosaRoar", "mosaBite", "mosaDevour", "mosaSonar", "mosaHurt", or "mosaDeath").
    * @returns {{f0: number, f1: number, dur: number, type: string}} Deterministic oscillator specification.
    */
   static getBossSynthSpec(kind) {
     if (kind === "mosaRoar") { return { f0: 145, f1: 48, dur: 0.42, type: "sawtooth" }; }
     if (kind === "mosaBite") { return { f0: 230, f1: 62, dur: 0.16, type: "sawtooth" }; }
+    if (kind === "mosaDevour") { return { f0: 195, f1: 54, dur: 0.48, type: "sawtooth" }; }
+    if (kind === "mosaSonar") { return { f0: 920, f1: 680, dur: 0.36, type: "sine" }; }
     if (kind === "mosaHurt") { return { f0: 185, f1: 82, dur: 0.22, type: "triangle" }; }
     return { f0: 135, f1: 36, dur: 0.52, type: "sawtooth" };
   }

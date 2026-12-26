@@ -39,6 +39,7 @@ class DebugPanel {
     this.syncVitalsTelemetry(ch);
     this.syncWorldTelemetry(ch);
     this.syncToggleButtons(ch);
+    if (this.engine.assetLoader) { this.engine.assetLoader.syncDebugStageUi(); }
   }
 
   /**
@@ -228,6 +229,7 @@ class DebugPanel {
    */
   applyCombatAndSystemAction(ch, action) {
     if (this.engine.bossHud && this.engine.bossHud.runDebugAction(action)) { return; }
+    if (this.engine.assetLoader && this.engine.assetLoader.runDebugAction(action)) { return; }
     if (action === "stunNear") { this.stunNearestEnemy(ch); return; }
     if (action === "spawnCorpse") { this.defeatNearestEnemy(ch); return; }
     if (action === "resetCd") { ch.dashCooldownSec = 0; ch.rangeCooldownSec = 0; ch.finSlapCooldownSec = 0; return; }

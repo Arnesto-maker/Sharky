@@ -2,38 +2,32 @@
  * OOP game audio manager coordinating 3-voice pooled SFX, simulation cooldowns, and Light Mode music.
  */
 class AudioManager {
-  poolSize = 3;
-  defaultSfxVolume = 0.65;
-  defaultMusicVolume = 0.5;
-  barrierCooldownMs = AudioCatalog.COOLDOWNS.barrier;
-  sandCooldownMs = AudioCatalog.COOLDOWNS.sand;
-  surfaceCooldownMs = AudioCatalog.COOLDOWNS.surface;
-  creatureSfxCooldownMs = AudioCatalog.COOLDOWNS.creature;
-  lastBarrierAtMs = -9999;
-  lastSandAtMs = -9999;
-  lastSurfaceAtMs = -9999;
-  lastCreatureSfxAtMs = {
-    creatureBump: -9999,
-    creatureElectro: -9999,
-    creaturePoison: -9999,
-  };
-  lightMusicPath = AudioCatalog.LIGHT_MUSIC_PATH;
-  bossMusicPath = AudioCatalog.BOSS_MUSIC_PATH;
-  bossMusicActive = false;
+  poolSize = 3; defaultSfxVolume = 0.65; defaultMusicVolume = 0.5;
+  barrierCooldownMs = AudioCatalog.COOLDOWNS.barrier; sandCooldownMs = AudioCatalog.COOLDOWNS.sand;
+  surfaceCooldownMs = AudioCatalog.COOLDOWNS.surface; creatureSfxCooldownMs = AudioCatalog.COOLDOWNS.creature;
+  lastBarrierAtMs = -9999; lastSandAtMs = -9999; lastSurfaceAtMs = -9999;
+  lastCreatureSfxAtMs = { creatureBump: -9999, creatureElectro: -9999, creaturePoison: -9999 };
+  lightMusicPath = AudioCatalog.LIGHT_MUSIC_PATH; bossMusicPath = AudioCatalog.BOSS_MUSIC_PATH; bossMusicActive = false;
+  lightMusicTrack = null; bossMusicTrack = null; musicTrack = null;
   soundPaths = AudioCatalog.createSoundPaths();
-  soundTrackPool = {};
-  soundPoolCursor = {};
-  musicTrack = null;
-  musicUnlocked = false;
-  audioCtx = null;
-  boundIgnoreError = null;
+  soundTrackPool = {}; soundPoolCursor = {};
+  musicUnlocked = false; audioCtx = null; webDeck = null; boundIgnoreError = null;
 
   /**
-   * Initializes promise rejection handler and preloads all SFX pools and Light Mode loop track.
+   * Initializes WebAudioDeck when available, rejection handler, and preloads all audio channels.
    */
   constructor() {
     this.boundIgnoreError = this.ignorePlayError.bind(this);
+    if (typeof WebAudioDeck === "function") { this.webDeck = new WebAudioDeck(); }
     this.preloadAll();
+  }
+
+  /**
+   * Checks whether the zero-latency WebAudioDeck AudioBuffer engine is active.
+   * @returns {boolean} True when WebAudioDeck handles HTTP/HTTPS AudioBuffer playback.
+   */
+  isWebDeckActive() {
+    return Boolean(this.webDeck && this.webDeck.enabled);
   }
 
   /**
@@ -47,12 +41,8 @@ class AudioManager {
    * @returns {void}
    */
   resetCooldowns() {
-    this.lastBarrierAtMs = -9999;
-    this.lastSandAtMs = -9999;
-    this.lastSurfaceAtMs = -9999;
-    this.lastCreatureSfxAtMs.creatureBump = -9999;
-    this.lastCreatureSfxAtMs.creatureElectro = -9999;
-    this.lastCreatureSfxAtMs.creaturePoison = -9999;
+    this.lastBarrierAtMs = -9999; this.lastSandAtMs = -9999; this.lastSurfaceAtMs = -9999;
+    this.lastCreatureSfxAtMs.creatureBump = -9999; this.lastCreatureSfxAtMs.creatureElectro = -9999; this.lastCreatureSfxAtMs.creaturePoison = -9999;
   }
 
   /**
@@ -60,9 +50,7 @@ class AudioManager {
    * @returns {number} Effective SFX gain in [0, 1].
    */
   getEffectiveSfxVolume() {
-    if (typeof getSfxVolumeRatio === "function") {
-      return getSfxVolumeRatio();
-    }
+    if (typeof getSfxVolumeRatio === "function") { return getSfxVolumeRatio(); }
     return this.defaultSfxVolume;
   }
 
@@ -71,9 +59,7 @@ class AudioManager {
    * @returns {number} Effective Music gain in [0, 1].
    */
   getEffectiveMusicVolume() {
-    if (typeof getMusicVolumeRatio === "function") {
-      return getMusicVolumeRatio();
-    }
+    if (typeof getMusicVolumeRatio === "function") { return getMusicVolumeRatio(); }
     return this.defaultMusicVolume;
   }
 
@@ -95,16 +81,11 @@ class AudioManager {
    * @returns {Array<HTMLAudioElement>} Preloaded voice array or empty array.
    */
   ensureAudioPool(path) {
-    if (!path || typeof Audio !== "function") {
-      return [];
-    }
+    if (!path || typeof Audio !== "function") { return []; }
     if (!this.soundTrackPool[path]) {
       const pool = [];
-      for (let i = 0; i < this.poolSize; i++) {
-        pool.push(this.createSfxVoice(path));
-      }
-      this.soundTrackPool[path] = pool;
-      this.soundPoolCursor[path] = 0;
+      for (let i = 0; i < this.poolSize; i++) { pool.push(this.createSfxVoice(path)); }
+      this.soundTrackPool[path] = pool; this.soundPoolCursor[path] = 0;
     }
     return this.soundTrackPool[path];
   }
@@ -116,24 +97,55 @@ class AudioManager {
    */
   getNextVoice(path) {
     const pool = this.ensureAudioPool(path);
-    if (pool.length === 0) {
-      return null;
-    }
+    if (pool.length === 0) { return null; }
     const idx = this.soundPoolCursor[path] % pool.length;
     this.soundPoolCursor[path] = (idx + 1) % pool.length;
     return pool[idx];
   }
 
   /**
-   * Preloads all registered SFX voice pools and the looping Light Mode music track.
+   * Creates a single preloaded looping music HTMLAudioElement for the given path.
+   * @param {string} path - Relative music asset path.
+   * @returns {HTMLAudioElement|null} Configured looping music element or null.
+   */
+  createMusicAudio(path) {
+    if (!path || typeof Audio !== "function") { return null; }
+    const audio = new Audio(path); audio.preload = "auto"; audio.loop = true; audio.volume = this.getEffectiveMusicVolume();
+    return audio;
+  }
+
+  /**
+   * Returns ordered Stage 5 loading entries for WebAudioDeck buffers or HTMLAudio fallback voices.
+   * @returns {Array<{path: string, asset: Object}>} Ordered Stage 5 asset descriptors.
+   */
+  getStageAudioEntries() {
+    if (this.isWebDeckActive()) { return this.webDeck.getStageEntries(this.lightMusicPath, this.bossMusicPath, this.soundPaths); }
+    const entries = [];
+    if (this.musicTrack) { entries.push({ path: "musicTrack", asset: this.musicTrack }); }
+    if (this.bossMusicTrack && this.bossMusicTrack !== this.musicTrack) { entries.push({ path: "bossMusic", asset: this.bossMusicTrack }); }
+    const keys = Object.keys(AudioCatalog.SOUND_PATHS);
+    for (let i = 0; i < keys.length; i++) {
+      const path = AudioCatalog.SOUND_PATHS[keys[i]];
+      const pool = this.soundTrackPool && this.soundTrackPool[path];
+      if (pool && pool[0]) { entries.push({ path: path, asset: pool[0] }); }
+    }
+    return entries;
+  }
+
+  /**
+   * Preloads Reef music first, Boss music second, and SFX via WebAudioDeck or HTMLAudio fallback.
    * @returns {void}
    */
   preloadAll() {
-    const keys = Object.keys(this.soundPaths);
-    for (let i = 0; i < keys.length; i++) {
-      this.ensureAudioPool(this.soundPaths[keys[i]]);
+    if (this.isWebDeckActive()) {
+      this.webDeck.setMusicVolume(this.getEffectiveMusicVolume()); this.webDeck.setSfxVolume(this.getEffectiveSfxVolume());
+      this.webDeck.preloadAll(this.lightMusicPath, this.bossMusicPath, this.soundPaths); return;
     }
+    if (!this.lightMusicTrack) { this.lightMusicTrack = this.createMusicAudio(this.lightMusicPath); }
+    if (!this.bossMusicTrack) { this.bossMusicTrack = this.createMusicAudio(this.bossMusicPath); }
     this.ensureMusicTrack();
+    const keys = Object.keys(this.soundPaths);
+    for (let i = 0; i < keys.length; i++) { this.ensureAudioPool(this.soundPaths[keys[i]]); }
   }
 
   /**
@@ -154,24 +166,26 @@ class AudioManager {
     const next = Boolean(active);
     if (this.bossMusicActive === next) { return; }
     this.bossMusicActive = next;
+    if (this.isWebDeckActive()) { this.webDeck.switchMusic(this.resolveActiveMusicPath(), this.musicUnlocked && this.getEffectiveMusicVolume() > 0); return; }
     if (this.musicTrack && typeof this.musicTrack.pause === "function") { this.musicTrack.pause(); }
-    this.musicTrack = null;
-    this.ensureMusicTrack();
+    this.musicTrack = null; this.ensureMusicTrack();
+    if (this.musicTrack) { this.musicTrack.currentTime = 0; }
     this.syncMusicVolume();
   }
 
   /**
-   * Lazily creates and caches the looping background music HTMLAudioElement for the active track.
+   * Returns the cached looping background music HTMLAudioElement for the active track.
    * @returns {HTMLAudioElement|null} Configured looping music element or null.
    */
   ensureMusicTrack() {
     if (typeof Audio !== "function") { return null; }
-    if (!this.musicTrack) {
-      this.musicTrack = new Audio(this.resolveActiveMusicPath());
-      this.musicTrack.preload = "auto";
-      this.musicTrack.loop = true;
-      this.musicTrack.volume = this.getEffectiveMusicVolume();
+    if (this.bossMusicActive && this.bossMusicPath) {
+      if (!this.bossMusicTrack) { this.bossMusicTrack = this.createMusicAudio(this.bossMusicPath); }
+      this.musicTrack = this.bossMusicTrack;
+      return this.musicTrack;
     }
+    if (!this.lightMusicTrack) { this.lightMusicTrack = this.createMusicAudio(this.lightMusicPath); }
+    this.musicTrack = this.lightMusicTrack;
     return this.musicTrack;
   }
 
@@ -182,24 +196,21 @@ class AudioManager {
    */
   playAudioSafely(audio) {
     const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(this.boundIgnoreError);
-    }
+    if (playPromise && typeof playPromise.catch === "function") { playPromise.catch(this.boundIgnoreError); }
   }
 
   /**
-   * Plays the next pooled SFX voice for a registered sound kind when SFX gain is positive.
+   * Plays a registered SFX via WebAudioDeck AudioBuffer or HTMLAudio fallback pool.
    * @param {string} kind - Registered SFX key from AudioCatalog.SOUND_PATHS.
    * @returns {void}
    */
   playSfx(kind) {
-    const vol = this.getEffectiveSfxVolume();
-    const path = this.soundPaths[kind] || "";
+    const vol = this.getEffectiveSfxVolume(); const path = this.soundPaths[kind] || "";
     if (vol <= 0 || !path) { return; }
+    if (this.isWebDeckActive()) { this.webDeck.unlockContext(); this.webDeck.playSfxBuffer(path, vol); return; }
     const voice = this.getNextVoice(path);
     if (!voice) { return; }
-    voice.volume = vol;
-    voice.currentTime = 0;
+    voice.volume = vol; voice.currentTime = 0;
     this.playAudioSafely(voice);
   }
 
@@ -209,9 +220,7 @@ class AudioManager {
    * @returns {boolean} True when barrier SFX fired.
    */
   playBarrierHit(nowMs) {
-    if (nowMs - this.lastBarrierAtMs < this.barrierCooldownMs) {
-      return false;
-    }
+    if (nowMs - this.lastBarrierAtMs < this.barrierCooldownMs) { return false; }
     this.lastBarrierAtMs = nowMs;
     this.playSfx("barrier");
     return true;
@@ -223,9 +232,7 @@ class AudioManager {
    * @returns {boolean} True when sand touch SFX fired.
    */
   playSandTouch(nowMs) {
-    if (nowMs - this.lastSandAtMs < this.sandCooldownMs) {
-      return false;
-    }
+    if (nowMs - this.lastSandAtMs < this.sandCooldownMs) { return false; }
     this.lastSandAtMs = nowMs;
     this.playSfx("sand");
     return true;
@@ -237,9 +244,7 @@ class AudioManager {
    * @returns {boolean} True when surface splash SFX fired.
    */
   playSurfaceSplash(nowMs) {
-    if (nowMs - this.lastSurfaceAtMs < this.surfaceCooldownMs) {
-      return false;
-    }
+    if (nowMs - this.lastSurfaceAtMs < this.surfaceCooldownMs) { return false; }
     this.lastSurfaceAtMs = nowMs;
     this.playSfx("surface");
     return true;
@@ -253,9 +258,7 @@ class AudioManager {
    */
   playCooldownedCreatureSfx(key, nowMs) {
     const lastAt = this.lastCreatureSfxAtMs[key];
-    if (typeof lastAt !== "number" || nowMs - lastAt < this.creatureSfxCooldownMs) {
-      return false;
-    }
+    if (typeof lastAt !== "number" || nowMs - lastAt < this.creatureSfxCooldownMs) { return false; }
     this.lastCreatureSfxAtMs[key] = nowMs;
     this.playSfx(key);
     return true;
@@ -288,31 +291,29 @@ class AudioManager {
    */
   syncSfxPoolVolumes() {
     const vol = this.getEffectiveSfxVolume();
+    if (this.isWebDeckActive()) { this.webDeck.setSfxVolume(vol); return; }
     const keys = Object.keys(this.soundTrackPool);
     for (let i = 0; i < keys.length; i++) {
       const pool = this.soundTrackPool[keys[i]];
-      for (let j = 0; j < pool.length; j++) {
-        pool[j].volume = vol;
-      }
+      for (let j = 0; j < pool.length; j++) { pool[j].volume = vol; }
     }
   }
 
   /**
-   * Synchronizes live Light Mode music volume and pauses or resumes based on mute state.
+   * Synchronizes live background music volume and pauses or resumes based on mute state.
    * @returns {void}
    */
   syncMusicVolume() {
-    const track = this.ensureMusicTrack();
-    if (!track) { return; }
     const vol = this.getEffectiveMusicVolume();
-    track.volume = vol;
-    if (vol <= 0) {
-      if (typeof track.pause === "function") { track.pause(); }
+    if (this.isWebDeckActive()) {
+      this.webDeck.setMusicVolume(vol);
+      if (vol > 0 && this.musicUnlocked && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath()); }
       return;
     }
-    if (this.musicUnlocked && track.paused !== false) {
-      this.playAudioSafely(track);
-    }
+    const track = this.ensureMusicTrack(); if (!track) { return; }
+    track.volume = vol;
+    if (vol <= 0) { if (typeof track.pause === "function") { track.pause(); } return; }
+    if (this.musicUnlocked && track.paused !== false) { this.playAudioSafely(track); }
   }
 
   /**
@@ -329,14 +330,17 @@ class AudioManager {
    * @returns {void}
    */
   unlockMusic() {
-    this.musicUnlocked = true;
-    const track = this.ensureMusicTrack();
-    if (!track) { return; }
-    const vol = this.getEffectiveMusicVolume();
-    track.volume = vol;
-    if (vol > 0 && track.paused !== false) {
-      this.playAudioSafely(track);
+    this.musicUnlocked = true; const vol = this.getEffectiveMusicVolume();
+    if (this.isWebDeckActive()) {
+      this.webDeck.unlockContext(); this.webDeck.setMusicVolume(vol);
+      if (vol > 0 && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath()); }
+      return;
     }
+    if (this.audioCtx && this.audioCtx.state === "suspended" && typeof this.audioCtx.resume === "function") {
+      const p = this.audioCtx.resume(); if (p && typeof p.catch === "function") { p.catch(this.boundIgnoreError); }
+    }
+    const track = this.ensureMusicTrack(); if (!track) { return; }
+    track.volume = vol; if (vol > 0 && track.paused !== false) { this.playAudioSafely(track); }
   }
 
   /**
@@ -359,7 +363,7 @@ class AudioManager {
   playSynthTone(kind) {
     const vol = this.getEffectiveSfxVolume();
     if (vol <= 0) { return false; }
-    if (this.soundPaths[kind] && typeof Audio === "function") {
+    if (this.soundPaths[kind] && (this.isWebDeckActive() || typeof Audio === "function")) {
       this.playSfx(kind);
       return true;
     }
@@ -380,15 +384,10 @@ class AudioManager {
    * @returns {void}
    */
   scheduleSynthEnvelope(ctx, osc, gain, spec, vol) {
-    const t = ctx.currentTime;
-    osc.type = spec.type;
-    osc.frequency.setValueAtTime(spec.f0, t);
-    osc.frequency.exponentialRampToValueAtTime(spec.f1, t + spec.dur);
-    gain.gain.setValueAtTime(vol * 0.22, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + spec.dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + spec.dur);
+    const t = ctx.currentTime; osc.type = spec.type;
+    osc.frequency.setValueAtTime(spec.f0, t); osc.frequency.exponentialRampToValueAtTime(spec.f1, t + spec.dur);
+    gain.gain.setValueAtTime(vol * 0.22, t); gain.gain.exponentialRampToValueAtTime(0.001, t + spec.dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t + spec.dur);
   }
 }

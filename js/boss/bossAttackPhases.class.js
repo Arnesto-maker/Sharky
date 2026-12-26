@@ -5,7 +5,7 @@ class BossAttackPhases {
   actionState = "idle"; stateTimerSec = 0; cooldownSec = 1.6; patternCursor = 0;
   shotCounter = 0; burstWavesLeft = 0; burstDelaySec = 0;
   aimDirX = -1; aimDirY = 0; dashSpeed = 880; telegraphClock = 0;
-  projectiles = []; maxBossDrops = 32; evolvedHaki = false;
+  projectiles = []; maxBossDrops = 32; evolvedRage = false;
   /**
    * Resets all attack state timers, burst flags, and active Boss projectiles.
    * @returns {void}
@@ -13,7 +13,7 @@ class BossAttackPhases {
   reset() {
     this.actionState = "idle"; this.stateTimerSec = 0; this.cooldownSec = 1.6;
     this.patternCursor = 0; this.shotCounter = 0; this.burstWavesLeft = 0; this.burstDelaySec = 0;
-    this.aimDirX = -1; this.aimDirY = 0; this.dashSpeed = 880; this.projectiles = []; this.evolvedHaki = false;
+    this.aimDirX = -1; this.aimDirY = 0; this.dashSpeed = 880; this.projectiles = []; this.evolvedRage = false;
   }
   /**
    * Resolves the current Boss combat phase (1: Armored, 2: Wounded, 3: Apex Enrage < 40% HP).
@@ -54,8 +54,8 @@ class BossAttackPhases {
    */
   stepPhases(boss, sharky, sharkyGone, dtSec, engine) {
     this.telegraphClock += dtSec;
-    if (!this.evolvedHaki && this.resolvePhase(boss) === 3) {
-      this.evolvedHaki = true; boss.triggerBumpShake(0.32, 1);
+    if (!this.evolvedRage && this.resolvePhase(boss) === 3) {
+      this.evolvedRage = true; boss.triggerBumpShake(0.32, 1);
       BossMosasaurusStages.playBossSfx(boss, engine, "mosaRoar", "evolution");
     }
     if (sharkyGone && (this.actionState === "telegraphShot" || this.actionState === "telegraphDash" || this.burstWavesLeft > 0)) {
@@ -238,6 +238,7 @@ class BossAttackPhases {
     if (engine.combatManager) { BossOrbMechanics.checkSharkyVsBossOrbs(this.projectiles, engine.combatManager.projectiles); }
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i]; BossOrbMechanics.stepHoming(p, char, dtSec); p.stepProjectile(dtSec, engine.world);
+      if (p.active && BossSonarHunt.resolveOrbHitOnEnemy(p, engine)) { p.active = false; p.readyForDrop = false; }
       if (p.active && p.hitsSharky(char)) { this.applyBossProjectileToSharky(p, char, engine); }
       if (!p.active) { if (p.readyForDrop) { this.convertProjectileToLoot(p, engine); } this.projectiles.splice(i, 1); }
     }

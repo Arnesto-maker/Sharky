@@ -1,9 +1,9 @@
 /**
- * Animated 4-slide Boss Dossier modal (Stealth, Critical Zones w/ silhouette tint, Projectiles, Haki Mode).
+ * Animated 4-slide Boss Dossier modal (Stealth, Critical Zones w/ silhouette tint, Projectiles, Rage Mode).
  */
 class BossDossierPopup extends BaseOverlayPopup {
   slideIndex = 0; slideCount = 4; slideClockSec = 0; animSec = 0;
-  rafId = null; lastTs = 0; boundLoop = null;
+  rafId = null; lastTs = 0; boundLoop = null; lastCtaLabel = "";
   maskCanvas = null; maskCtx = null;
   sharkyImg = null; floraImg = null; coinImg = null; bottleImg = null; orbEImg = null; orbPImg = null;
   slides = [];
@@ -20,7 +20,7 @@ class BossDossierPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Defines the 4 ordered tactical slides matching the 4 progress indicator dots.
+   * Defines the 4 ordered tactical slides rendered inside the scalable Dossier canvas.
    * @returns {void}
    */
   initSlideData() {
@@ -28,7 +28,7 @@ class BossDossierPopup extends BaseOverlayPopup {
       { tag: "1 · STEALTH & HUNT", hint: "Use stealth to avoid detection and plan your next move to hunt the Beast." },
       { tag: "2 · CRITICAL ZONES", hint: "Hit the red HEAD for Critical 2x & Wounded DoT, or slash the green TAIL for 1.5x!" },
       { tag: "3 · AVOID PROJECTILES", hint: "Dodge homing Electro & Poison orbs — or shoot them to turn them into loot!" },
-      { tag: "4 · HAKI MODE (< 40% HP)", hint: "Below 40% HP the Boss unleashes Haki Mode with razor fangs & 3x3 rapid volleys!" },
+      { tag: "4 · RAGE MODE (< 40% HP)", hint: "Below 40% HP the Boss unleashes Rage Mode with razor fangs & 3x3 rapid volleys!" },
     ];
   }
 
@@ -63,7 +63,7 @@ class BossDossierPopup extends BaseOverlayPopup {
     if (this.engine && this.engine.debugPanel && this.engine.debugPanel.isOpen) { this.engine.debugPanel.togglePanel(); }
     this.slideIndex = 0; this.slideClockSec = 0; this.animSec = 0; this.lastTs = 0;
     super.pauseAndShow();
-    this.syncHeaderAndCta(); this.syncSlideDom();
+    this.syncHeaderAndCta();
     if (typeof focusElementDom === "function") { focusElementDom("boss-dossier-continue-btn"); }
     if (typeof requestAnimationFrame === "function" && !this.rafId) { this.rafId = requestAnimationFrame(this.boundLoop); }
   }
@@ -88,53 +88,63 @@ class BossDossierPopup extends BaseOverlayPopup {
   selectSlide(idx) {
     this.slideIndex = Math.max(0, Math.min(this.slideCount - 1, Math.floor(idx)));
     this.slideClockSec = 0;
-    this.syncSlideDom();
   }
 
   /**
-   * Handles Enter, ArrowLeft/ArrowRight, and F9 keys while the Boss Dossier modal is open.
+   * Advances to the next Boss Dossier slide cyclically on canvas click or tap.
+   * @returns {void}
+   */
+  nextSlide() {
+    this.selectSlide((this.slideIndex + 1) % this.slideCount);
+  }
+
+  /**
+   * Handles Enter, Space, and Arrow keys while the Boss Dossier modal is open.
    * @param {KeyboardEvent} event - Browser keyboard event.
    * @returns {boolean} True when the key event was consumed.
    */
   handleKeyDown(event) {
     if (!this.isOpen || !event || event.code === "Escape") { return false; }
     if (event.code === "Enter" || event.code === "Space") { event.preventDefault(); this.confirmContinue(); return true; }
-    if (event.code === "ArrowRight") { event.preventDefault(); this.selectSlide((this.slideIndex + 1) % this.slideCount); return true; }
+    if (event.code === "ArrowRight") { event.preventDefault(); this.nextSlide(); return true; }
     if (event.code === "ArrowLeft") { event.preventDefault(); this.selectSlide((this.slideIndex + this.slideCount - 1) % this.slideCount); return true; }
     return true;
   }
 
   /**
-   * Updates Boss species title and Desktop ("PRESS ENTER") vs Mobile ("TAP") pulsing button label.
+   * Detects whether the active device is a Touch / Mobile device rather than a mouse-driven Desktop.
+   * @returns {boolean} True on phones, tablets, coarse-pointer devices, or compact mobile viewports.
+   */
+  isTouchMobileDevice() {
+    if (typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom()) { return true; }
+    if (typeof window === "undefined") { return false; }
+    const hasTouch = ("ontouchstart" in window) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0);
+    const hasFineMouse = typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    return Boolean(hasTouch && !hasFineMouse);
+  }
+
+  /**
+   * Updates the pulsing CTA label live to "TAP TO CONTINUE" on Touch/Mobile or "PRESS ENTER TO CONTINUE" on Desktop.
+   * @returns {void}
+   */
+  syncCtaLabel() {
+    let cta = "PRESS ENTER TO CONTINUE";
+    if (this.isTouchMobileDevice()) { cta = "TAP TO CONTINUE"; }
+    if (cta === this.lastCtaLabel) { return; }
+    this.lastCtaLabel = cta;
+    if (typeof renderTextById === "function") { renderTextById("boss-dossier-continue-btn", cta); }
+  }
+
+  /**
+   * Updates Boss species title and Desktop ("PRESS ENTER") vs Touch/Mobile ("TAP") button label.
    * @returns {void}
    */
   syncHeaderAndCta() {
     const boss = this.engine && this.engine.bossCutscene && this.engine.bossCutscene.boss;
-    const isMosa = BossMosasaurusStages.isMosaActive(boss);
-    let title = "PREDATOR BOSS"; if (isMosa) { title = "MOSASAURUS"; }
-    let cta = "PRESS ENTER TO CONTINUE";
-    if (typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom()) { cta = "TAP TO CONTINUE"; }
-    if (typeof renderTextById === "function") {
-      renderTextById("dossier-boss-name", title);
-      renderTextById("boss-dossier-continue-btn", cta);
-    }
-  }
-
-  /**
-   * Synchronizes the active slide tag, hint text, and 4 progress dot highlight classes.
-   * @returns {void}
-   */
-  syncSlideDom() {
-    const cur = this.slides[this.slideIndex];
-    if (typeof renderTextById === "function") {
-      renderTextById("dossier-slide-tag", cur.tag);
-      renderTextById("dossier-hint-text", cur.hint);
-    }
-    for (let i = 0; i < this.slideCount; i++) {
-      if (typeof setElementClassStateDom === "function") {
-        setElementClassStateDom("dossier-dot-" + i, "dossier-dot--active", i === this.slideIndex);
-      }
-    }
+    let title = "PREDATOR BOSS"; if (BossMosasaurusStages.isMosaActive(boss)) { title = "MOSASAURUS"; }
+    this.lastCtaLabel = "";
+    if (typeof renderTextById === "function") { renderTextById("dossier-boss-name", title); }
+    this.syncCtaLabel();
   }
 
   /**
@@ -147,13 +157,14 @@ class BossDossierPopup extends BaseOverlayPopup {
     if (this.lastTs === 0) { this.lastTs = ts; }
     const dt = Math.min(0.05, Math.max(0, (ts - this.lastTs) / 1000));
     this.lastTs = ts; this.animSec += dt; this.slideClockSec += dt;
-    if (this.slideClockSec >= 3.8) { this.slideClockSec = 0; this.slideIndex = (this.slideIndex + 1) % this.slideCount; this.syncSlideDom(); }
+    if (this.slideClockSec >= 3.8) { this.nextSlide(); }
+    this.syncCtaLabel();
     this.drawCanvasFrame();
     this.rafId = requestAnimationFrame(this.boundLoop);
   }
 
   /**
-   * Clears and paints the sunlit ocean backdrop and currently selected Dossier slide animation.
+   * Clears and paints the sunlit ocean backdrop, active slide animation, and in-canvas HINT bar.
    * @returns {void}
    */
   drawCanvasFrame() {
@@ -164,7 +175,43 @@ class BossDossierPopup extends BaseOverlayPopup {
     if (this.slideIndex === 0) { this.drawStealthSlide(ctx, cv.width, cv.height); }
     else if (this.slideIndex === 1) { this.drawCriticalZoneSlide(ctx, cv.width, cv.height); }
     else if (this.slideIndex === 2) { this.drawProjectileSlide(ctx, cv.width, cv.height); }
-    else { this.drawHakiSlide(ctx, cv.width, cv.height); }
+    else { this.drawRageSlide(ctx, cv.width, cv.height); }
+    this.drawCanvasHintBar(ctx, cv.width, cv.height);
+  }
+
+  /**
+   * Renders the active slide HINT text cleanly inside the bottom strip of the Dossier canvas.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} w - Canvas width.
+   * @param {number} h - Canvas height.
+   * @returns {void}
+   */
+  drawCanvasHintBar(ctx, w, h) {
+    const cur = this.slides[this.slideIndex]; if (!cur) { return; }
+    const barH = 56; const barY = h - barH;
+    ctx.save();
+    ctx.fillStyle = "rgba(3, 14, 30, 0.88)"; ctx.fillRect(0, barY, w, barH);
+    ctx.fillStyle = "rgba(0, 229, 255, 0.36)"; ctx.fillRect(0, barY, w, 2);
+    this.drawHintTextCentered(ctx, cur.hint, w, barY + barH * 0.5 + 1);
+    ctx.restore();
+  }
+
+  /**
+   * Measures and paints the gold HINT label followed by crisp ice-white hint copy centered in the bar.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {string} hintText - Active tactical hint text.
+   * @param {number} w - Canvas width.
+   * @param {number} cy - Vertical center coordinate inside the hint bar.
+   * @returns {void}
+   */
+  drawHintTextCentered(ctx, hintText, w, cy) {
+    const prefix = "HINT: ";
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.font = "900 19px system-ui, sans-serif"; const pw = ctx.measureText(prefix).width;
+    ctx.font = "700 19px system-ui, sans-serif"; const tw = ctx.measureText(hintText).width;
+    const startX = Math.max(20, (w - (pw + tw)) * 0.5);
+    ctx.font = "900 19px system-ui, sans-serif"; ctx.fillStyle = "#ffd166"; ctx.fillText(prefix, startX, cy);
+    ctx.font = "700 19px system-ui, sans-serif"; ctx.fillStyle = "#e8f8ff"; ctx.fillText(hintText, startX + pw, cy);
   }
 
   /**
@@ -188,15 +235,15 @@ class BossDossierPopup extends BaseOverlayPopup {
   /**
    * Returns the active Boss sprite image for a given mode (Mosasaurus or Orca fallback).
    * @param {string} mode - Mode key ("floating", "attack", etc.).
-   * @param {boolean} useHaki - True to return the Haki Evolution 1 sprite.
+   * @param {boolean} useRage - True to return the Rage Evolution 1 sprite.
    * @returns {HTMLImageElement|null} Loaded Boss sprite image or null.
    */
-  getActiveBossSprite(mode, useHaki) {
+  getActiveBossSprite(mode, useRage) {
     const boss = this.engine && this.engine.bossCutscene && this.engine.bossCutscene.boss;
     if (!boss || !boss.imageCache) { return null; }
     let base = "assets/enemies/final-boss/";
-    if (BossMosasaurusStages.isMosaActive(boss)) { base = "assets/enemies/mosasaurus_boss/"; if (useHaki) { base = "assets/enemies/mosasaurus_evolution_1/"; } }
-    else if (useHaki) { base = "assets/enemies/boss_evolution_1/"; }
+    if (BossMosasaurusStages.isMosaActive(boss)) { base = "assets/enemies/mosasaurus_boss/"; if (useRage) { base = "assets/enemies/mosasaurus_evolution_1/"; } }
+    else if (useRage) { base = "assets/enemies/boss_evolution_1/"; }
     let idx = 1; if (mode === "attack") { idx = 3; }
     return boss.imageCache[base + mode + "/" + idx + ".png"] || boss.img || null;
   }
@@ -213,11 +260,11 @@ class BossDossierPopup extends BaseOverlayPopup {
     const sway = Math.sin(this.animSec * 2.2) * 14;
     if (this.sharkyImg && this.sharkyImg.complete) {
       ctx.save(); ctx.globalAlpha = 0.42 + 0.14 * Math.sin(this.animSec * 3);
-      ctx.drawImage(this.sharkyImg, 130, 225, 220, 140); ctx.restore();
+      ctx.drawImage(this.sharkyImg, 130, 210, 220, 140); ctx.restore();
     }
-    if (this.floraImg && this.floraImg.complete) { ctx.drawImage(this.floraImg, 105 + sway * 0.25, 175, 145, 275); }
-    if (bossImg && bossImg.complete) { ctx.drawImage(bossImg, 440 + Math.sin(this.animSec * 1.6) * 28, -25 + Math.cos(this.animSec * 2) * 10, 440, 360); }
-    ctx.fillStyle = "#88ffff"; ctx.font = "900 44px system-ui, sans-serif"; ctx.fillText("??", 610, 128 + sway * 0.4);
+    if (this.floraImg && this.floraImg.complete) { ctx.drawImage(this.floraImg, 105 + sway * 0.25, 160, 145, 256); }
+    if (bossImg && bossImg.complete) { ctx.drawImage(bossImg, 440 + Math.sin(this.animSec * 1.6) * 28, -32 + Math.cos(this.animSec * 2) * 10, 440, 360); }
+    ctx.fillStyle = "#88ffff"; ctx.font = "900 44px system-ui, sans-serif"; ctx.fillText("??", 610, 118 + sway * 0.4);
   }
 
   /**
@@ -230,7 +277,7 @@ class BossDossierPopup extends BaseOverlayPopup {
   drawCriticalZoneSlide(ctx, w, h) {
     const img = this.getActiveBossSprite("floating", false);
     if (!img || !img.complete || img.naturalWidth <= 0) { return; }
-    const dw = 680; const dh = 553; const dx = (w - dw) * 0.5; const dy = -125;
+    const dw = 680; const dh = 553; const dx = (w - dw) * 0.5; const dy = -132;
     this.ensureMaskCanvas(dw, dh);
     this.paintTintedZones(img, dw, dh);
     ctx.drawImage(this.maskCanvas, dx, dy);
@@ -271,7 +318,7 @@ class BossDossierPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Draws clean text callouts above the tinted Head (Critical 2x + DoT) and Tail (1.5x Bite/Fin Slap) zones.
+   * Draws clean bold text callouts above the tinted Head (Critical 2x + DoT) and Tail (1.5x Bite/Fin Slap) zones.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} w - Canvas width.
    * @param {number} h - Canvas height.
@@ -279,11 +326,11 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   drawZoneCallouts(ctx, w, h) {
     if (w < 0 || h < 0) { return; }
-    ctx.font = "900 20px system-ui, sans-serif";
-    ctx.fillStyle = "#ff5e78"; ctx.fillText("HEAD · CRIT x2", 145, 92);
-    ctx.font = "700 16px system-ui, sans-serif"; ctx.fillStyle = "#ffd6de"; ctx.fillText("Bite / Fin Slap → Wounded DoT", 145, 116);
-    ctx.font = "900 20px system-ui, sans-serif"; ctx.fillStyle = "#35f293"; ctx.fillText("TAIL · x1 (x1.5)", 650, 92);
-    ctx.font = "700 16px system-ui, sans-serif"; ctx.fillStyle = "#d4ffea"; ctx.fillText("Bite / Fin Slap → x1.5 Damage", 650, 116);
+    ctx.font = "900 24px system-ui, sans-serif";
+    ctx.fillStyle = "#ff5e78"; ctx.fillText("HEAD · CRIT x2", 125, 76);
+    ctx.font = "700 18px system-ui, sans-serif"; ctx.fillStyle = "#ffd6de"; ctx.fillText("Bite / Fin Slap → Wounded DoT", 125, 102);
+    ctx.font = "900 24px system-ui, sans-serif"; ctx.fillStyle = "#35f293"; ctx.fillText("TAIL · x1 (x1.5)", 625, 76);
+    ctx.font = "700 18px system-ui, sans-serif"; ctx.fillStyle = "#d4ffea"; ctx.fillText("Bite / Fin Slap → x1.5 Damage", 625, 102);
   }
 
   /**
@@ -295,11 +342,11 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   drawProjectileSlide(ctx, w, h) {
     const t = (this.animSec * 0.45) % 1; const bossImg = this.getActiveBossSprite("attack", false);
-    if (bossImg && bossImg.complete) { ctx.drawImage(bossImg, 540, -18, 420, 340); }
-    const dodgeY = 235 + Math.sin(this.animSec * 4.2) * 58;
+    if (bossImg && bossImg.complete) { ctx.drawImage(bossImg, 540, -28, 420, 340); }
+    const dodgeY = 215 + Math.sin(this.animSec * 4.2) * 52;
     if (this.sharkyImg && this.sharkyImg.complete) { ctx.drawImage(this.sharkyImg, 85, dodgeY, 195, 125); }
     if (t < 0.65) { this.drawSlideOrbs(ctx, 560 - t * 340, w, h); }
-    else { this.drawSlideLoot(ctx, 355, 220); }
+    else { this.drawSlideLoot(ctx, 355, 200); }
   }
 
   /**
@@ -312,8 +359,8 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   drawSlideOrbs(ctx, ox, w, h) {
     if (w < 0 || h < 0) { return; }
-    if (this.orbEImg && this.orbEImg.complete) { ctx.drawImage(this.orbEImg, ox, 150, 68, 68); }
-    if (this.orbPImg && this.orbPImg.complete) { ctx.drawImage(this.orbPImg, ox + 30, 275, 68, 68); }
+    if (this.orbEImg && this.orbEImg.complete) { ctx.drawImage(this.orbEImg, ox, 130, 68, 68); }
+    if (this.orbPImg && this.orbPImg.complete) { ctx.drawImage(this.orbPImg, ox + 30, 255, 68, 68); }
   }
 
   /**
@@ -329,21 +376,21 @@ class BossDossierPopup extends BaseOverlayPopup {
   }
 
   /**
-   * Renders Slide 4: Obsidian-black Haki Mode (< 40% HP) with razor fangs and 3x3 rapid orb volley.
+   * Renders Slide 4: Obsidian-black Rage Mode (< 40% HP) with razor fangs and 3x3 rapid orb volley.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} w - Canvas width.
    * @param {number} h - Canvas height.
    * @returns {void}
    */
-  drawHakiSlide(ctx, w, h) {
+  drawRageSlide(ctx, w, h) {
     const img = this.getActiveBossSprite("attack", true);
-    if (img && img.complete) { ctx.drawImage(img, 390, -55, 520, 424); }
+    if (img && img.complete) { ctx.drawImage(img, 390, -68, 520, 424); }
     const colX = 400 - ((this.animSec * 360) % 360);
     for (let r = 0; r < 3; r++) {
       let orb = this.orbEImg; if (r === 1) { orb = this.orbPImg; }
-      if (orb && orb.complete) { ctx.drawImage(orb, colX, 98 + r * 92, 62, 62); }
+      if (orb && orb.complete) { ctx.drawImage(orb, colX, 74 + r * 86, 62, 62); }
     }
     ctx.fillStyle = "#ff477e"; ctx.font = "900 22px system-ui, sans-serif";
-    ctx.fillText("HAKI MODE < 40% HP · 3×3 RAPID VOLLEY", 28, h - 28);
+    ctx.fillText("RAGE MODE < 40% HP · 3×3 RAPID VOLLEY", 28, h - 76);
   }
 }

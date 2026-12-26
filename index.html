@@ -374,6 +374,14 @@
               <span id="dbg-entities" class="debug-pill">EN:0 STUN:0 DEAD:0 PRJ:0</span>
               <span id="dbg-cds" class="debug-pill">CD Q:0.0 E:0.0 SPC:0.0</span>
             </div>
+            <div class="debug-stages" aria-label="Asset loading stages">
+              <span id="dbg-stage-gate" class="debug-pill debug-stage--loading">GATE: PENDING</span>
+              <span id="dbg-stage-1" class="debug-pill debug-stage--loading">S1 WORLD 0/0</span>
+              <span id="dbg-stage-2" class="debug-pill debug-stage--loading">S2 SHARKY 0/0</span>
+              <span id="dbg-stage-3" class="debug-pill debug-stage--loading">S3 ENEMIES 0/0</span>
+              <span id="dbg-stage-4" class="debug-pill debug-stage--loading">S4 BOSS 0/0</span>
+              <span id="dbg-stage-5" class="debug-pill debug-stage--loading">S5 AUDIO 0/0</span>
+            </div>
             <div class="debug-actions">
               <button type="button" class="debug-btn" onclick="runDebugAction('armorFull')">ARMOR 50</button>
               <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('armorZero')">ARMOR 0</button>
@@ -396,11 +404,24 @@
               <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('bossHit')">BOSS -35</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('bossDebuff')">BOSS DEBUFF</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('resetCd')">RESET CD</button>
+              <button type="button" id="dbg-btn-stages" class="debug-btn" onclick="runDebugAction('recheckStages')">RECHECK STAGES</button>
               <button type="button" id="dbg-btn-hitbox" class="debug-btn" onclick="runDebugAction('toggleHitbox')">HITBOX: OFF</button>
               <button type="button" class="debug-btn" onclick="runDebugAction('resetPos')">RESET POS</button>
             </div>
           </div>
         </aside>
+
+        <section id="asset-stage-overlay" class="asset-stage-overlay d-none" role="status" aria-live="polite" aria-label="Loading game assets" onclick="window.gameEngine && window.gameEngine.assetLoader && window.gameEngine.assetLoader.confirmStart()">
+          <div class="asset-stage-card">
+            <h2 id="stage-gate-title" class="asset-stage-title">LOADING ASSETS</h2>
+            <div id="stage-gate-bar" class="asset-stage-bar" role="progressbar" aria-label="Asset loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="stage-gate-fill" class="asset-stage-fill"></span>
+            </div>
+            <p id="stage-gate-percent" class="asset-stage-percent">0%</p>
+            <p id="stage-gate-status" class="asset-stage-status">Checking asset stages...</p>
+            <button type="button" id="stage-gate-start-btn" class="asset-stage-start-btn d-none" onclick="stopPauseCardEvent(event); window.gameEngine && window.gameEngine.assetLoader && window.gameEngine.assetLoader.confirmStart()">PRESS ENTER TO START</button>
+          </div>
+        </section>
 
         <section id="ingame-hub-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="hub-modal-title" onclick="handleHubBackdropClick(event)">
           <div class="hub-glass-card" onclick="stopPauseCardEvent(event)">
@@ -578,25 +599,12 @@
         <section id="boss-dossier-overlay" class="ingame-frame-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="dossier-boss-name">
           <div id="boss-dossier-card" class="dossier-card" onclick="stopPauseCardEvent(event)">
             <header class="dossier-header">
-              <div class="dossier-title-group">
-                <span class="dossier-badge">BOSS DOSSIER</span>
-                <h2 id="dossier-boss-name" class="dossier-title">MOSASAURUS</h2>
-              </div>
-              <span id="dossier-slide-tag" class="dossier-slide-tag">1 &middot; STEALTH &amp; HUNT</span>
+              <span class="dossier-badge">BOSS DOSSIER</span>
+              <h2 id="dossier-boss-name" class="dossier-title">MOSASAURUS</h2>
             </header>
-            <div class="dossier-stage">
-              <canvas id="boss-dossier-canvas" class="dossier-canvas" width="960" height="440" aria-label="Boss tactical briefing animation"></canvas>
+            <div class="dossier-stage" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.nextSlide()">
+              <canvas id="boss-dossier-canvas" class="dossier-canvas" width="960" height="470" aria-label="Boss tactical briefing animation"></canvas>
               <canvas id="boss-dossier-mask-canvas" class="d-none" width="680" height="553" aria-hidden="true"></canvas>
-            </div>
-            <div class="dossier-dots" role="tablist" aria-label="Boss dossier slides">
-              <button type="button" id="dossier-dot-0" class="dossier-dot dossier-dot--active" aria-label="Slide 1: Stealth and Hunt" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(0)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
-              <button type="button" id="dossier-dot-1" class="dossier-dot" aria-label="Slide 2: Critical Zones" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(1)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
-              <button type="button" id="dossier-dot-2" class="dossier-dot" aria-label="Slide 3: Avoid Projectiles" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(2)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
-              <button type="button" id="dossier-dot-3" class="dossier-dot" aria-label="Slide 4: Haki Mode" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.selectSlide(3)"><span class="dossier-dot-core" aria-hidden="true"></span></button>
-            </div>
-            <div class="dossier-hint-box" role="status" aria-live="polite">
-              <span class="dossier-hint-label">HINT:</span>
-              <p id="dossier-hint-text" class="dossier-hint-text">Use stealth to avoid detection and plan your next move to hunt the Beast.</p>
             </div>
             <button type="button" id="boss-dossier-continue-btn" class="dossier-continue-btn" onclick="window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.confirmContinue()">PRESS ENTER TO CONTINUE</button>
           </div>
@@ -656,6 +664,8 @@
     <script src="js/enemy/pufferFish.class.js"></script>
     <script src="js/boss/bossBarrierDestruction.class.js"></script>
     <script src="js/boss/bossFrame5Scenery.class.js"></script>
+    <script src="js/boss/bossDevourMotion.class.js"></script>
+    <script src="js/boss/bossSonarHunt.class.js"></script>
     <script src="js/boss/bossPredatorCombat.class.js"></script>
     <script src="js/boss/bossOrbMechanics.class.js"></script>
     <script src="js/boss/bossCriticalZones.class.js"></script>
@@ -681,6 +691,7 @@
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>
     <script src="js/engine/audioCatalog.class.js"></script>
+    <script src="js/engine/webAudioDeck.class.js"></script>
     <script src="js/engine/audioManager.class.js"></script>
     <script src="js/engine/hapticManager.class.js"></script>
     <script src="js/engine/creatureCollisionMatrix.class.js"></script>
@@ -691,6 +702,7 @@
     <script src="js/engine/corpseLevelingSystem.class.js"></script>
     <script src="js/engine/combatManager.class.js"></script>
     <script src="js/engine/viewportManager.class.js"></script>
+    <script src="js/engine/assetStageLoader.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/template.js"></script>
     <script src="js/appFunctions/data.js"></script>

@@ -2,16 +2,21 @@
  * Handles Boss devouring all colliding creatures/corpses (0 regen), deadlier Boss Bubble hits, and Sharky attacks on Boss.
  */
 class BossPredatorCombat {
-  preyImg = null; eatTimerSec = 0; eatDurationSec = 0.90;
+  preyImg = null; eatTimerSec = 0; eatDurationSec = 1.40; devourMotion = new BossDevourMotion(); sonarHunt = new BossSonarHunt();
   /**
-   * Advances the Boss jaw-bite meal timer and clears the prey sprite when finished.
+   * Advances the Boss jaw-bite meal timer, 4-phase devour motion, and clears prey sprite when finished.
    * @param {number} dtSec - Fixed simulation step in seconds.
+   * @param {FinalBoss|null} [boss=null] - Active FinalBoss instance.
+   * @param {GameEngine|null} [engine=null] - Active GameEngine reference.
    * @returns {void}
    */
-  updateMeal(dtSec) {
-    if (this.eatTimerSec <= 0) { return; }
-    this.eatTimerSec = Math.max(0, this.eatTimerSec - dtSec);
-    if (this.eatTimerSec === 0) { this.preyImg = null; }
+  updateMeal(dtSec, boss = null, engine = null) {
+    if (this.eatTimerSec > 0) {
+      this.eatTimerSec = Math.max(0, this.eatTimerSec - dtSec);
+      if (this.eatTimerSec === 0) { this.preyImg = null; }
+    }
+    if (this.devourMotion) { this.devourMotion.update(dtSec, boss, this, engine); }
+    if (this.sonarHunt) { this.sonarHunt.stepSonarWaves(dtSec); }
   }
   /**
    * Emits world-space crimson underwater blood clouds through Sharky's settings-gated EatMouthRenderer.
@@ -52,57 +57,35 @@ class BossPredatorCombat {
     if (engine && engine.bossHud) { engine.bossHud.clearStatus("poison"); }
   }
   /**
-   * Kills and immediately devours every regular creature and floating corpse touching the Boss (0 regen).
+   * Fires targeted predator orbs at live creatures in front of the mouth and devours only dead corpses there (0 regen).
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {GameEngine|null} engine - Active GameEngine instance.
    * @param {boolean} isIntroCutscene - True during Introduction Cutscene proximity sweeps.
-   * @returns {number} Count of devoured prey entities on this tick.
+   * @returns {number} Count of dead corpse prey entities devoured on this tick.
    */
   devourAllCollidingPrey(boss, engine, isIntroCutscene) {
     if (!boss || !boss.active || boss.hp <= 0 || !engine) { return 0; }
-    const bc = boss.getCollisionCenter(); let rad = boss.getActiveCollisionRadius();
-    if (isIntroCutscene && rad < 539) { rad = 539; }
-    let eaten = this.devourLiveEnemies(boss, bc, rad, engine);
-    eaten += this.devourFloatingCorpses(boss, bc, rad, engine);
-    return eaten;
-  }
-  /**
-   * Removes live enemies touching the Boss radius directly without leaving an edible corpse.
-   * @param {FinalBoss} boss - Active FinalBoss instance.
-   * @param {{cx: number, cy: number}} bc - Boss collision center.
-   * @param {number} rad - Effective predator collision radius.
-   * @param {GameEngine} engine - Active GameEngine instance.
-   * @returns {number} Count of live enemies devoured.
-   */
-  devourLiveEnemies(boss, bc, rad, engine) {
-    const list = engine.world.spawner.getAllEnemies();
-    let count = 0;
-    for (let i = list.length - 1; i >= 0; i--) {
-      const e = list[i]; const ec = e.getCollisionCenter();
-      if (Math.hypot(ec.cx - bc.cx, ec.cy - bc.cy) <= rad + (e.collisionRadius || 48)) {
-        engine.world.spawner.removeEnemy(e);
-        this.triggerBossDevourFeedback(boss, e.img, ec.cx, ec.cy, engine);
-        count += 1;
-      }
+    if (this.sonarHunt) {
+      this.sonarHunt.stepBubbleArmorVsEnemies(boss, engine);
+      this.sonarHunt.stepPredatorOrbHunt(boss, engine, isIntroCutscene);
+      this.sonarHunt.guideOrbCorpsesToJaw(boss, engine, 1 / 60);
     }
-    return count;
+    return this.devourFloatingCorpses(boss, engine);
   }
   /**
-   * Swallows floating defeated corpses touching the Boss radius without leaving leftovers.
+   * Swallows floating defeated corpses located strictly in front of the Boss mouth without leaving leftovers.
    * @param {FinalBoss} boss - Active FinalBoss instance.
-   * @param {{cx: number, cy: number}} bc - Boss collision center.
-   * @param {number} rad - Effective predator collision radius.
    * @param {GameEngine} engine - Active GameEngine instance.
    * @returns {number} Count of corpses devoured.
    */
-  devourFloatingCorpses(boss, bc, rad, engine) {
+  devourFloatingCorpses(boss, engine) {
     const list = engine.combatManager.corpses;
     let count = 0;
     for (let i = list.length - 1; i >= 0; i--) {
       const c = list[i]; const cc = c.getCenter();
-      if (!c.collected && Math.hypot(cc.cx - bc.cx, cc.cy - bc.cy) <= rad + 52) {
+      if (!c.collected && BossSonarHunt.isInFrontOfMouth(boss, cc.cx, cc.cy, -45, 135, 110)) {
         c.collected = true; list.splice(i, 1);
-        this.triggerBossDevourFeedback(boss, c.preyImage || c.img, cc.cx, cc.cy, engine);
+        this.triggerBossDevourFeedback(boss, c.img || c.preyImage, cc.cx, cc.cy, engine);
         count += 1;
       }
     }
@@ -123,10 +106,10 @@ class BossPredatorCombat {
     if (boss.armor > 0 && boss.bubbleVisible) {
       boss.triggerBubbleImpactPulse(); engine.world.particleSystem.spawnBarrierBurst(vx, vy, -1);
     }
-    const em = engine.world.character && engine.world.character.eatMouthRenderer;
-    if (em && em.isBloodEnabled()) { em.triggerMouthBlood(boss, 8, 1.15); }
+    if (this.devourMotion) { this.devourMotion.start(); }
+    if (this.sonarHunt) { this.sonarHunt.markPreyDevoured(); }
     if (engine.audioManager) { engine.audioManager.playSynthTone("enemyDeath"); }
-    BossMosasaurusStages.playBossSfx(boss, engine, "mosaBite", "eat");
+    BossMosasaurusStages.playBossSfx(boss, engine, "mosaDevour", "eat");
   }
   /**
    * Draws the devoured creature shrinking inside the Orca Boss open jaws during the bite window.
@@ -134,7 +117,7 @@ class BossPredatorCombat {
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @returns {void}
    */
-  drawMouthPrey(ctx, boss) { BossCriticalZones.drawSlowMouthPrey(ctx, boss, this); }
+  drawMouthPrey(ctx, boss) { if (this.devourMotion) { this.devourMotion.draw(ctx, boss, this); } }
   /**
    * Resolves Sharky vs Boss via CreatureCollisionMatrix, branching into deadlier Bubble vs normal body impact.
    * @param {Character} char - Playable Sharky instance.
@@ -318,7 +301,7 @@ class BossPredatorCombat {
   spawnBossCorpseOnDeath(boss, char, engine) {
     if (!boss || !boss.active) { return null; }
     this.emitBossWoundBlood(boss, engine, 16, 1.45);
-    boss.active = false; boss.bubbleVisible = false; this.preyImg = null; this.eatTimerSec = 0;
+    boss.active = false; boss.bubbleVisible = false; this.preyImg = null; this.eatTimerSec = 0; if (this.devourMotion) { this.devourMotion.reset(); }
     if (char && engine && engine.bossHud && engine.bossHud.active) { char.addScore(engine.bossHud.getCurrentBonus()); }
     if (engine && engine.bossHud) { engine.bossHud.deactivate(); }
     if (!engine || !engine.combatManager) { return null; }

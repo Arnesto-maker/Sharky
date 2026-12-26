@@ -3,6 +3,7 @@
  */
 class DrawableObject {
   static bakedCache = {};
+  static assetRegistry = {};
   static viewportWidth = 2048;
   x = 0;
   y = 0;
@@ -42,6 +43,16 @@ class DrawableObject {
   }
 
   /**
+   * Registers an image element under its relative asset path for staged pre-start boot loading.
+   * @param {string} path - Relative image asset path.
+   * @param {HTMLImageElement} img - Image element to track.
+   * @returns {void}
+   */
+  static registerAssetImage(path, img) {
+    if (path && img) { DrawableObject.assetRegistry[path] = img; }
+  }
+
+  /**
    * Loads a single image and tags its source path for shared pre-scaled baking.
    * @param {string} path - Image asset path.
    * @returns {void}
@@ -49,6 +60,7 @@ class DrawableObject {
   loadImage(path) {
     this.img.src = path;
     this.img.assetKey = path;
+    DrawableObject.registerAssetImage(path, this.img);
   }
 
   /**
@@ -63,6 +75,7 @@ class DrawableObject {
       img.src = path;
       img.assetKey = path;
       this.imageCache[path] = img;
+      DrawableObject.registerAssetImage(path, img);
     }
   }
 

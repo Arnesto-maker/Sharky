@@ -2,7 +2,7 @@
  * Resolves anatomical Head (2x Crit + DoT) and Tail (1.5x melee) zones plus slow Sharky-style Boss mouth chewing.
  */
 class BossCriticalZones {
-  static EAT_DURATION_SEC = 0.90;
+  static EAT_DURATION_SEC = 1.40;
 
   /**
    * Maps a world impact coordinate into anatomical Boss hit zone ("head", "tail", or "body").
@@ -70,41 +70,24 @@ class BossCriticalZones {
   }
 
   /**
-   * Computes deterministic two-pulse Sharky-style chewing pose for prey inside Boss jaws.
+   * Computes deterministic 4-phase devour pose delegating to BossDevourMotion.
    * @param {number} p - Normalized eat progress in [0, 1].
-   * @returns {{dx: number, scale: number, squashY: number, rot: number, alpha: number}} Prey transform state.
+   * @returns {{dx: number, scaleX: number, scaleY: number, rot: number, alpha: number}} Prey transform state.
    */
   static computeChewPose(p) {
-    if (p < 0.18) { return { dx: -26, scale: 1.0, squashY: 1.0, rot: 0.08, alpha: 0.98 }; }
-    if (p < 0.82) {
-      const t = (p - 0.18) / 0.64;
-      const chew = Math.sin(t * Math.PI * 4);
-      return { dx: -16 + t * 34, scale: 0.94 - t * 0.24, squashY: 0.82 + chew * 0.18, rot: chew * 0.22, alpha: 1.0 };
-    }
-    const g = (p - 0.82) / 0.18;
-    return { dx: 20, scale: 0.70 * (1 - g * 0.6), squashY: 0.72 * (1 - g * 0.6), rot: 0.12, alpha: Math.max(0, 1 - g) };
+    if (typeof BossDevourMotion === "function") { return BossDevourMotion.computeRefPose(p); }
+    return { dx: 0, scaleX: 1, scaleY: 1, rot: 0, alpha: 1 };
   }
 
   /**
-   * Draws devoured prey slowly chewing behind a clipped jaw lip matching Sharky's EatMouthRenderer feel.
+   * Draws devoured prey via BossDevourMotion behind the clipped Boss jaw lip.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {BossPredatorCombat} combat - Owning combat controller carrying preyImg and eatTimerSec.
    * @returns {void}
    */
   static drawSlowMouthPrey(ctx, boss, combat) {
-    if (!combat || combat.eatTimerSec <= 0 || !combat.preyImg || !combat.preyImg.complete || combat.preyImg.naturalWidth <= 0) { return; }
-    const dur = Math.max(0.01, combat.eatDurationSec || BossCriticalZones.EAT_DURATION_SEC);
-    const p = Math.max(0, Math.min(1, 1 - combat.eatTimerSec / dur));
-    const m = boss.getMouthPosition(); const pose = BossCriticalZones.computeChewPose(p);
-    let baseSize = 116; if (boss.width >= 760) { baseSize = 104; }
-    ctx.save();
-    BossCriticalZones.clipJawCavity(ctx, m, baseSize);
-    ctx.globalAlpha = pose.alpha;
-    ctx.translate(m.x - m.dirX * pose.dx, m.y);
-    ctx.rotate(pose.rot * m.dirX);
-    ctx.drawImage(combat.preyImg, -baseSize * pose.scale * 0.5, -baseSize * pose.squashY * 0.5, baseSize * pose.scale, baseSize * pose.squashY);
-    ctx.restore();
+    if (combat && combat.devourMotion) { combat.devourMotion.draw(ctx, boss, combat); }
   }
 
   /**

@@ -70,6 +70,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     this.cutsceneCamX = this.arenaCamX; this.prevCutsceneCamX = this.arenaCamX;
     char.cameraX = this.arenaCamX; char.prevCameraX = this.arenaCamX;
     this.boss.active = false; this.boss.bubbleVisible = false;
+    if (this.boss.predatorCombat && this.boss.predatorCombat.sonarHunt) { this.boss.predatorCombat.sonarHunt.resetCutsceneHunt(); }
   }
   /**
    * Toggles the stage cutscene--active CSS class (hides all Desktop HUD; keeps only Mobile Pause icon).
@@ -178,7 +179,9 @@ class BossIntroCutscene extends BaseOverlayPopup {
   stepCutsceneCreatures(dtSec) {
     const w = this.engine.world;
     this.boss.stepBubblePulse(dtSec); this.boss.eatAnimSec = Math.max(0, this.boss.eatAnimSec - dtSec);
-    if (this.boss.predatorCombat) { this.boss.predatorCombat.updateMeal(dtSec); }
+    if (this.boss.predatorCombat) { this.boss.predatorCombat.updateMeal(dtSec, this.boss, this.engine); }
+    if (this.boss.predatorCombat && this.boss.predatorCombat.sonarHunt) { this.boss.predatorCombat.sonarHunt.stepCutsceneSonarAndPrey(this.boss, this.engine, this.elapsedSec, dtSec); }
+    if (this.boss.attackPhases) { this.boss.attackPhases.stepProjectiles(null, this.boss, dtSec, this.engine); }
     w.spawner.updateEnemies(w.flowField, w.barriers, dtSec, this.engine.isMotionReduced());
     this.engine.creatureStatus.stepAll(w.spawner.getAllEnemies(), dtSec, w.barriers, this.engine.simTimeMs, this.cutsceneCamX);
     this.engine.combatManager.corpseSystem.stepCutsceneCorpses(dtSec);
@@ -308,7 +311,8 @@ class BossIntroCutscene extends BaseOverlayPopup {
     if (char.stealth) { char.stealth.update(dtSec, this.engine.world, this.engine.bossHud); }
     this.activateBossHudOnce();
     this.boss.active = true; this.boss.bubbleVisible = true; this.boss.bubbleScale = 1;
-    this.boss.setCutscenePose(this.computePhase4BossX(t), 140, "attack", Math.floor((t - 6.8) * 14) % 6, 0, false);
+    let mode = "attack"; if (this.boss.predatorCombat && this.boss.predatorCombat.eatTimerSec > 0) { mode = BossDevourMotion.resolveJawMode(this.boss); }
+    this.boss.setCutscenePose(this.computePhase4BossX(t), 140, mode, Math.floor((t - 6.8) * 14) % 6, 0, false);
     if (!this.engine.world.barriers[2].isHalfDestroyed) { this.destruction.checkArmoredBossVsBarriers(this.boss, this.engine.world.barriers, this.engine); }
   }
   /**
@@ -383,6 +387,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     const reduced = this.engine.isMotionReduced();
     this.frame5Scenery.drawBackLayer(ctx, camX, simSec, reduced, this.isPlaying);
     this.destruction.drawDebris(ctx);
+    if (this.boss && this.boss.predatorCombat && this.boss.predatorCombat.sonarHunt) { this.boss.predatorCombat.sonarHunt.drawSonarWaves(ctx, this.engine.world.spawner.getAllEnemies()); }
     if (this.boss && this.boss.attackPhases) { this.boss.attackPhases.drawProjectiles(ctx, alpha, camX); }
     if (this.boss && this.boss.active) {
       this.boss.drawInterpolated(ctx, alpha);

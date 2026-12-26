@@ -13,7 +13,7 @@ class BossOrbMechanics {
    * @returns {boolean} True while actively homing toward Sharky.
    */
   static stepHoming(proj, sharky, dtSec) {
-    if (!proj || !proj.active || proj.stage !== "flying" || !sharky || sharky.isDead) { return false; }
+    if (!proj || !proj.active || proj.stage !== "flying" || proj.isPreyHuntOrb || !sharky || sharky.isDead) { return false; }
     if (sharky.stealth && sharky.stealth.isTargetGone()) { return false; }
     const px = proj.x + proj.width * 0.5; const py = proj.y + proj.height * 0.5;
     const sc = sharky.getCollisionCenter();
@@ -100,7 +100,7 @@ class BossOrbMechanics {
    * @param {FinalBoss} boss - Charging FinalBoss instance.
    * @param {number} progress - Normalized charge progress in [0, 1].
    * @param {number} clockSec - Monotonic animation clock in seconds.
-   * @param {boolean} isEnraged - True during Haki Phase 3 (< 40% HP).
+   * @param {boolean} isEnraged - True during Rage Phase 3 (< 40% HP).
    * @returns {void}
    */
   static drawChargeGlow(ctx, boss, progress, clockSec, isEnraged) {

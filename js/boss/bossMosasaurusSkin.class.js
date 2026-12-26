@@ -9,7 +9,7 @@ class BossMosasaurusSkin {
   orcaBubble = null;
 
   /**
-   * Preloads Mosasaurus animation sprites, wound/Haki stages, and proportional bounds when active.
+   * Preloads Mosasaurus animation sprites, wound/Rage stages, and proportional bounds when active.
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
@@ -135,7 +135,7 @@ class BossMosasaurusSkin {
   /**
    * Resolves the ordered Mosasaurus sprite paths for the active HP stage and animation mode.
    * @param {string} mode - Animation mode key ("introduce", "floating", "attack", "hurt", or "dead").
-   * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance for wound and Haki stage resolution.
+   * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance for wound and Rage stage resolution.
    * @returns {Array<string>|null} Active sprite path array or null when inactive.
    */
   resolveFrames(mode, boss = null) {
@@ -146,7 +146,7 @@ class BossMosasaurusSkin {
   }
 
   /**
-   * Resolves Mosasaurus Haki, Stage-3 wounded, or pristine death sprites for EdibleCorpse.
+   * Resolves Mosasaurus Rage, Stage-3 wounded, or pristine death sprites for EdibleCorpse.
    * @param {FinalBoss|null} boss - Defeated FinalBoss instance.
    * @returns {Array<string>} Ordered 6-frame death sprite list.
    */

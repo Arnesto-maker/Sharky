@@ -1,5 +1,5 @@
 /**
- * Manages Mosasaurus Stage 1-3 wound sprites, Haki Evolution 1 (< 40% HP), stealth emblems, and species SFX routing.
+ * Manages Mosasaurus Stage 1-3 wound sprites, Rage Evolution 1 (< 40% HP), stealth emblems, and species SFX routing.
  */
 class BossMosasaurusStages {
   woundedCatalogs = {};
@@ -8,7 +8,7 @@ class BossMosasaurusStages {
   goneEmblem = "assets/hud/icons/menu/mosasaurus-emblem-gone.png";
 
   /**
-   * Registers and preloads all three Mosasaurus wound stages and Haki Evolution 1 into imageCache.
+   * Registers and preloads all three Mosasaurus wound stages and Rage Evolution 1 into imageCache.
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
@@ -60,7 +60,7 @@ class BossMosasaurusStages {
   }
 
   /**
-   * Registers and preloads the Mosasaurus One Piece Haki Evolution 1 (< 40% HP) sprite family.
+   * Registers and preloads the Mosasaurus Rage Evolution 1 (< 40% HP) sprite family.
    * @param {FinalBoss} boss - Owning FinalBoss instance.
    * @returns {void}
    */
@@ -70,7 +70,7 @@ class BossMosasaurusStages {
   }
 
   /**
-   * Resolves Haki Evolution 1, Blood-VFX-gated Stage 1-3 wound sprites, or pristine Mosasaurus frames.
+   * Resolves Rage Evolution 1, Blood-VFX-gated Stage 1-3 wound sprites, or pristine Mosasaurus frames.
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {string} mode - Animation mode ("introduce", "floating", "attack", "hurt", or "dead").
    * @param {Object} pristine - Pristine Mosasaurus sprite catalog.
@@ -89,7 +89,7 @@ class BossMosasaurusStages {
   }
 
   /**
-   * Resolves Mosasaurus Haki, Stage-3 wounded, or pristine death sprites for EdibleCorpse.
+   * Resolves Mosasaurus Rage, Stage-3 wounded, or pristine death sprites for EdibleCorpse.
    * @param {FinalBoss|null} boss - Defeated FinalBoss instance.
    * @param {Array<string>} pristineDead - Pristine Mosasaurus 6-frame death sprite list.
    * @returns {Array<string>} Ordered 6-frame death sprite list.

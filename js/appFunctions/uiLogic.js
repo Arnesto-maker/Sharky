@@ -383,7 +383,7 @@ const handleCutsceneKeyDom = (event) => {
  */
 const autoPauseOnFocusLossDom = () => {
   const eng = typeof window !== "undefined" && window.gameEngine;
-  if (!eng || eng.isPaused) { return; }
+  if (!eng || eng.isPaused || !eng.isRunning) { return; }
   if (eng.bossCutscene && eng.bossCutscene.isPlaying) { eng.bossCutscene.handleTabOrPauseInput(); return; }
   if (eng.pausePopup && !eng.pausePopup.isOpen) { eng.pausePopup.openPopup(); }
 };

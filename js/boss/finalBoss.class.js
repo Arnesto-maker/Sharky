@@ -133,7 +133,7 @@ class FinalBoss extends Enemy {
    * @returns {void}
    */
   onPreyDevoured() {
-    this.eatAnimSec = 0.52; this.animTimerSec = 0;
+    this.eatAnimSec = BossDevourMotion.OPEN_JAW_SEC; this.animTimerSec = 0;
   }
   /**
    * Returns the world-space center and collision radius matching the 1.5x Boss Bubble Armor sphere.
@@ -233,7 +233,7 @@ class FinalBoss extends Enemy {
     if (!this.active) { return; }
     this.saveRenderSnapshot(); this.stepBubblePulse(dtSec);
     this.eatAnimSec = Math.max(0, this.eatAnimSec - dtSec);
-    if (this.predatorCombat) { this.predatorCombat.updateMeal(dtSec); }
+    if (this.predatorCombat) { this.predatorCombat.updateMeal(dtSec, this, engine); }
     if (this.hp <= 0) { if (this.predatorCombat) { this.predatorCombat.spawnBossCorpseOnDeath(this, sharky, engine); } return; }
     this.stepActiveBossTick(dtSec, sharky, barriers, destruction, engine);
   }
@@ -323,7 +323,7 @@ class FinalBoss extends Enemy {
     }
     let list = this.getFramesForMode(this.animMode);
     if (this.hurtTimerSec > 0) { list = this.getFramesForMode("hurt"); }
-    else if (this.eatAnimSec > 0) { list = this.getFramesForMode("attack"); }
+    else if (this.eatAnimSec > 0 || (this.predatorCombat && this.predatorCombat.eatTimerSec > 0)) { list = this.getFramesForMode(BossDevourMotion.resolveJawMode(this)); }
     if (list.length === 0) { return; }
     this.frameIdx = Math.floor(this.animTimerSec * 12) % list.length;
     this.img = this.imageCache[list[this.frameIdx]];

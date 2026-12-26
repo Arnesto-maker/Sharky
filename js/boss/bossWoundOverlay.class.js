@@ -47,7 +47,7 @@ class BossWoundOverlay {
   }
 
   /**
-   * Registers and preloads the Boss Evolution 1 (One Piece Haki + fangs) sprite family.
+   * Registers and preloads the Boss Evolution 1 (Rage Mode + fangs) sprite family.
    * @param {FinalBoss} boss - Owning FinalBoss instance providing loadSpriteRange and loadImages.
    * @returns {void}
    */
@@ -95,7 +95,7 @@ class BossWoundOverlay {
   }
 
   /**
-   * Resolves Haki Evolution 1 (< 40% HP), bloody Stage 1-3 wound frames, or null for pristine sprites.
+   * Resolves Rage Evolution 1 (< 40% HP), bloody Stage 1-3 wound frames, or null for pristine sprites.
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {string} mode - Animation mode ("introduce", "floating", "attack", "hurt", or "dead").
    * @returns {Array<string>|null} Active sprite path array or null for pristine fallback.
@@ -112,7 +112,7 @@ class BossWoundOverlay {
   }
 
   /**
-   * Returns Mosasaurus, Evolution-1 Haki, Stage-3 wounded, or pristine death frames.
+   * Returns Mosasaurus, Evolution-1 Rage, Stage-3 wounded, or pristine death frames.
    * @param {Array<string>} pristineDead - Default pristine Boss death frame paths.
    * @returns {Array<string>} Ordered 6-frame death sprite list for EdibleCorpse.
    */
