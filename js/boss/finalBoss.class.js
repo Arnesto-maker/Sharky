@@ -1,5 +1,5 @@
 /**
- * Killer-whale Final Boss extending Enemy with BubbleArmorEffect shield, progressive barrier smashing, and stealth awareness.
+ * Generic Final Boss extending Enemy with BubbleArmorEffect shield, active skin adapter, progressive barrier smashing, and stealth awareness.
  */
 class FinalBoss extends Enemy {
   active = false; armor = 500; maxArmor = 500;
@@ -11,7 +11,7 @@ class FinalBoss extends Enemy {
   IMAGES_SWIM = []; FRAMES_INTRO = []; FRAMES_FLOAT = [];
   FRAMES_ATTACK = []; FRAMES_HURT = []; FRAMES_DEAD = [];
   /**
-   * Initializes the Orca Final Boss dimensions, combat stats, hitbox offsets, and sprite catalogs.
+   * Initializes the Final Boss dimensions, combat stats, hitbox offsets, and sprite catalogs.
    * @param {HTMLCanvasElement|Object} canvas - Design dimension object.
    * @param {Object} [config={}] - Optional world and spawn configuration.
    */
@@ -25,7 +25,7 @@ class FinalBoss extends Enemy {
     this.contractReady = Boolean(canvas && this.predatorCombat && this.attackPhases);
   }
   /**
-   * Configures calibrated Orca hitbox offsets, BubbleArmorEffect shield, and native boss sprites.
+   * Configures calibrated Final Boss hitbox offsets, BubbleArmorEffect shield, default sprites, and active skin overlay.
    * @returns {void}
    */
   configureBossOffsetsAndSprites() {
@@ -40,7 +40,7 @@ class FinalBoss extends Enemy {
     this.IMAGES_SWIM = this.FRAMES_FLOAT; this.preloadBossCache(); this.woundOverlay = new BossWoundOverlay(this); this.attackPhases = new BossAttackPhases();
   }
   /**
-   * Returns the six original Orca death sprites for the Boss EdibleCorpse phase.
+   * Returns the six Final Boss death sprites (resolved via active skin/overlay) for the EdibleCorpse phase.
    * @returns {Array<string>} Ordered list of Boss death sprite paths.
    */
   getDeathSpritePaths() {
@@ -48,7 +48,7 @@ class FinalBoss extends Enemy {
     return this.FRAMES_DEAD;
   }
   /**
-   * Preloads all Orca animation frames into the inherited imageCache.
+   * Preloads all default Final Boss animation frames into the inherited imageCache.
    * @returns {void}
    */
   preloadBossCache() {
@@ -72,7 +72,7 @@ class FinalBoss extends Enemy {
     if (mode === "dead") { return this.FRAMES_DEAD; } return this.FRAMES_FLOAT;
   }
   /**
-   * Positions and poses the Orca Boss deterministically during a cutscene keyframe.
+   * Positions and poses the Final Boss deterministically during a cutscene keyframe.
    * @param {number} x - World X coordinate.
    * @param {number} y - World Y coordinate.
    * @param {string} mode - Active animation mode key.
@@ -117,7 +117,7 @@ class FinalBoss extends Enemy {
     return this.collisionRadius;
   }
   /**
-   * Returns the Orca Boss mouth anchor and horizontal facing sign for eating and blood VFX.
+   * Returns the Final Boss mouth anchor and horizontal facing sign for eating and blood VFX.
    * @returns {{x: number, y: number, dirX: number}} Mouth world position and facing direction.
    */
   getMouthPosition() {
@@ -308,7 +308,7 @@ class FinalBoss extends Enemy {
     this.x += this.patrolDirX * 245 * dtSec; this.y += Math.sin(this.cycleTime * 1.9) * 65 * dtSec;
   }
   /**
-   * Cycles the active Orca sprite loop (or hurt/dead overrides) at deterministic FPS.
+   * Cycles the active Final Boss sprite loop (or hurt/dead overrides) at deterministic FPS.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
@@ -327,7 +327,7 @@ class FinalBoss extends Enemy {
     this.img = this.imageCache[list[this.frameIdx]];
   }
   /**
-   * Renders the Orca Boss (with optional upward pitch tilt) and its animated BubbleArmorEffect sphere.
+   * Renders the Final Boss (with optional upward pitch tilt) and its animated BubbleArmorEffect sphere.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
@@ -357,7 +357,7 @@ class FinalBoss extends Enemy {
     if (this.bubbleVisible && (this.armor > 0 || (this.bubbleEffect && this.bubbleEffect.state === "pop"))) { this.drawBossBubbleSphere(ctx); }
   }
   /**
-   * Draws the Orca sprite tilted cleanly nose-up around its body center during the Frame 5 jump.
+   * Draws the Final Boss sprite tilted cleanly nose-up around its body center during the Frame 5 jump.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
