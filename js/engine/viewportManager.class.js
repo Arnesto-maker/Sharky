@@ -40,10 +40,8 @@ class ViewportManager {
    * @returns {{width: number, height: number}} Current CSS viewport dimensions in pixels.
    */
   readWindowMetrics() {
-    if (typeof getViewportMetricsDom === "function") {
-      const m = getViewportMetricsDom();
-      if (m && m.width > 0 && m.height > 0) { return m; }
-    }
+    const m = getViewportMetricsDom();
+    if (m && m.width > 0 && m.height > 0) { return m; }
     return { width: 1280, height: 800 };
   }
 
@@ -87,7 +85,7 @@ class ViewportManager {
     this.viewportHeight = ViewportManager.BASE_HEIGHT;
     this.designCanvas.width = logicalW;
     this.designCanvas.height = ViewportManager.BASE_HEIGHT;
-    if (typeof DrawableObject === "function") { DrawableObject.viewportWidth = logicalW; }
+    DrawableObject.viewportWidth = logicalW;
     this.applyCanvasDimensions(logicalW, fit.cssWidth, fit.cssHeight);
     return { width: logicalW, height: ViewportManager.BASE_HEIGHT, cssWidth: fit.cssWidth, cssHeight: fit.cssHeight };
   }

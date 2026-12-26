@@ -218,13 +218,23 @@ class EatMouthRenderer {
   }
 
   /**
+   * Central &&-gate verifying canvas context, actor, active bite, and prey sprite before draw.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {Character} char - Playable Sharky instance.
+   * @returns {boolean} True when in-mouth prey rendering may execute.
+   */
+  canDrawMouthBite(ctx, char) {
+    return Boolean(ctx && char && this.active && this.preyImage);
+  }
+
+  /**
    * Renders only Layer 2 clipped chewing prey and Layer 3 upper-jaw teeth overlay inside Sharky's mouth.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Character} char - Playable Sharky instance.
    * @returns {boolean} True when an active in-mouth bite rendered.
    */
   drawMouthPrey(ctx, char) {
-    if (!this.active || !this.preyImage) { return false; }
+    if (!this.canDrawMouthBite(ctx, char)) { return false; }
     this.drawChewComposite(ctx, char);
     return true;
   }

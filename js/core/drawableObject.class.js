@@ -89,6 +89,14 @@ class DrawableObject {
   }
 
   /**
+   * Checks once whether OffscreenCanvas 1:1 sprite pre-baking is supported in this environment.
+   * @returns {boolean} True when OffscreenCanvas constructor is available.
+   */
+  static hasOffscreenCanvas() {
+    return typeof OffscreenCanvas === "function";
+  }
+
+  /**
    * Pre-bakes a single loaded image into bakedCache at exact 1:1 target size (crop 0-1).
    * @param {string} path - Registered relative image path.
    * @param {number} destW - Target pixel width on canvas.
@@ -96,7 +104,7 @@ class DrawableObject {
    * @returns {void}
    */
   static prebakePath(path, destW, destH) {
-    if (typeof OffscreenCanvas !== "function" || !path || destW <= 0 || destH <= 0) { return; }
+    if (!DrawableObject.hasOffscreenCanvas() || !path || destW <= 0 || destH <= 0) { return; }
     const img = DrawableObject.assetRegistry[path];
     if (!img || !img.complete || img.naturalWidth <= 0) { return; }
     const w = Math.round(destW); const h = Math.round(destH);
@@ -231,7 +239,7 @@ class DrawableObject {
    * @returns {OffscreenCanvas|HTMLImageElement} Ready 1:1 renderable surface.
    */
   getOrBakeSurface(destW, destH) {
-    if (typeof OffscreenCanvas !== "function" || destW <= 0 || destH <= 0) {
+    if (!DrawableObject.hasOffscreenCanvas() || destW <= 0 || destH <= 0) {
       return this.img;
     }
     const id = this.img.assetKey || this.img.src || "raw";
@@ -266,7 +274,7 @@ class DrawableObject {
    */
   draw(ctx) {
     if (!this.isImageLoaded()) { return; }
-    if (typeof OffscreenCanvas !== "function") {
+    if (!DrawableObject.hasOffscreenCanvas()) {
       ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
       return;
     }

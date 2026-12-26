@@ -18,6 +18,7 @@ class AudioManager {
    */
   constructor() {
     this.boundIgnoreError = this.ignorePlayError.bind(this);
+    this.hasAudioApi = typeof Audio === "function";
     if (typeof WebAudioDeck === "function") { this.webDeck = new WebAudioDeck(); }
     this.preloadAll();
   }
@@ -50,8 +51,7 @@ class AudioManager {
    * @returns {number} Effective SFX gain in [0, 1].
    */
   getEffectiveSfxVolume() {
-    if (typeof getSfxVolumeRatio === "function") { return getSfxVolumeRatio(); }
-    return this.defaultSfxVolume;
+    return getSfxVolumeRatio();
   }
 
   /**
@@ -59,8 +59,7 @@ class AudioManager {
    * @returns {number} Effective Music gain in [0, 1].
    */
   getEffectiveMusicVolume() {
-    if (typeof getMusicVolumeRatio === "function") { return getMusicVolumeRatio(); }
-    return this.defaultMusicVolume;
+    return getMusicVolumeRatio();
   }
 
   /**
@@ -109,7 +108,7 @@ class AudioManager {
    * @returns {HTMLAudioElement|null} Configured looping music element or null.
    */
   createMusicAudio(path) {
-    if (!path || typeof Audio !== "function") { return null; }
+    if (!path || !this.hasAudioApi) { return null; }
     const audio = new Audio(path); audio.preload = "auto"; audio.loop = true; audio.volume = this.getEffectiveMusicVolume();
     return audio;
   }
@@ -167,7 +166,7 @@ class AudioManager {
     if (this.bossMusicActive === next) { return; }
     this.bossMusicActive = next;
     if (this.isWebDeckActive()) { this.webDeck.switchMusic(this.resolveActiveMusicPath(), this.musicUnlocked && this.getEffectiveMusicVolume() > 0); return; }
-    if (this.musicTrack && typeof this.musicTrack.pause === "function") { this.musicTrack.pause(); }
+    if (this.musicTrack && this.musicTrack.pause) { this.musicTrack.pause(); }
     this.musicTrack = null; this.ensureMusicTrack();
     if (this.musicTrack) { this.musicTrack.currentTime = 0; }
     this.syncMusicVolume();
@@ -196,7 +195,7 @@ class AudioManager {
    */
   playAudioSafely(audio) {
     const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === "function") { playPromise.catch(this.boundIgnoreError); }
+    if (playPromise && playPromise.catch) { playPromise.catch(this.boundIgnoreError); }
   }
 
   /**
@@ -312,7 +311,7 @@ class AudioManager {
     }
     const track = this.ensureMusicTrack(); if (!track) { return; }
     track.volume = vol;
-    if (vol <= 0) { if (typeof track.pause === "function") { track.pause(); } return; }
+    if (vol <= 0) { if (track.pause) { track.pause(); } return; }
     if (this.musicUnlocked && track.paused !== false) { this.playAudioSafely(track); }
   }
 
@@ -336,8 +335,8 @@ class AudioManager {
       if (vol > 0 && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath()); }
       return;
     }
-    if (this.audioCtx && this.audioCtx.state === "suspended" && typeof this.audioCtx.resume === "function") {
-      const p = this.audioCtx.resume(); if (p && typeof p.catch === "function") { p.catch(this.boundIgnoreError); }
+    if (this.audioCtx && this.audioCtx.state === "suspended" && this.audioCtx.resume) {
+      const p = this.audioCtx.resume(); if (p && p.catch) { p.catch(this.boundIgnoreError); }
     }
     const track = this.ensureMusicTrack(); if (!track) { return; }
     track.volume = vol; if (vol > 0 && track.paused !== false) { this.playAudioSafely(track); }
@@ -363,7 +362,7 @@ class AudioManager {
   playSynthTone(kind) {
     const vol = this.getEffectiveSfxVolume();
     if (vol <= 0) { return false; }
-    if (this.soundPaths[kind] && (this.isWebDeckActive() || typeof Audio === "function")) {
+    if (this.soundPaths[kind] && (this.isWebDeckActive() || this.hasAudioApi)) {
       this.playSfx(kind);
       return true;
     }

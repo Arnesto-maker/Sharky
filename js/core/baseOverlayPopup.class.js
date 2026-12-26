@@ -22,9 +22,7 @@ class BaseOverlayPopup {
    * @returns {void}
    */
   showOverlay() {
-    if (this.overlayId && typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom(this.overlayId, true);
-    }
+    if (this.overlayId) { setElementVisibilityDom(this.overlayId, true); }
   }
 
   /**
@@ -32,9 +30,7 @@ class BaseOverlayPopup {
    * @returns {void}
    */
   hideOverlay() {
-    if (this.overlayId && typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom(this.overlayId, false);
-    }
+    if (this.overlayId) { setElementVisibilityDom(this.overlayId, false); }
   }
 
   /**
@@ -46,7 +42,7 @@ class BaseOverlayPopup {
     if (this.engine) {
       this.engine.setPausedState(true);
     }
-    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(true); }
+    syncMouseModeCursorDom(true);
     this.showOverlay();
   }
 
@@ -59,7 +55,7 @@ class BaseOverlayPopup {
     if (this.engine) {
       this.engine.setPausedState(false);
     }
-    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(false); }
+    syncMouseModeCursorDom(false);
     this.hideOverlay();
   }
 }

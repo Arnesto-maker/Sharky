@@ -10,16 +10,12 @@ class GameEngine {
    * @param {AudioManager|null} [audioManager=null] - Optional pre-initialized AudioManager started before World images.
    */
   constructor(canvasElement, inputController, world, audioManager = null) {
-    this.canvasElement = canvasElement;
-    this.ctx = canvasElement.getContext("2d", { alpha: false });
+    this.canvasElement = canvasElement; this.ctx = canvasElement.getContext("2d", { alpha: false });
     this.designCanvas = { width: 2048, height: 1280 };
     this.viewportManager = new ViewportManager(canvasElement, this.designCanvas);
-    this.controller = inputController;
-    this.world = world;
-    this.initComponents(audioManager);
-    this.boundRenderLoop = this.renderLoop.bind(this);
-    this.initLoopState();
-    this.assetLoader = new AssetStageLoader(this);
+    this.controller = inputController; this.world = world;
+    this.initComponents(audioManager); this.boundRenderLoop = this.renderLoop.bind(this);
+    this.initLoopState(); this.assetLoader = new AssetStageLoader(this);
     this.assetLoader.startPreloadGate();
   }
 
@@ -91,12 +87,20 @@ class GameEngine {
   }
 
   /**
+   * Central &&-gate verifying active loop state, world, and player before stepping a frame.
+   * @returns {boolean} True when renderLoop may advance simulation and draw.
+   */
+  canRunFrame() {
+    return Boolean(this.isRunning && this.world && this.world.character);
+  }
+
+  /**
    * Executes one display frame and steps fixed 1/60s simulation ticks.
    * @param {number} timestamp - Frame timestamp in milliseconds.
    * @returns {void}
    */
   renderLoop(timestamp) {
-    if (!this.isRunning || !this.world) { return; }
+    if (!this.canRunFrame()) { return; }
     this.updateDeltaSeconds(timestamp || performance.now());
     const locked = this.syncPortraitLockState();
     if (!this.isPaused && !locked) { this.advanceFixedSteps(this.world.character); }
@@ -296,9 +300,7 @@ class GameEngine {
   checkSunbeamEntry(char, cx, cy) {
     const inSunbeam = this.world.sunbeamLayer.isPointInSunbeam(cx, cy, char.cameraX);
     const isMoving = this.controller.isMoving() || char.dashTimerSec > 0;
-    if (inSunbeam && !this.wasInSunbeam && isMoving) {
-      this.triggerHapticEvent("sunbeam", 1);
-    }
+    if (inSunbeam && !this.wasInSunbeam && isMoving) { this.triggerHapticEvent("sunbeam", 1); }
     this.wasInSunbeam = inSunbeam;
   }
 
@@ -349,9 +351,7 @@ class GameEngine {
   drawVisibleBarriers(camX) {
     for (let i = 0; i < this.world.barriers.length; i++) {
       const b = this.world.barriers[i];
-      if (b.x + camX + b.width > 0 && b.x + camX < this.designCanvas.width) {
-        b.draw(this.ctx);
-      }
+      if (b.x + camX + b.width > 0 && b.x + camX < this.designCanvas.width) { b.draw(this.ctx); }
     }
   }
 
@@ -363,7 +363,7 @@ class GameEngine {
    */
   drawSharkyLayer(char, alpha) {
     if (char.stealth) { char.stealth.setRenderAlpha(alpha); }
-    if ((!char.isStunned() && !char.isPoisoned()) || typeof CustomElectroPoisonVfx !== "function") {
+    if (!char.isStunned() && !char.isPoisoned()) {
       char.drawInterpolated(this.ctx, alpha);
       return;
     }

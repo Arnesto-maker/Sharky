@@ -44,9 +44,7 @@ const setSwitchVisualDom = (btnId, enabled) => {
  */
 const focusElementDom = (elementId) => {
   const el = document.getElementById(elementId);
-  if (el && typeof el.focus === "function") {
-    el.focus({ preventScroll: true });
-  }
+  if (el && el.focus) { el.focus({ preventScroll: true }); }
 };
 
 /**
@@ -110,12 +108,8 @@ const isCameraKickAllowed = () => {
  * @returns {boolean} True when navigator.vibrate accepted the pulse.
  */
 const runDeviceVibrationDom = (durationMs) => {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return false;
-  }
-  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
-    return false;
-  }
+  if (typeof navigator === "undefined" || !navigator.vibrate) { return false; }
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { return false; }
   return Boolean(navigator.vibrate(durationMs));
 };
 
@@ -133,9 +127,9 @@ const isFullscreenActiveDom = () => {
  */
 const enterGameFullscreenDom = () => {
   const stage = document.getElementById("game-stage");
-  if (!stage || typeof stage.requestFullscreen !== "function") { return; }
+  if (!stage || !stage.requestFullscreen) { return; }
   const res = stage.requestFullscreen();
-  if (res && typeof res.catch === "function") { res.catch(() => {}); }
+  if (res && res.catch) { res.catch(() => {}); }
 };
 
 /**
@@ -143,9 +137,9 @@ const enterGameFullscreenDom = () => {
  * @returns {void}
  */
 const exitGameFullscreenDom = () => {
-  if (typeof document.exitFullscreen !== "function") { return; }
+  if (!document.exitFullscreen) { return; }
   const res = document.exitFullscreen();
-  if (res && typeof res.catch === "function") { res.catch(() => {}); }
+  if (res && res.catch) { res.catch(() => {}); }
 };
 
 /**
@@ -179,10 +173,8 @@ const unlockBackgroundMusic = () => {
  * @returns {void}
  */
 const togglePauseOverlay = () => {
-  if (typeof getActiveBossCutscene === "function") {
-    const cs = getActiveBossCutscene();
-    if (cs && cs.isPlaying) { cs.handleTabOrPauseInput(); return; }
-  }
+  const cs = getActiveBossCutscene();
+  if (cs && cs.isPlaying) { cs.handleTabOrPauseInput(); return; }
   const popup = getActivePausePopup();
   if (popup) { popup.togglePopup(); }
 };
@@ -211,9 +203,7 @@ const handlePauseBackdropClick = (event) => {
  * @returns {void}
  */
 const stopPauseCardEvent = (event) => {
-  if (event && typeof event.stopPropagation === "function") {
-    event.stopPropagation();
-  }
+  if (event && event.stopPropagation) { event.stopPropagation(); }
 };
 
 /**
@@ -222,8 +212,7 @@ const stopPauseCardEvent = (event) => {
  * @returns {void}
  */
 const trapPauseFocusDom = (event) => {
-  let order = PAUSE_FOCUS_ORDER;
-  if (typeof getActivePauseFocusOrder === "function") { order = getActivePauseFocusOrder(); }
+  const order = getActivePauseFocusOrder();
   const activeId = document.activeElement && document.activeElement.id;
   const idx = order.indexOf(activeId);
   let step = 1;
@@ -240,11 +229,11 @@ const trapPauseFocusDom = (event) => {
  * @returns {boolean} True when key is consumed and blocked from gameplay movement.
  */
 const handlePauseOverlayKey = (event) => {
-  if (typeof handleCutsceneKeyDom === "function" && handleCutsceneKeyDom(event)) { return true; }
+  if (handleCutsceneKeyDom(event)) { return true; }
   const popup = getActivePausePopup();
   if (!popup) { return false; }
   if (popup.isOpen && popup.listeningAction) { event.preventDefault(); popup.captureKeyBinding(event.code); return true; }
-  if (!popup.isOpen && typeof handleCombatModalKey === "function" && handleCombatModalKey(event)) { return true; }
+  if (!popup.isOpen && handleCombatModalKey(event)) { return true; }
   const action = popup.resolveKeyAction(event.code, isSwitchElementFocusedDom());
   if (action === "none") { return false; }
   if (action === "block" && event.code === "Tab") { trapPauseFocusDom(event); return true; }
@@ -319,9 +308,9 @@ const syncMouseModeCursorDom = (isOverlayOpen = false) => {
   const eng = window.gameEngine;
   const modalOpen = Boolean(eng && ((eng.pausePopup && eng.pausePopup.isOpen) || (eng.hubPopup && eng.hubPopup.isOpen)));
   const anyOpen = Boolean(isOverlayOpen) || modalOpen;
-  const isMouse = Boolean(typeof isMouseModeEnabled === "function" && isMouseModeEnabled());
-  const hideCursor = !anyOpen && (isFullscreenActiveDom() || (isMouse && (typeof isMouseCursorEnabled !== "function" || !isMouseCursorEnabled())));
-  const showSharky = isMouse && !hideCursor && typeof isMouseCursorEnabled === "function" && isMouseCursorEnabled();
+  const isMouse = Boolean(isMouseModeEnabled());
+  const hideCursor = !anyOpen && (isFullscreenActiveDom() || (isMouse && !isMouseCursorEnabled()));
+  const showSharky = isMouse && !hideCursor && isMouseCursorEnabled();
   setElementClassStateDom("game-stage", "mouse-mode--active", isMouse);
   setElementClassStateDom("game-stage", "mouse-mode--cursor", showSharky);
   setElementClassStateDom("game-stage", "mouse-mode--hidden-cursor", hideCursor);

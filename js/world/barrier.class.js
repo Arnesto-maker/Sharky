@@ -242,15 +242,22 @@ class Barrier extends DrawableObject {
   }
 
   /**
+   * Central &&-gate verifying partial-destruction render eligibility for this barrier.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @returns {boolean} True when shattered half-barrier drawing should execute.
+   */
+  canDrawHalfDestroyed(ctx) {
+    return Boolean(ctx && !this.isFullyDestroyed && this.isHalfDestroyed);
+  }
+
+  /**
    * Renders the barrier sprite via inherited DrawableObject.draw.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @returns {void}
    */
   draw(ctx) {
     if (this.isFullyDestroyed) { return; }
-    if (!this.isHalfDestroyed) { super.draw(ctx); return; }
-    if (typeof BossBarrierDestruction === "function") {
-      BossBarrierDestruction.drawHalfBarrier(ctx, this);
-    }
+    if (!this.canDrawHalfDestroyed(ctx)) { super.draw(ctx); return; }
+    BossBarrierDestruction.drawHalfBarrier(ctx, this);
   }
 }

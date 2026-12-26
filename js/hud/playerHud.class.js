@@ -62,9 +62,7 @@ class PlayerHud {
     const next = this.clampPercent(percent);
     if (this.initialized && this.health === next) { return; }
     this.health = next;
-    if (typeof renderHealthBarDom === "function") {
-      renderHealthBarDom(this.health);
-    }
+    renderHealthBarDom(this.health);
   }
 
   /**
@@ -76,9 +74,7 @@ class PlayerHud {
     const next = this.clampPercent(percent);
     if (this.initialized && this.exp === next) { return; }
     this.exp = next;
-    if (typeof renderExpOrbDom === "function") {
-      renderExpOrbDom(this.exp);
-    }
+    renderExpOrbDom(this.exp);
   }
 
   /**
@@ -90,9 +86,7 @@ class PlayerHud {
     const next = this.clampPercent(percent);
     if (this.initialized && this.stamina === next) { return; }
     this.stamina = next;
-    if (typeof renderStaminaBarDom === "function") {
-      renderStaminaBarDom(this.stamina);
-    }
+    renderStaminaBarDom(this.stamina);
   }
 
   /**
@@ -104,9 +98,7 @@ class PlayerHud {
     const next = this.sanitizeCount(count);
     if (this.initialized && this.coins === next) { return; }
     this.coins = next;
-    if (typeof renderCurrencyCountDom === "function") {
-      renderCurrencyCountDom("coin", this.coins);
-    }
+    renderCurrencyCountDom("coin", this.coins);
   }
 
   /**
@@ -118,9 +110,7 @@ class PlayerHud {
     const next = this.sanitizeCount(count);
     if (this.initialized && this.poison === next) { return; }
     this.poison = next;
-    if (typeof renderCurrencyCountDom === "function") {
-      renderCurrencyCountDom("poison", this.poison);
-    }
+    renderCurrencyCountDom("poison", this.poison);
   }
 
   /**
@@ -132,10 +122,8 @@ class PlayerHud {
     const next = Boolean(isVisible);
     if (this.initialized && this.armourVisible === next) { return; }
     this.armourVisible = next;
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-armor-group", "hud-vital--inactive", !this.armourVisible);
-      setElementClassStateDom("mob-armor-row", "hud-vital--inactive", !this.armourVisible);
-    }
+    setElementClassStateDom("hud-armor-group", "hud-vital--inactive", !this.armourVisible);
+    setElementClassStateDom("mob-armor-row", "hud-vital--inactive", !this.armourVisible);
   }
 
   /**
@@ -150,10 +138,8 @@ class PlayerHud {
     if (this.initialized && this.buyHintVisible === vis && this.buyHintBlinking === blink) { return; }
     this.buyHintVisible = vis;
     this.buyHintBlinking = blink;
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
-      setElementClassStateDom("mob-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
-    }
+    setElementClassStateDom("hud-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
+    setElementClassStateDom("mob-market-btn", "hud-buy-hint--blink", this.buyHintBlinking);
   }
 
   /**
@@ -185,7 +171,7 @@ class PlayerHud {
     const dCd = Math.round(Math.min(1, char.dashCooldownSec / Math.max(0.01, CombatConfig.getDashCooldownSec(char.level))) * 100);
     const rCd = Math.round(Math.min(1, char.rangeCooldownSec / Math.max(0.01, CombatConfig.getRangeCooldownSec(char.level, char.activeRangeMode))) * 100);
     const sCd = Math.round(Math.min(1, char.finSlapCooldownSec / Math.max(0.01, CombatConfig.getFinSlapCooldownSec(char.level))) * 100);
-    const canCyc = typeof computeCanCycleProjectile === "function" && computeCanCycleProjectile(char);
+    const canCyc = computeCanCycleProjectile(char);
     let bState = "hidden";
     if (char.bubbleEffect && char.bubbleEffect.state) { bState = char.bubbleEffect.state; }
     return roman + "|" + this.score + "|" + armorPct + "|" + bState + "|" + char.skillPoints + "|" + char.activeRangeMode + "|" + char.poisonAmmo + "|" + canCyc + "|" + dCd + "|" + rCd + "|" + sCd + "|" + (char.staminaFeedbackSec > 0);
@@ -212,7 +198,6 @@ class PlayerHud {
    * @returns {void}
    */
   syncMobileBubbleDome(char) {
-    if (typeof setElementClassStateDom !== "function") { return; }
     const pct = Math.round((char.bubbleArmor / Math.max(1, char.maxBubbleArmor)) * 100);
     let bState = "hidden";
     if (char.bubbleEffect && char.bubbleEffect.state) { bState = char.bubbleEffect.state; }
@@ -232,13 +217,11 @@ class PlayerHud {
     const key = this.buildCombatDirtyKey(char, roman);
     if (key === this.lastCombatKey) { return; }
     this.lastCombatKey = key;
-    if (typeof renderCombatHudDom === "function") { renderCombatHudDom(char, roman); }
+    renderCombatHudDom(char, roman);
     this.syncMobileBubbleDome(char);
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-market-btn", "hud-trigger--alert", char.skillPoints > 0);
-      setElementClassStateDom("mob-market-btn", "hud-trigger--alert", char.skillPoints > 0);
-      setElementClassStateDom("hud-corner-module", "hud-stamina--low", char.staminaFeedbackSec > 0);
-    }
+    setElementClassStateDom("hud-market-btn", "hud-trigger--alert", char.skillPoints > 0);
+    setElementClassStateDom("mob-market-btn", "hud-trigger--alert", char.skillPoints > 0);
+    setElementClassStateDom("hud-corner-module", "hud-stamina--low", char.staminaFeedbackSec > 0);
   }
 
   /**
@@ -253,7 +236,7 @@ class PlayerHud {
     const nearLeft = this.isAnyEntityInZone(char, enemies, corpses, camX, "left");
     const nearRight = this.isAnyEntityInZone(char, enemies, corpses, camX, "right");
     const key = String(nearLeft) + "|" + String(nearRight);
-    if (key !== this.lastFadeKey && typeof setElementClassStateDom === "function") {
+    if (key !== this.lastFadeKey) {
       this.lastFadeKey = key;
       setElementClassStateDom("hud-skill-dock", "hud-cluster--faded", nearLeft);
       setElementClassStateDom("hud-touch-skills", "hud-cluster--faded", nearRight);

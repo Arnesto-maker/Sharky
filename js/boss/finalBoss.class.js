@@ -17,14 +17,12 @@ class FinalBoss extends Enemy {
    */
   constructor(canvas, config = {}) {
     super(canvas, config);
-    this.isBoss = true;
-    this.affinityType = "NORMAL";
+    this.isBoss = true; this.affinityType = "NORMAL";
     this.mass = 5.5; this.restitution = 0.82;
-    this.width = 602; this.height = 700;
-    this.collisionRadius = 217;
+    this.width = 602; this.height = 700; this.collisionRadius = 217;
     this.applyCombatProfile("orca_boss", 1000, 35, 100, 350, 1.15);
-    this.eatStamina = 100;
-    this.configureBossOffsetsAndSprites();
+    this.eatStamina = 100; this.configureBossOffsetsAndSprites();
+    this.contractReady = Boolean(canvas && this.predatorCombat && this.attackPhases);
   }
   /**
    * Configures calibrated Orca hitbox offsets, BubbleArmorEffect shield, and native boss sprites.
@@ -260,7 +258,7 @@ class FinalBoss extends Enemy {
   stepActiveBossTick(dtSec, sharky, barriers, destruction, engine) {
     const wasPoisoned = this.isPoisoned();
     this.cycleTime += dtSec; this.stepStatusTimers(dtSec, 0);
-    if (typeof BossCriticalZones === "function") { BossCriticalZones.stepWoundDot(this, dtSec, engine); }
+    BossCriticalZones.stepWoundDot(this, dtSec, engine);
     if (wasPoisoned) { this.syncBossHudVitals(engine, false); }
     if (this.hp <= 0) { if (this.predatorCombat) { this.predatorCombat.spawnBossCorpseOnDeath(this, sharky, engine); } return; }
     const gone = Boolean(sharky && sharky.stealth && sharky.stealth.isTargetGone());

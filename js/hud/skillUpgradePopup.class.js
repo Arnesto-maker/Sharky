@@ -96,7 +96,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
     char.spendSkillPoint(upgradeId);
     this.statusMessage = "";
     this.playUpgradeSound();
-    if (this.engine.hud && typeof this.engine.hud.syncCombatState === "function") { this.engine.hud.syncCombatState(char); }
+    if (this.engine.hud) { this.engine.hud.syncCombatState(char); }
     if (this.engine && this.engine.hubPopup) { this.engine.hubPopup.syncHubUi(); }
     else { this.syncSkillUi(); }
     return true;
@@ -107,7 +107,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   playUpgradeSound() {
-    if (this.engine && this.engine.audioManager && typeof this.engine.audioManager.playSynthTone === "function") {
+    if (this.engine && this.engine.audioManager) {
       this.engine.audioManager.playSynthTone("upgrade");
     }
   }
@@ -118,7 +118,7 @@ class SkillUpgradePopup extends BaseOverlayPopup {
    */
   syncSkillUi() {
     const char = this.getPlayer();
-    if (!char || typeof renderSkillModalDom !== "function") { return; }
+    if (!char) { return; }
     const list = [];
     for (let i = 0; i < this.rows.length; i++) {
       const r = this.rows[i];

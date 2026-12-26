@@ -13,6 +13,7 @@ class BossMosasaurusSkin {
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
+    this.contractReady = Boolean(boss && boss.bubbleEffect);
     if (boss) {
       this.stages = new BossMosasaurusStages(boss);
       this.registerCatalog(boss);
@@ -208,9 +209,7 @@ class BossMosasaurusSkin {
   syncDebugButtonDom() {
     let label = "BOSS: ORCA";
     if (this.enabled) { label = "BOSS: MOSA"; }
-    if (typeof renderTextById === "function") { renderTextById("dbg-btn-mosa", label); }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("dbg-btn-mosa", "debug-btn--active", this.enabled);
-    }
+    renderTextById("dbg-btn-mosa", label);
+    setElementClassStateDom("dbg-btn-mosa", "debug-btn--active", this.enabled);
   }
 }

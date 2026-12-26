@@ -57,6 +57,15 @@ class BossPredatorCombat {
     if (engine && engine.bossHud) { engine.bossHud.clearStatus("poison"); }
   }
   /**
+   * Central &&-gate verifying active living Boss and GameEngine before combat evaluation.
+   * @param {FinalBoss|null} boss - Active FinalBoss instance.
+   * @param {GameEngine|null} engine - Active GameEngine instance.
+   * @returns {boolean} True when Boss predator combat actions may run.
+   */
+  canEngageBoss(boss, engine) {
+    return Boolean(boss && boss.active && boss.hp > 0 && engine);
+  }
+  /**
    * Fires targeted predator orbs at live creatures in front of the mouth and devours only dead corpses there (0 regen).
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {GameEngine|null} engine - Active GameEngine instance.
@@ -64,7 +73,7 @@ class BossPredatorCombat {
    * @returns {number} Count of dead corpse prey entities devoured on this tick.
    */
   devourAllCollidingPrey(boss, engine, isIntroCutscene) {
-    if (!boss || !boss.active || boss.hp <= 0 || !engine) { return 0; }
+    if (!this.canEngageBoss(boss, engine)) { return 0; }
     if (this.sonarHunt) {
       this.sonarHunt.stepBubbleArmorVsEnemies(boss, engine);
       this.sonarHunt.stepPredatorOrbHunt(boss, engine, isIntroCutscene);
@@ -219,7 +228,7 @@ class BossPredatorCombat {
    * @returns {void}
    */
   stepPlayerAttacksOnBoss(char, boss, engine) {
-    if (!engine || !boss || !boss.active || boss.hp <= 0) { return; }
+    if (!this.canEngageBoss(boss, engine)) { return; }
     this.stepProjectilesOnBoss(char, boss, engine);
     this.checkFinSlapOnBoss(char, boss, engine);
   }

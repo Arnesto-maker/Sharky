@@ -70,7 +70,7 @@ class FloorFloraLayer extends DrawableObject {
    */
   getStaticFloorSurface(path) {
     const img = this.imageCache[path];
-    if (typeof OffscreenCanvas !== "function") { return img; }
+    if (!DrawableObject.hasOffscreenCanvas()) { return img; }
     if (!FloorFloraLayer.surfaceCache[path]) {
       const surf = new OffscreenCanvas(this.tileWidth + 2, this.floorCropH);
       surf.assetKey = path;
@@ -86,7 +86,7 @@ class FloorFloraLayer extends DrawableObject {
    * @returns {OffscreenCanvas|null} Isolated frame-4 surface or null when unavailable.
    */
   getClusterBaseSurface(c) {
-    if (typeof OffscreenCanvas !== "function") { return null; }
+    if (!DrawableObject.hasOffscreenCanvas()) { return null; }
     if (!FloorFloraLayer.surfaceCache[c.path]) {
       const surf = new OffscreenCanvas(c.w, c.h);
       surf.assetKey = c.path;
@@ -302,6 +302,16 @@ class FloorFloraLayer extends DrawableObject {
   }
 
   /**
+   * Central &&-gate verifying affine transform support and non-zero shear before flora tilt.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   * @param {number} topShift - Continuous horizontal shift at top edge in pixels.
+   * @returns {boolean} True when ctx.transform shear should wrap the draw call.
+   */
+  canApplyFloraShear(ctx, topShift) {
+    return Boolean(ctx && ctx.transform && topShift !== 0);
+  }
+
+  /**
    * Draws isolated neutral frame 4 with continuous affine root-shear (0px shift at y+h).
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Object} c - Cluster descriptor.
@@ -312,16 +322,11 @@ class FloorFloraLayer extends DrawableObject {
   drawShearedCluster(ctx, c, tileX, topShift) {
     const base = this.getClusterBaseSurface(c);
     const shearC = -topShift / c.h;
-    if (topShift !== 0 && typeof ctx.transform === "function") {
-      ctx.save();
-      ctx.transform(1, 0, shearC, 1, -shearC * (c.y + c.h), 0);
-    }
-    if (base) {
-      ctx.drawImage(base, tileX + c.x, c.y, c.w, c.h);
-    } else {
-      ctx.drawImage(this.imageCache[c.path], this.reducedMotionFrame * c.w, 0, c.w, c.h, tileX + c.x, c.y, c.w, c.h);
-    }
-    if (topShift !== 0 && typeof ctx.transform === "function") { ctx.restore(); }
+    const useShear = this.canApplyFloraShear(ctx, topShift);
+    if (useShear) { ctx.save(); ctx.transform(1, 0, shearC, 1, -shearC * (c.y + c.h), 0); }
+    if (base) { ctx.drawImage(base, tileX + c.x, c.y, c.w, c.h); }
+    else { ctx.drawImage(this.imageCache[c.path], this.reducedMotionFrame * c.w, 0, c.w, c.h, tileX + c.x, c.y, c.w, c.h); }
+    if (useShear) { ctx.restore(); }
   }
 
   /**

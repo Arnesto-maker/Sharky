@@ -120,8 +120,6 @@ class PortraitLockController {
   applyFrame(frame) {
     this.currentFrame = frame;
     const src = "assets/ui/portrait-lock/anim/" + frame + ".png";
-    if (typeof renderPortraitLockFrameDom === "function") {
-      renderPortraitLockFrameDom(src);
-    }
+    renderPortraitLockFrameDom(src);
   }
 }

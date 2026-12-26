@@ -218,12 +218,20 @@ class BossHud {
     if (this.active) { this.syncDom(); }
   }
   /**
+   * Central &&-gate verifying active fight state and valid capacity bounds before ticking HUD.
+   * @returns {boolean} True when BossHud update may run.
+   */
+  canRunBossHud() {
+    return Boolean(this.active && this.maxHp > 0 && this.maxArmor > 0);
+  }
+
+  /**
    * Updates the ms timer, ghost damage damping, status timers, and decaying +15,000 bonus.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   update(dtSec) {
-    if (!this.active) { return; }
+    if (!this.canRunBossHud()) { return; }
     this.elapsedMs += dtSec * 1000;
     const blend = 1 - Math.exp(-2.8 * dtSec);
     this.ghostHp += (this.hp - this.ghostHp) * blend;
@@ -297,7 +305,6 @@ class BossHud {
    * @returns {void}
    */
   syncBubbleCapsuleDom(state) {
-    if (typeof setElementClassStateDom !== "function") { return; }
     setElementClassStateDom("boss-armor-fill", "boss-bubble--inactive", state.armorState === "hidden");
     setElementClassStateDom("boss-armor-fill", "boss-bubble--crack-1", state.armorState === "crack-1");
     setElementClassStateDom("boss-armor-fill", "boss-bubble--crack-2", state.armorState === "crack-2");
@@ -311,15 +318,11 @@ class BossHud {
    * @returns {void}
    */
   syncPeekAndMobileMetaDom(state) {
-    if (typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom("hud-boss-emblem-row", state.active);
-      setElementVisibilityDom("mob-boss-emblem-row", state.active);
-    }
-    if (!state.active && typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
-    if (typeof renderTextById === "function" && typeof formatScoreNumber === "function") {
-      renderTextById("mob-boss-timer-text", state.timerText);
-      renderTextById("mob-boss-bonus-val", "+" + formatScoreNumber(state.bonus));
-    }
+    setElementVisibilityDom("hud-boss-emblem-row", state.active);
+    setElementVisibilityDom("mob-boss-emblem-row", state.active);
+    if (!state.active) { releaseBossPeekDom(); }
+    renderTextById("mob-boss-timer-text", state.timerText);
+    renderTextById("mob-boss-bonus-val", "+" + formatScoreNumber(state.bonus));
   }
 
   /**
@@ -332,14 +335,10 @@ class BossHud {
     let iconSrc = "assets/hud/icons/menu/boss-emblem.png";
     if (gone) { iconSrc = "assets/hud/icons/menu/boss-emblem-gone.png"; }
     if (mosa) { iconSrc = mosa.resolveEmblemSrc(gone); }
-    if (typeof renderAttrById === "function") {
-      renderAttrById("hud-boss-emblem-img", "src", iconSrc);
-      renderAttrById("mob-boss-emblem-img", "src", iconSrc);
-    }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--gone", gone);
-      setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--gone", gone);
-    }
+    renderAttrById("hud-boss-emblem-img", "src", iconSrc);
+    renderAttrById("mob-boss-emblem-img", "src", iconSrc);
+    setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--gone", gone);
+    setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--gone", gone);
   }
 
   /**
@@ -350,16 +349,12 @@ class BossHud {
   syncTargetStatusLabelsDom(gone) {
     let badge = "!"; let status = "VISIBLE";
     if (gone) { badge = "?"; status = "GONE"; }
-    if (typeof renderTextById === "function") {
-      renderTextById("hud-boss-sight-badge", badge); renderTextById("mob-boss-sight-badge", badge);
-      renderTextById("hud-boss-peek-status", status); renderTextById("mob-boss-peek-status", status);
-    }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("hud-boss-sight-badge", "boss-sight-badge--gone", gone);
-      setElementClassStateDom("mob-boss-sight-badge", "boss-sight-badge--gone", gone);
-      setElementClassStateDom("hud-boss-peek-status", "boss-peek-status--gone", gone);
-      setElementClassStateDom("mob-boss-peek-status", "boss-peek-status--gone", gone);
-    }
+    renderTextById("hud-boss-sight-badge", badge); renderTextById("mob-boss-sight-badge", badge);
+    renderTextById("hud-boss-peek-status", status); renderTextById("mob-boss-peek-status", status);
+    setElementClassStateDom("hud-boss-sight-badge", "boss-sight-badge--gone", gone);
+    setElementClassStateDom("mob-boss-sight-badge", "boss-sight-badge--gone", gone);
+    setElementClassStateDom("hud-boss-peek-status", "boss-peek-status--gone", gone);
+    setElementClassStateDom("mob-boss-peek-status", "boss-peek-status--gone", gone);
   }
 
   /**
@@ -369,10 +364,8 @@ class BossHud {
    */
   syncPoisonHealthDom(state) {
     const poisoned = Boolean(state.poisonActive);
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("boss-hp-track", "boss-hp-track--poisoned", poisoned);
-      setElementClassStateDom("boss-hp-fill", "boss-hp-fill--poisoned", poisoned);
-    }
+    setElementClassStateDom("boss-hp-track", "boss-hp-track--poisoned", poisoned);
+    setElementClassStateDom("boss-hp-fill", "boss-hp-fill--poisoned", poisoned);
   }
   /**
    * Loosely passes the current boss HUD state to render.js and ui.js.
@@ -380,7 +373,7 @@ class BossHud {
    */
   syncDom() {
     const state = this.buildViewState();
-    if (typeof renderBossHudDom === "function") { renderBossHudDom(state); }
+    renderBossHudDom(state);
     this.syncBubbleCapsuleDom(state);
     this.syncPoisonHealthDom(state);
     this.syncPeekAndMobileMetaDom(state);

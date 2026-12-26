@@ -1,0 +1,35 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; width: 100%; min-height: 100dvh; overflow-x: hidden; font-family: system-ui, -apple-system, sans-serif; font-size: 1rem; background: radial-gradient(circle at 50% 35%, #111e33 0%, #0b1320 68%, #070d17 100%); color: #f8fafc; }
+.d-none { display: none; }
+.skip-link { display: flex; align-items: center; position: absolute; left: -9999px; min-height: 44px; padding: 0.75rem 1rem; font-size: 1rem; background: #38bdf8; color: #0b1320; text-decoration: none; font-weight: 600; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 10001; }
+:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.catcher-bg-nodes { display: flex; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.catcher-node-lines { stroke: #94a3b8; stroke-opacity: 0.14; stroke-width: 1; fill: none; }
+.catcher-node-bridges { stroke: #38bdf8; stroke-opacity: 0.09; stroke-width: 1; fill: none; }
+.catcher-node-dots { fill: #94a3b8; fill-opacity: 0.3; }
+.catcher-node-accents { fill: #38bdf8; }
+.catcher-node-pulse { animation: catcherNodeBreath 5.2s ease-in-out infinite; }
+.catcher-node-pulse--d1 { animation-delay: 1.8s; }
+.catcher-node-pulse--d2 { animation-delay: 3.4s; }
+.main-container { display: flex; position: relative; z-index: 2; width: 100%; min-height: 100dvh; justify-content: center; }
+.content-container { display: flex; flex-direction: column; width: 100%; max-width: 1920px; min-height: 100dvh; justify-content: space-between; padding: clamp(1.25rem, 3vw, 2.5rem); }
+.catcher-topbar { display: flex; width: 100%; align-items: center; justify-content: flex-end; }
+.catcher-lang-row { display: flex; align-items: center; gap: 0.35rem; }
+.catcher-lang-btn { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: 1px solid transparent; background: transparent; color: #94a3b8; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.catcher-lang-btn--active { border-color: #38bdf8; background: #38bdf8; color: #0b1320; }
+.catcher-lang-sep { display: flex; align-items: center; color: #64748b; font-size: 1rem; user-select: none; }
+.catcher-stage { display: flex; flex-direction: column; flex: 1; width: 100%; align-items: center; justify-content: center; gap: clamp(2rem, 4.5vw, 3rem); padding: clamp(1rem, 3vh, 2.5rem) 0; }
+.catcher-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.5rem; }
+.catcher-alpha-svg { display: flex; width: clamp(4.75rem, 10vw, 6.25rem); height: auto; fill: none; stroke: #38bdf8; stroke-width: 5.2; stroke-linecap: round; stroke-linejoin: round; }
+.catcher-oops { display: flex; justify-content: center; font-size: clamp(1.125rem, 2.2vw, 1.45rem); letter-spacing: 0.26em; color: #94a3b8; font-weight: 500; }
+.catcher-content { display: flex; flex-direction: column; width: 100%; max-width: 36rem; gap: 0.9rem; }
+.catcher-heading { display: flex; font-size: clamp(1.15rem, 1.9vw, 1.4rem); font-weight: 600; color: #f8fafc; }
+.catcher-body { display: flex; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.65; color: #cbd5e1; }
+.catcher-online-hint { display: flex; font-size: 1rem; color: #34d399; font-weight: 500; }
+.catcher-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.catcher-action-btn { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0.8rem 1.5rem; border-radius: 0.75rem; border: 1px solid #38bdf8; background: #38bdf8; color: #0b1320; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.catcher-ref { display: flex; align-items: center; font-family: monospace; font-size: 1rem; color: #94a3b8; }
+.catcher-spacer { display: flex; height: clamp(1.5rem, 4vh, 2.75rem); }
+@keyframes catcherNodeBreath { 0%, 100% { opacity: 0.24; } 50% { opacity: 0.76; } }
+@media (prefers-reduced-motion: reduce) { .catcher-node-pulse { animation: none; opacity: 0.45; } }

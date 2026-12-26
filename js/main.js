@@ -1,17 +1,29 @@
 window.gameEngine = null;
 
 /**
- * Bootstraps persisted data settings, normalized controller, light reef world, and OOP GameEngine.
+ * Verifies once at boot that the canvas, core OOP classes, and app DOM bridges exist.
+ * @param {HTMLCanvasElement|null} canvas - Target game canvas element.
+ * @returns {boolean} True when the boot contract is satisfied.
+ */
+function assertGameBootContract(canvas) {
+  const hasCore = typeof AudioManager === "function" && typeof Controller === "function" && typeof World === "function" && typeof GameEngine === "function";
+  const hasDom = typeof renderTextById === "function" && typeof setElementVisibilityDom === "function" && typeof setElementClassStateDom === "function";
+  return Boolean(canvas && canvas.getContext && hasCore && hasDom);
+}
+
+/**
+ * Bootstraps default catcher bridge, settings, controller, world, and OOP GameEngine.
  * @returns {void}
  */
 function initGame() {
+  initDefaultCatcherBridge("engine", "catcher/catcher.html");
   initAppSettings();
   const canvas = document.getElementById("game-canvas");
-  if (!canvas) { return; }
+  if (!assertGameBootContract(canvas)) { showDefaultCatcher("boot", "engine"); return; }
   const audioManager = new AudioManager();
   const controller = new Controller(canvas);
   const world = new World({ width: 2048, height: 1280 });
   window.gameEngine = new GameEngine(canvas, controller, world, audioManager);
   window.gameEngine.pausePopup.initControls();
-  if (typeof bindAutoPauseFocusDom === "function") { bindAutoPauseFocusDom(); }
+  bindAutoPauseFocusDom();
 }

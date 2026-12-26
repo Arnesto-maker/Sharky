@@ -19,8 +19,8 @@ const renderTextById = (elementId, textValue) => {
 const renderAttrById = (elementId, attrName, attrValue) => {
   const el = document.getElementById(elementId);
   const val = String(attrValue);
-  if (!el || typeof el.setAttribute !== "function") { return; }
-  if (typeof el.getAttribute !== "function" || el.getAttribute(attrName) !== val) { el.setAttribute(attrName, val); }
+  if (!el || !el.setAttribute) { return; }
+  if (!el.getAttribute || el.getAttribute(attrName) !== val) { el.setAttribute(attrName, val); }
 };
 /**
  * Formats a non-negative integer deterministically with thousand commas (e.g. 1,450).
@@ -85,9 +85,8 @@ const renderOrbFillDom = (orbId, veilId, fillId, percent) => {
 const renderHealthBarDom = (percent) => {
   renderSvgArcDom("hud-arc-hp", percent, 263.89); renderAttrById("hud-hp-meter", "aria-valuenow", String(percent));
   renderSvgArcDom("mob-hp-arc", percent, 263.89); renderAttrById("mob-hp-bar", "aria-valuenow", String(percent));
-  if (typeof setElementClassStateDom === "function") {
-    setElementClassStateDom("hud-hp-meter", "mob-orb--critical", percent > 0 && percent <= 25); setElementClassStateDom("mob-hp-bar", "mob-orb--critical", percent > 0 && percent <= 25);
-  }
+  setElementClassStateDom("hud-hp-meter", "mob-orb--critical", percent > 0 && percent <= 25);
+  setElementClassStateDom("mob-hp-bar", "mob-orb--critical", percent > 0 && percent <= 25);
 };
 /**
  * Updates the horizontal mint stamina bars below the desktop and mobile medallions.
@@ -176,7 +175,7 @@ const renderCornerVitalsDom = (char, roman) => {
 const renderSkillBadgesDom = (points) => {
   const hasPts = points > 0;
   renderTextById("hud-skill-badge", "+" + points); renderTextById("mob-skill-badge", "+" + points);
-  if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("hud-skill-badge", hasPts); setElementVisibilityDom("mob-skill-badge", hasPts); }
+  setElementVisibilityDom("hud-skill-badge", hasPts); setElementVisibilityDom("mob-skill-badge", hasPts);
   let tabSuffix = "";
   if (hasPts) { tabSuffix = " (+" + points + ")"; }
   renderTextById("hub-tab-skill-label", "SKILL UPGRADES" + tabSuffix);
@@ -202,12 +201,10 @@ const renderBossHudDom = (state) => {
  * @returns {void}
  */
 const toggleBossHudVisibilityDom = (active) => {
-  if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("boss-hud-section", active); }
-  if (typeof setElementClassStateDom === "function") {
-    setElementClassStateDom("hud-menu-strip", "hud-focus--dimmed", active);
-    setElementClassStateDom("hud-mobile-menus", "hud-focus--dimmed", active);
-    setElementClassStateDom("dbg-btn-boss", "debug-btn--active", active);
-  }
+  setElementVisibilityDom("boss-hud-section", active);
+  setElementClassStateDom("hud-menu-strip", "hud-focus--dimmed", active);
+  setElementClassStateDom("hud-mobile-menus", "hud-focus--dimmed", active);
+  setElementClassStateDom("dbg-btn-boss", "debug-btn--active", active);
   let dbgTxt = "BOSS HUD: OFF";
   if (active) { dbgTxt = "BOSS HUD: ON"; }
   renderTextById("dbg-btn-boss", dbgTxt);
@@ -220,7 +217,6 @@ const toggleBossHudVisibilityDom = (active) => {
  * @returns {void}
  */
 const applyBossStatusIconsDom = (poisonActive, stunActive, hasArmor = false) => {
-  if (typeof setElementClassStateDom !== "function") { return; }
   setElementClassStateDom("boss-icon-poison", "boss-status--active", poisonActive);
   setElementClassStateDom("boss-icon-stun", "boss-status--active", stunActive);
   setElementClassStateDom("boss-hp-track", "boss-hp-track--shielded", Boolean(hasArmor));
@@ -237,11 +233,9 @@ const renderHubHeaderDom = (char, activeTab, roman) => {
   renderTextById("hub-hp-val", Math.round(char.health) + "/" + char.maxHealth);
   renderTextById("hub-armor-val", Math.round(char.bubbleArmor) + "/" + char.maxBubbleArmor);
   renderTextById("hub-coins-val", String(char.coins)); renderTextById("hub-bottles-val", String(char.poisonBottles));
-  if (typeof setElementClassStateDom === "function") {
-    setElementClassStateDom("hub-tab-market", "hub-tab--active", activeTab === "market");
-    setElementClassStateDom("hub-tab-skills", "hub-tab--active", activeTab === "skills");
-    setElementClassStateDom("hub-columns", "hub-columns--skills", activeTab === "skills");
-  }
+  setElementClassStateDom("hub-tab-market", "hub-tab--active", activeTab === "market");
+  setElementClassStateDom("hub-tab-skills", "hub-tab--active", activeTab === "skills");
+  setElementClassStateDom("hub-columns", "hub-columns--skills", activeTab === "skills");
   renderAttrById("hub-tab-market", "aria-selected", String(activeTab === "market"));
   renderAttrById("hub-tab-skills", "aria-selected", String(activeTab === "skills"));
 };
@@ -326,10 +320,8 @@ const renderRangeModeVisualDom = (mode, poisonAmmo, canCycle = false) => {
   renderAttrById("hud-skill-range", "aria-label", "Projectile attack: " + mode);
   renderAttrById("hud-touch-range", "aria-label", "Projectile attack: " + mode);
   renderTextById("hud-ammo-badge", String(poisonAmmo)); renderTextById("mob-ammo-badge", String(poisonAmmo));
-  if (typeof setElementVisibilityDom === "function") {
-    setElementVisibilityDom("hud-ammo-badge", isPoison); setElementVisibilityDom("mob-ammo-badge", isPoison);
-    setElementVisibilityDom("hud-shift-hint", Boolean(canCycle)); setElementVisibilityDom("hud-touch-mode", Boolean(canCycle));
-  }
+  setElementVisibilityDom("hud-ammo-badge", isPoison); setElementVisibilityDom("mob-ammo-badge", isPoison);
+  setElementVisibilityDom("hud-shift-hint", Boolean(canCycle)); setElementVisibilityDom("hud-touch-mode", Boolean(canCycle));
   applyRangeModeClassDom("hud-skill-range", mode); applyRangeModeClassDom("hud-touch-range", mode);
 };
 /**
@@ -339,7 +331,6 @@ const renderRangeModeVisualDom = (mode, poisonAmmo, canCycle = false) => {
  * @returns {void}
  */
 const applyRangeModeClassDom = (btnId, mode) => {
-  if (typeof setElementClassStateDom !== "function") { return; }
   setElementClassStateDom(btnId, "hud-skill-tile--mode-stun", mode === "STUN");
   setElementClassStateDom(btnId, "hud-skill-tile--mode-poison", mode === "POISON");
   setElementClassStateDom(btnId, "hud-skill-tile--mode-deathly", mode === "DEATHLY");
@@ -372,7 +363,7 @@ const renderSkillCooldownVisualDom = (key, cdSec, maxSec) => {
 const applyCooldownFillDom = (tileId, veilId, fillId, remPct, readyPct, isCooling) => {
   const veil = document.getElementById(veilId); const fill = document.getElementById(fillId);
   if (veil && veil.style) { veil.style.height = remPct + "%"; } if (fill && fill.style) { fill.style.height = readyPct + "%"; }
-  if (typeof setElementClassStateDom === "function") { setElementClassStateDom(tileId, "hud-skill-tile--cooling", isCooling); }
+  setElementClassStateDom(tileId, "hud-skill-tile--cooling", isCooling);
 };
 /**
  * Moves the neutral touch joystick knob and toggles the active red touch glow.
@@ -385,7 +376,7 @@ const renderJoystickKnobDom = (dxPx, dyPx, active) => {
   const knob = document.getElementById("hud-joystick-knob");
   const next = "translate(" + dxPx.toFixed(1) + "px, " + dyPx.toFixed(1) + "px)";
   if (knob && knob.style && knob.style.transform !== next) { knob.style.transform = next; }
-  if (typeof setElementClassStateDom === "function") { setElementClassStateDom("hud-touch-joystick", "hud-joystick--active", active); }
+  setElementClassStateDom("hud-touch-joystick", "hud-joystick--active", active);
 };
 /**
  * Renders MAIN/ALT key rows in the Controls sub-menu and syncs HUD key badges.

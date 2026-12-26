@@ -103,14 +103,13 @@ class HapticManager {
    * @returns {Object|null} Camera micro-kick descriptor or null when blocked/on cooldown.
    */
   triggerMaterialHaptic(eventType, nowMs, dirX = 1, dirY = 1) {
-    const allowed = typeof isHapticsAllowed !== "function" || isHapticsAllowed();
-    if (!allowed || !this.isCooldownReady(eventType, nowMs)) {
+    if (!isHapticsAllowed() || !this.isCooldownReady(eventType, nowMs)) {
       return null;
     }
     const spec = this.specs[eventType];
     this.lastTriggerAt[eventType] = nowMs;
-    if (typeof runDeviceVibrationDom === "function") { runDeviceVibrationDom(spec.ms); }
-    if (typeof isCameraKickAllowed === "function" && !isCameraKickAllowed()) {
+    runDeviceVibrationDom(spec.ms);
+    if (!isCameraKickAllowed()) {
       return null;
     }
     return this.buildKickPayload(eventType, spec, dirX, dirY);

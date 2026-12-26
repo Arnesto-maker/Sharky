@@ -34,12 +34,10 @@ class PausePopup extends BaseOverlayPopup {
    */
   openPopup() {
     this.activeView = "main";
-    if (typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
+    releaseBossPeekDom();
     super.pauseAndShow();
     this.syncAllControls();
-    if (typeof focusElementDom === "function") {
-      focusElementDom("pause-frame-card");
-    }
+    focusElementDom("pause-frame-card");
   }
 
   /**
@@ -50,9 +48,7 @@ class PausePopup extends BaseOverlayPopup {
     this.listeningAction = null;
     this.activeView = "main";
     super.resumeAndHide();
-    if (typeof focusElementDom === "function") {
-      focusElementDom("game-canvas");
-    }
+    focusElementDom("game-canvas");
   }
 
   /**
@@ -62,11 +58,9 @@ class PausePopup extends BaseOverlayPopup {
   openSettingsView() {
     this.activeView = "settings";
     this.listeningAction = null;
-    if (typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom()) { this.activeTab = "audio"; }
+    if (isMobileControlsHiddenDom()) { this.activeTab = "audio"; }
     this.syncAllControls();
-    if (typeof focusElementDom === "function") {
-      focusElementDom("pause-frame-card");
-    }
+    focusElementDom("pause-frame-card");
   }
 
   /**
@@ -77,9 +71,7 @@ class PausePopup extends BaseOverlayPopup {
     this.activeView = "main";
     this.listeningAction = null;
     this.syncPauseViewUi();
-    if (typeof focusElementDom === "function") {
-      focusElementDom("pause-frame-card");
-    }
+    focusElementDom("pause-frame-card");
   }
 
   /**
@@ -88,13 +80,9 @@ class PausePopup extends BaseOverlayPopup {
    */
   syncPauseViewUi() {
     const isSettings = this.activeView === "settings";
-    if (typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom("pause-main-view", !isSettings);
-      setElementVisibilityDom("pause-settings-view", isSettings);
-    }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("pause-frame-card", "ingame-frame-card--main", !isSettings);
-    }
+    setElementVisibilityDom("pause-main-view", !isSettings);
+    setElementVisibilityDom("pause-settings-view", isSettings);
+    setElementClassStateDom("pause-frame-card", "ingame-frame-card--main", !isSettings);
   }
 
   /**
@@ -141,11 +129,10 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   syncFullscreenUi() {
-    let active = false;
-    if (typeof isFullscreenActiveDom === "function") { active = isFullscreenActiveDom(); }
-    if (typeof setSwitchVisualDom === "function") { setSwitchVisualDom("fullscreen-toggle-btn", active); }
+    const active = isFullscreenActiveDom();
+    setSwitchVisualDom("fullscreen-toggle-btn", active);
     if (this.engine && this.engine.viewportManager) { this.engine.viewportManager.sync(); }
-    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(this.isOpen); }
+    syncMouseModeCursorDom(this.isOpen);
   }
 
   /**
@@ -153,17 +140,14 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   syncAllControls() {
-    if (typeof setSwitchVisualDom === "function") {
-      setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled); setSwitchVisualDom("blood-vfx-toggle-btn", Boolean(appSettings.bloodVfxEnabled));
-      setSwitchVisualDom("mouse-mode-toggle-btn", Boolean(appSettings.mouseModeEnabled)); setSwitchVisualDom("mouse-cursor-toggle-btn", Boolean(appSettings.mouseCursorEnabled));
-    }
-    if (typeof renderSliderValueDom === "function") {
-      renderSliderValueDom("music-volume-slider", "music-volume-percent", appSettings.musicVolume);
-      renderSliderValueDom("sfx-volume-slider", "sfx-volume-percent", appSettings.sfxVolume);
-      renderSliderValueDom("mouse-sensitivity-slider", "mouse-sensitivity-percent", appSettings.mouseSensitivity);
-    }
+    setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled);
+    setSwitchVisualDom("blood-vfx-toggle-btn", Boolean(appSettings.bloodVfxEnabled));
+    setSwitchVisualDom("mouse-mode-toggle-btn", Boolean(appSettings.mouseModeEnabled)); setSwitchVisualDom("mouse-cursor-toggle-btn", Boolean(appSettings.mouseCursorEnabled));
+    renderSliderValueDom("music-volume-slider", "music-volume-percent", appSettings.musicVolume);
+    renderSliderValueDom("sfx-volume-slider", "sfx-volume-percent", appSettings.sfxVolume);
+    renderSliderValueDom("mouse-sensitivity-slider", "mouse-sensitivity-percent", appSettings.mouseSensitivity);
     this.syncFullscreenUi(); this.syncPauseTabUi(); this.syncKeyBindingsUi();
-    if (typeof syncMouseModeCursorDom === "function") { syncMouseModeCursorDom(this.isOpen); }
+    syncMouseModeCursorDom(this.isOpen);
     if (this.engine && this.engine.audioManager) { this.engine.audioManager.syncAllVolumes(); }
   }
 
@@ -172,7 +156,7 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   toggleMouseMode() {
-    if (typeof setMouseModeSetting === "function") { setMouseModeSetting(!appSettings.mouseModeEnabled); }
+    setMouseModeSetting(!appSettings.mouseModeEnabled);
     this.syncAllControls();
   }
 
@@ -181,7 +165,7 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   toggleMouseCursor() {
-    if (typeof setMouseCursorSetting === "function") { setMouseCursorSetting(!appSettings.mouseCursorEnabled); }
+    setMouseCursorSetting(!appSettings.mouseCursorEnabled);
     this.syncAllControls();
   }
 
@@ -191,7 +175,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   toggleBloodVfx() {
     const next = !appSettings.bloodVfxEnabled;
-    if (typeof setBloodVfxSetting === "function") { setBloodVfxSetting(next); }
+    setBloodVfxSetting(next);
     if (!next && this.engine && this.engine.world && this.engine.world.character && this.engine.world.character.eatMouthRenderer) {
       this.engine.world.character.eatMouthRenderer.clearBloodClouds();
     }
@@ -204,7 +188,7 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   setMouseSensitivity(percent) {
-    if (typeof setMouseSensitivitySetting === "function") { setMouseSensitivitySetting(percent); }
+    setMouseSensitivitySetting(percent);
     this.syncAllControls();
   }
 
@@ -215,7 +199,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   switchTab(tab) {
     this.listeningAction = null;
-    if (tab === "controls" && !(typeof isMobileControlsHiddenDom === "function" && isMobileControlsHiddenDom())) { this.activeTab = "controls"; }
+    if (tab === "controls" && !isMobileControlsHiddenDom()) { this.activeTab = "controls"; }
     else { this.activeTab = "audio"; }
     this.syncPauseTabUi();
     this.syncKeyBindingsUi();
@@ -228,16 +212,10 @@ class PausePopup extends BaseOverlayPopup {
   syncPauseTabUi() {
     this.syncPauseViewUi();
     const isCtrl = this.activeTab === "controls";
-    if (typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom("pause-panel-audio", !isCtrl); setElementVisibilityDom("pause-panel-controls", isCtrl);
-    }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("pause-tab-audio", "pause-tab-btn--active", !isCtrl);
-      setElementClassStateDom("pause-tab-controls", "pause-tab-btn--active", isCtrl);
-    }
-    if (typeof renderAttrById === "function") {
-      renderAttrById("pause-tab-audio", "aria-selected", String(!isCtrl)); renderAttrById("pause-tab-controls", "aria-selected", String(isCtrl));
-    }
+    setElementVisibilityDom("pause-panel-audio", !isCtrl); setElementVisibilityDom("pause-panel-controls", isCtrl);
+    setElementClassStateDom("pause-tab-audio", "pause-tab-btn--active", !isCtrl);
+    setElementClassStateDom("pause-tab-controls", "pause-tab-btn--active", isCtrl);
+    renderAttrById("pause-tab-audio", "aria-selected", String(!isCtrl)); renderAttrById("pause-tab-controls", "aria-selected", String(isCtrl));
   }
 
   /**
@@ -273,7 +251,7 @@ class PausePopup extends BaseOverlayPopup {
       this.syncKeyBindingsUi("ESC is forbidden (reserved for browser fullscreen)", true);
       return;
     }
-    if (typeof setKeyBindingSetting === "function") { setKeyBindingSetting(action, code, slot); }
+    setKeyBindingSetting(action, code, slot);
     this.syncKeyBindingsUi("Bound " + slot.toUpperCase() + " to [" + formatKeyCodeLabel(code) + "]", false);
   }
 
@@ -283,7 +261,7 @@ class PausePopup extends BaseOverlayPopup {
    */
   resetKeyBindings() {
     this.listeningAction = null;
-    if (typeof resetKeyBindingsSetting === "function") { resetKeyBindingsSetting(); }
+    resetKeyBindingsSetting();
     this.syncKeyBindingsUi("Default keys restored", false);
   }
 
@@ -296,10 +274,10 @@ class PausePopup extends BaseOverlayPopup {
   syncKeyBindingsUi(statusText = "Click MAIN or ALT to rebind (click slot again to cancel)", isError = false) {
     let listeningKey = null;
     if (this.listeningAction) { listeningKey = this.listeningAction + ":" + this.listeningSlot; }
-    if (typeof renderKeyBindingsDom === "function") { renderKeyBindingsDom(listeningKey); }
-    if (typeof renderTextById === "function") { renderTextById("pause-keybind-status", statusText); }
-    if (typeof setElementClassStateDom === "function") { setElementClassStateDom("pause-keybind-status", "keybind-status--error", Boolean(isError)); }
-    if (typeof syncHubKeyLabelsDom === "function") { syncHubKeyLabelsDom(); }
+    renderKeyBindingsDom(listeningKey);
+    renderTextById("pause-keybind-status", statusText);
+    setElementClassStateDom("pause-keybind-status", "keybind-status--error", Boolean(isError));
+    syncHubKeyLabelsDom();
   }
 
   /**
@@ -328,9 +306,9 @@ class PausePopup extends BaseOverlayPopup {
    * @returns {void}
    */
   toggleFullscreen() {
-    if (typeof isFullscreenActiveDom === "function" && isFullscreenActiveDom()) {
+    if (isFullscreenActiveDom()) {
       exitGameFullscreenDom();
-    } else if (typeof enterGameFullscreenDom === "function") {
+    } else {
       enterGameFullscreenDom();
     }
     this.syncFullscreenUi();

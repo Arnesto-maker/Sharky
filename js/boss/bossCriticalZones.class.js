@@ -75,8 +75,7 @@ class BossCriticalZones {
    * @returns {{dx: number, scaleX: number, scaleY: number, rot: number, alpha: number}} Prey transform state.
    */
   static computeChewPose(p) {
-    if (typeof BossDevourMotion === "function") { return BossDevourMotion.computeRefPose(p); }
-    return { dx: 0, scaleX: 1, scaleY: 1, rot: 0, alpha: 1 };
+    return BossDevourMotion.computeRefPose(p);
   }
 
   /**

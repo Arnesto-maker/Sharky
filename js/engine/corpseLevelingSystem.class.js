@@ -218,9 +218,7 @@ class CorpseLevelingSystem {
    * @returns {void}
    */
   playTone(kind) {
-    if (this.audioManager && typeof this.audioManager.playSynthTone === "function") {
-      this.audioManager.playSynthTone(kind);
-    }
+    if (this.audioManager) { this.audioManager.playSynthTone(kind); }
   }
 
   /**

@@ -212,7 +212,7 @@ class Character extends CharacterHealth {
   updateDashTimers(controller, dir, dtSec) {
     this.dashCooldownSec = Math.max(0, this.dashCooldownSec - dtSec);
     this.dashTimerSec = Math.max(0, this.dashTimerSec - dtSec);
-    const pulsed = typeof controller.consumeAction === "function" && controller.consumeAction("dash");
+    const pulsed = Boolean(controller.consumeAction && controller.consumeAction("dash"));
     const isFreshDash = (controller.dash && !this.dashWasHeld) || pulsed;
     if (isFreshDash && this.dashCooldownSec <= 0 && !this.isStunned() && !this.isDead) {
       if (this.consumeStamina(CombatConfig.DASH_STAMINA)) { this.triggerDashImpulse(dir); }

@@ -14,6 +14,7 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   constructor(engine) {
     super(engine, "boss-dossier-overlay");
+    this.hasRaf = typeof requestAnimationFrame === "function" && typeof cancelAnimationFrame === "function";
     this.boundLoop = this.renderLoop.bind(this);
     this.initSlideData();
     this.preloadDossierArt();
@@ -64,8 +65,8 @@ class BossDossierPopup extends BaseOverlayPopup {
     this.slideIndex = 0; this.slideClockSec = 0; this.animSec = 0; this.lastTs = 0;
     super.pauseAndShow();
     this.syncHeaderAndCta();
-    if (typeof focusElementDom === "function") { focusElementDom("boss-dossier-continue-btn"); }
-    if (typeof requestAnimationFrame === "function" && !this.rafId) { this.rafId = requestAnimationFrame(this.boundLoop); }
+    focusElementDom("boss-dossier-continue-btn");
+    if (this.hasRaf && !this.rafId) { this.rafId = requestAnimationFrame(this.boundLoop); }
   }
 
   /**
@@ -74,10 +75,10 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   confirmContinue() {
     if (!this.isOpen) { return; }
-    if (this.rafId && typeof cancelAnimationFrame === "function") { cancelAnimationFrame(this.rafId); }
+    if (this.rafId && this.hasRaf) { cancelAnimationFrame(this.rafId); }
     this.rafId = null;
     super.resumeAndHide();
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
+    focusElementDom("game-canvas");
   }
 
   /**
@@ -132,7 +133,7 @@ class BossDossierPopup extends BaseOverlayPopup {
     if (this.isTouchMobileDevice()) { cta = "TAP TO CONTINUE"; }
     if (cta === this.lastCtaLabel) { return; }
     this.lastCtaLabel = cta;
-    if (typeof renderTextById === "function") { renderTextById("boss-dossier-continue-btn", cta); }
+    renderTextById("boss-dossier-continue-btn", cta);
   }
 
   /**
@@ -143,7 +144,7 @@ class BossDossierPopup extends BaseOverlayPopup {
     const boss = this.engine && this.engine.bossCutscene && this.engine.bossCutscene.boss;
     let title = "PREDATOR BOSS"; if (BossMosasaurusStages.isMosaActive(boss)) { title = "MOSASAURUS"; }
     this.lastCtaLabel = "";
-    if (typeof renderTextById === "function") { renderTextById("dossier-boss-name", title); }
+    renderTextById("dossier-boss-name", title);
     this.syncCtaLabel();
   }
 
@@ -169,7 +170,7 @@ class BossDossierPopup extends BaseOverlayPopup {
    */
   drawCanvasFrame() {
     const cv = (typeof document !== "undefined") && document.getElementById("boss-dossier-canvas");
-    if (!cv || typeof cv.getContext !== "function") { return; }
+    if (!cv || !cv.getContext) { return; }
     const ctx = cv.getContext("2d"); if (!ctx) { return; }
     this.drawOceanBackdrop(ctx, cv.width, cv.height);
     if (this.slideIndex === 0) { this.drawStealthSlide(ctx, cv.width, cv.height); }

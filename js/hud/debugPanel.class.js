@@ -15,17 +15,21 @@ class DebugPanel {
   }
 
   /**
+   * Central &&-gate verifying active engine and world before syncing or running debug tools.
+   * @returns {boolean} True when DebugPanel may read telemetry or execute actions.
+   */
+  canOperateDebug() {
+    return Boolean(this.engine && this.engine.world && this.engine.world.character);
+  }
+
+  /**
    * Expands or collapses the top debug bar and updates ARIA state and live values.
    * @returns {void}
    */
   togglePanel() {
     this.isOpen = !this.isOpen;
-    if (typeof setElementVisibilityDom === "function") {
-      setElementVisibilityDom("debug-drawer", this.isOpen);
-    }
-    if (typeof renderAttrById === "function") {
-      renderAttrById("debug-toggle-btn", "aria-expanded", String(this.isOpen));
-    }
+    setElementVisibilityDom("debug-drawer", this.isOpen);
+    renderAttrById("debug-toggle-btn", "aria-expanded", String(this.isOpen));
     if (this.isOpen) { this.syncTelemetry(); }
   }
 
@@ -34,7 +38,7 @@ class DebugPanel {
    * @returns {void}
    */
   syncTelemetry() {
-    if (!this.isOpen || !this.engine || !this.engine.world) { return; }
+    if (!this.isOpen || !this.canOperateDebug()) { return; }
     const ch = this.engine.world.character;
     this.syncVitalsTelemetry(ch);
     this.syncWorldTelemetry(ch);
@@ -48,7 +52,6 @@ class DebugPanel {
    * @returns {void}
    */
   syncVitalsTelemetry(ch) {
-    if (typeof renderTextById !== "function") { return; }
     renderTextById("dbg-anim", "ANIM: " + ch.getActiveAnimationState());
     renderTextById("dbg-pos", "POS: " + Math.round(ch.x) + "," + Math.round(ch.y));
     renderTextById("dbg-hp", "HP: " + Math.round(ch.health) + "/" + ch.maxHealth);
@@ -66,7 +69,6 @@ class DebugPanel {
    * @returns {void}
    */
   syncWorldTelemetry(ch) {
-    if (typeof renderTextById !== "function") { return; }
     const enemies = this.engine.world.spawner.getAllEnemies();
     const stunned = this.countStunnedEnemies(enemies);
     const corpses = this.engine.combatManager.corpses.length;
@@ -86,14 +88,10 @@ class DebugPanel {
     if (ch.godMode) { godTxt = "GOD: ON"; }
     let boxTxt = "HITBOX: OFF";
     if (this.showHitboxes) { boxTxt = "HITBOX: ON"; }
-    if (typeof renderTextById === "function") {
-      renderTextById("dbg-btn-god", godTxt);
-      renderTextById("dbg-btn-hitbox", boxTxt);
-    }
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("dbg-btn-god", "debug-btn--active", Boolean(ch.godMode));
-      setElementClassStateDom("dbg-btn-hitbox", "debug-btn--active", this.showHitboxes);
-    }
+    renderTextById("dbg-btn-god", godTxt);
+    renderTextById("dbg-btn-hitbox", boxTxt);
+    setElementClassStateDom("dbg-btn-god", "debug-btn--active", Boolean(ch.godMode));
+    setElementClassStateDom("dbg-btn-hitbox", "debug-btn--active", this.showHitboxes);
   }
 
   /**

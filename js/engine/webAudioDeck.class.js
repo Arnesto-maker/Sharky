@@ -182,9 +182,9 @@ class WebAudioDeck {
    */
   unlockContext() {
     if (!this.enabled || !this.audioCtx) { return; }
-    if (this.audioCtx.state === "suspended" && typeof this.audioCtx.resume === "function") {
+    if (this.audioCtx.state === "suspended" && this.audioCtx.resume) {
       const p = this.audioCtx.resume();
-      if (p && typeof p.catch === "function") { p.catch(this.boundIgnoreError); }
+      if (p && p.catch) { p.catch(this.boundIgnoreError); }
     }
   }
 

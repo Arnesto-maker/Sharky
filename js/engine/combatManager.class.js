@@ -58,7 +58,7 @@ class CombatManager {
    */
   stepModeSwitch(char, controller) {
     const prev = char.activeRangeMode;
-    const pulsed = typeof controller.consumeAction === "function" && controller.consumeAction("cycleMode");
+    const pulsed = Boolean(controller.consumeAction && controller.consumeAction("cycleMode"));
     const freshShift = (Boolean(controller.cycleMode) && !this.cycleModeWasHeld) || pulsed;
     this.cycleModeWasHeld = Boolean(controller.cycleMode);
     if (freshShift) { this.cycleUnlockedRangeMode(char); }
@@ -90,8 +90,8 @@ class CombatManager {
    * @returns {void}
    */
   stepSkillInputs(char, controller, nowMs) {
-    const pSlap = typeof controller.consumeAction === "function" && controller.consumeAction("finSlap");
-    const pRange = typeof controller.consumeAction === "function" && controller.consumeAction("range");
+    const pSlap = Boolean(controller.consumeAction && controller.consumeAction("finSlap"));
+    const pRange = Boolean(controller.consumeAction && controller.consumeAction("range"));
     const freshSlap = (Boolean(controller.finSlap) && !this.finSlapWasHeld) || pSlap;
     const freshRange = (Boolean(controller.range) && !this.rangeWasHeld) || pRange;
     this.finSlapWasHeld = Boolean(controller.finSlap);
@@ -364,9 +364,7 @@ class CombatManager {
     this.hud.setStamina(char.stamina);
     this.hud.setExp(CombatConfig.getLevelExpPercent(char.level, char.exp));
     this.hud.setArmourVisible(char.hasBubbleArmor);
-    if (typeof this.hud.syncCombatState === "function") {
-      this.hud.syncCombatState(char);
-    }
+    this.hud.syncCombatState(char);
   }
 
   /**
@@ -375,9 +373,7 @@ class CombatManager {
    * @returns {void}
    */
   playTone(kind) {
-    if (this.audioManager && typeof this.audioManager.playSynthTone === "function") {
-      this.audioManager.playSynthTone(kind);
-    }
+    if (this.audioManager) { this.audioManager.playSynthTone(kind); }
   }
 
   /**

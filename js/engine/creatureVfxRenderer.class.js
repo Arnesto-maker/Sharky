@@ -158,7 +158,7 @@ class CreatureVfxRenderer {
    * @returns {OffscreenCanvas|HTMLImageElement} Ready 1:1 surface or raw image fallback.
    */
   getBakedVfxSurface(path, img, size) {
-    if (typeof OffscreenCanvas !== "function" || size <= 0) { return img; }
+    if (!DrawableObject.hasOffscreenCanvas() || size <= 0) { return img; }
     const key = "vfx|" + path + "|" + size;
     if (!DrawableObject.bakedCache[key]) {
       const surf = new OffscreenCanvas(size, size);

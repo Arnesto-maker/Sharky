@@ -55,9 +55,7 @@ class CreatureCollisionMatrix {
    * @returns {number} Effective collision radius in design pixels.
    */
   getEntityRadius(entity) {
-    if (typeof entity.getActiveCollisionRadius === "function") {
-      return entity.getActiveCollisionRadius();
-    }
+    if (entity.getActiveCollisionRadius) { return entity.getActiveCollisionRadius(); }
     return entity.collisionRadius;
   }
 

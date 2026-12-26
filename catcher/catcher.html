@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'%3E%3Crect width='80' height='60' rx='12' fill='%230b1320'/%3E%3Cpath d='M63 14C53 31 41 49 25 49 14 49 9 41 10 30 11 19 19 12 29 12 42 12 47 28 53 41 56 47 61 49 68 44' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="catcher.css">
+</head>
+<body onload="initDefaultCatcherPage()">
+  <a class="skip-link" href="#default-catcher-action">Direkt zur Aktion springen</a>
+  <svg class="catcher-bg-nodes" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="catcher-node-lines">
+      <line x1="48" y1="84" x2="176" y2="152"></line>
+      <line x1="176" y1="152" x2="86" y2="296"></line>
+      <line x1="86" y1="296" x2="232" y2="394"></line>
+      <line x1="232" y1="394" x2="118" y2="546"></line>
+      <line x1="176" y1="152" x2="292" y2="238"></line>
+      <line x1="292" y1="238" x2="232" y2="394"></line>
+      <line x1="48" y1="84" x2="268" y2="66"></line>
+      <line x1="268" y1="66" x2="176" y2="152"></line>
+      <line x1="1152" y1="92" x2="1018" y2="164"></line>
+      <line x1="1018" y1="164" x2="1116" y2="312"></line>
+      <line x1="1116" y1="312" x2="964" y2="412"></line>
+      <line x1="964" y1="412" x2="1088" y2="562"></line>
+      <line x1="1018" y1="164" x2="902" y2="246"></line>
+      <line x1="902" y1="246" x2="964" y2="412"></line>
+      <line x1="1152" y1="92" x2="932" y2="74"></line>
+      <line x1="932" y1="74" x2="1018" y2="164"></line>
+    </g>
+    <g class="catcher-node-bridges">
+      <line x1="268" y1="66" x2="932" y2="74"></line>
+      <line x1="118" y1="546" x2="1088" y2="562"></line>
+    </g>
+    <g class="catcher-node-dots">
+      <circle cx="48" cy="84" r="3"></circle>
+      <circle cx="268" cy="66" r="2.6"></circle>
+      <circle cx="86" cy="296" r="3"></circle>
+      <circle cx="292" cy="238" r="2.5"></circle>
+      <circle cx="118" cy="546" r="3"></circle>
+      <circle cx="232" cy="394" r="2.8"></circle>
+      <circle cx="1152" cy="92" r="3"></circle>
+      <circle cx="932" cy="74" r="2.6"></circle>
+      <circle cx="1116" cy="312" r="3"></circle>
+      <circle cx="902" cy="246" r="2.5"></circle>
+      <circle cx="1088" cy="562" r="3"></circle>
+    </g>
+    <g class="catcher-node-accents">
+      <circle cx="176" cy="152" r="4" class="catcher-node-pulse"></circle>
+      <circle cx="1018" cy="164" r="4" class="catcher-node-pulse catcher-node-pulse--d1"></circle>
+      <circle cx="964" cy="412" r="3.8" class="catcher-node-pulse catcher-node-pulse--d2"></circle>
+    </g>
+  </svg>
+
+  <div class="main-container">
+    <div class="content-container catcher-page-shell">
+      <header class="catcher-topbar">
+        <div class="catcher-lang-row">
+          <button id="default-catcher-lang-de" type="button" class="catcher-lang-btn catcher-lang-btn--active" aria-pressed="true" onclick="setDefaultCatcherLang('de')">DE</button>
+          <span class="catcher-lang-sep" aria-hidden="true">/</span>
+          <button id="default-catcher-lang-en" type="button" class="catcher-lang-btn" aria-pressed="false" onclick="setDefaultCatcherLang('en')">EN</button>
+        </div>
+      </header>
+
+      <main id="default-catcher-page" class="catcher-stage" role="alert" aria-live="assertive">
+        <div class="catcher-hero">
+          <svg class="catcher-alpha-svg" viewBox="0 0 80 60" role="img" aria-label="Alpha status emblem">
+            <path d="M 63 14 C 53 31, 41 49, 25 49 C 14 49, 9 41, 10 30 C 11 19, 19 12, 29 12 C 42 12, 47 28, 53 41 C 56 47, 61 49, 68 44"></path>
+          </svg>
+          <p class="catcher-oops">- oops -</p>
+        </div>
+
+        <section class="catcher-content" aria-labelledby="default-catcher-heading">
+          <h1 id="default-catcher-heading" class="catcher-heading">Problem aufgetreten:</h1>
+          <p id="default-catcher-body" class="catcher-body">Die Anwendung konnte nicht vollständig gestartet werden. Bitte kehre zurück und starte einen sauberen Neustart.</p>
+          <p id="default-catcher-online-hint" class="catcher-online-hint d-none" aria-live="polite"></p>
+          <div class="catcher-actions">
+            <button id="default-catcher-action" type="button" class="catcher-action-btn" onclick="retryDefaultCatcher()">Zurück zum Spiel</button>
+            <span id="default-catcher-ref" class="catcher-ref">Ref: BOOT_CHECK</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="catcher-spacer" aria-hidden="true"></footer>
+    </div>
+  </div>
+  <script src="catcher.js"></script>
+</body>
+</html>

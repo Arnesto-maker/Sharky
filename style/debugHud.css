@@ -165,9 +165,7 @@
   inset: 0;
   z-index: 60;
   width: 100%;
-  max-width: 1920px;
-  max-height: 96dvh;
-  margin: 0 auto;
+  height: 100%;
   padding: clamp(1rem, 3vw, 2rem);
   background: rgba(4, 14, 28, 0.92);
   backdrop-filter: blur(12px);
@@ -180,6 +178,7 @@
   width: min(92vw, 460px);
   max-width: 1920px;
   max-height: 90dvh;
+  overflow-y: auto;
   padding: clamp(1.2rem, 3vw, 2rem);
   border-radius: 18px;
   border: 2px solid rgba(0, 229, 255, 0.65);

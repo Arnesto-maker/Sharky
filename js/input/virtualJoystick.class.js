@@ -36,16 +36,24 @@ class VirtualJoystick {
   }
 
   /**
+   * Central &&-gate verifying that the joystick pad element supports bounding-box reads.
+   * @returns {boolean} True when pad geometry can be measured safely.
+   */
+  canReadPadBounds() {
+    return Boolean(this.padElement && this.padElement.getBoundingClientRect);
+  }
+
+  /**
    * Activates the 360-degree joystick on left-thumb press and blocks canvas bubbling.
    * @param {PointerEvent} event - Browser pointer event.
    * @returns {void}
    */
   handlePointerDown(event) {
     if (!event) { return; }
-    if (typeof event.stopPropagation === "function") { event.stopPropagation(); }
-    if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
+    if (event.stopPropagation) { event.stopPropagation(); }
+    unlockBackgroundMusic();
     this.activePointerId = event.pointerId;
-    if (this.padElement && typeof this.padElement.setPointerCapture === "function") {
+    if (this.padElement && this.padElement.setPointerCapture) {
       this.padElement.setPointerCapture(event.pointerId);
     }
     this.updateFromClientPoint(event.clientX, event.clientY);
@@ -58,7 +66,7 @@ class VirtualJoystick {
    */
   handlePointerMove(event) {
     if (!event || this.activePointerId !== event.pointerId) { return; }
-    if (typeof event.stopPropagation === "function") { event.stopPropagation(); }
+    if (event.stopPropagation) { event.stopPropagation(); }
     this.updateFromClientPoint(event.clientX, event.clientY);
   }
 
@@ -91,7 +99,7 @@ class VirtualJoystick {
    * @returns {number} Active maximum radius in CSS pixels.
    */
   getEffectiveRadius() {
-    if (this.padElement && typeof this.padElement.getBoundingClientRect === "function") {
+    if (this.canReadPadBounds()) {
       const rect = this.padElement.getBoundingClientRect();
       if (rect && rect.width > 0) {
         return Math.max(24, Math.min(this.maxRadiusPx, rect.width * 0.36));
@@ -107,7 +115,7 @@ class VirtualJoystick {
    * @returns {void}
    */
   updateFromClientPoint(clientX, clientY) {
-    if (!this.padElement || typeof this.padElement.getBoundingClientRect !== "function") { return; }
+    if (!this.canReadPadBounds()) { return; }
     const rect = this.padElement.getBoundingClientRect();
     if (!rect || rect.width <= 0 || rect.height <= 0) { return; }
     const ox = clientX - (rect.left + rect.width * 0.5);
@@ -126,8 +134,7 @@ class VirtualJoystick {
     const dist = Math.hypot(ox, oy);
     const ratio = Math.min(dist, radius) / radius;
     if (dist <= 0.001 || ratio <= this.deadzoneRatio) { this.applyDeadzoneState(ox * 0.5, oy * 0.5); return; }
-    let sens = 1;
-    if (typeof getMouseSensitivityRatio === "function") { sens = getMouseSensitivityRatio(); }
+    const sens = getMouseSensitivityRatio();
     this.dx = ox / dist; this.dy = oy / dist;
     this.strength = Math.min(1, ((ratio - this.deadzoneRatio) / (1 - this.deadzoneRatio)) * sens);
     this.active = true;
@@ -144,7 +151,7 @@ class VirtualJoystick {
   applyDeadzoneState(kx, ky) {
     this.dx = 0; this.dy = 0; this.strength = 0; this.active = false;
     if (this.controller) { this.controller.setTouchVector(0, 0, 0, false); }
-    if (typeof renderJoystickKnobDom === "function") { renderJoystickKnobDom(kx, ky, true); }
+    renderJoystickKnobDom(kx, ky, true);
   }
 
   /**
@@ -157,9 +164,7 @@ class VirtualJoystick {
    */
   syncKnobFromVector(dx, dy, strength, active) {
     const mag = Math.max(0, Math.min(1, strength)) * this.getEffectiveRadius();
-    if (typeof renderJoystickKnobDom === "function") {
-      renderJoystickKnobDom(dx * mag, dy * mag, Boolean(active));
-    }
+    renderJoystickKnobDom(dx * mag, dy * mag, Boolean(active));
   }
 
   /**

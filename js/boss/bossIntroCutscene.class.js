@@ -16,6 +16,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
    */
   constructor(engine) {
     super(engine, "cutscene-skip-overlay");
+    this.contractReady = Boolean(engine && engine.world && engine.designCanvas);
     this.destruction = new BossBarrierDestruction();
     const cfg = { worldWidth: engine.world.worldWidth, surfaceY: engine.world.surfaceY, sandLineY: engine.world.sandLineY };
     this.boss = new FinalBoss(engine.designCanvas, cfg);
@@ -78,10 +79,8 @@ class BossIntroCutscene extends BaseOverlayPopup {
    * @returns {void}
    */
   setCutsceneHudMode(active) {
-    if (typeof setElementClassStateDom === "function") {
-      setElementClassStateDom("game-stage", "cutscene--active", Boolean(active));
-    }
-    if (active && typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
+    setElementClassStateDom("game-stage", "cutscene--active", Boolean(active));
+    if (active) { releaseBossPeekDom(); }
   }
   /**
    * Opens the "Skip Cutscene?" prompt when TAB (Desktop) or Pause icon (Mobile) is pressed during cutscene.
@@ -91,14 +90,14 @@ class BossIntroCutscene extends BaseOverlayPopup {
     if (!this.isPlaying) { return false; }
     if (this.isOpen) { this.resumeCutsceneWatch(); return true; }
     super.pauseAndShow();
-    if (typeof focusElementDom === "function") { focusElementDom("cutscene-skip-confirm-btn"); }
+    focusElementDom("cutscene-skip-confirm-btn");
     return true;
   }
   /**
    * Resumes watching the Boss Introduction Cutscene from the "Skip Cutscene?" dialog.
    * @returns {void}
    */
-  resumeCutsceneWatch() { super.resumeAndHide(); if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); } }
+  resumeCutsceneWatch() { super.resumeAndHide(); focusElementDom("game-canvas"); }
   /**
    * Immediately skips to Ende Introduction with identical deterministic world, stealth, barrier, and Boss state.
    * @returns {void}
@@ -111,7 +110,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     this.destruction.shakeTimerSec = 0;
     this.placeSharkyHiddenInFlora(char);
     this.finishCutscene();
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
+    focusElementDom("game-canvas");
   }
   /**
    * Places Sharky cleanly inside Flora P at full stealth blend ("gone") when skipping.

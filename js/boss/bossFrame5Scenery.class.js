@@ -13,10 +13,9 @@ class BossFrame5Scenery extends DrawableObject {
   constructor(canvas, floorFlora) {
     super(canvas);
     this.floorFloraRef = floorFlora || null;
-    this.preloadRockAssets();
-    this.buildRockCanyon();
-    this.buildDenseFlora();
-    this.buildTurbulencePool();
+    this.hasFloraContract = Boolean(this.floorFloraRef && this.floorFloraRef.tileDefs);
+    this.preloadRockAssets(); this.buildRockCanyon();
+    this.buildDenseFlora(); this.buildTurbulencePool();
   }
   /**
    * Preloads barrier variants and foreground rock occluders into the inherited imageCache.
@@ -303,7 +302,7 @@ class BossFrame5Scenery extends DrawableObject {
    * @returns {void}
    */
   blitShearedFlora(ctx, item, base, raw, topShift) {
-    const canShear = topShift !== 0 && typeof ctx.transform === "function";
+    const canShear = Boolean(topShift !== 0 && ctx.transform);
     const shearC = -topShift / item.h;
     if (canShear) { ctx.save(); ctx.transform(1, 0, shearC, 1, -shearC * (item.wy + item.h), 0); }
     if (base) { ctx.drawImage(base, item.wx, item.wy, item.w, item.h); }

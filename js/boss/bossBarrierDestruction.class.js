@@ -90,6 +90,15 @@ class BossBarrierDestruction {
     for (let i = 0; i < barriers.length; i++) { barriers[i].resetDestruction(); }
   }
   /**
+   * Central &&-gate verifying active Boss and non-empty barrier list before smash checks.
+   * @param {FinalBoss|null} boss - Active FinalBoss instance.
+   * @param {Array<Barrier>|null} barriers - World barrier list.
+   * @returns {boolean} True when barrier smash checks may execute.
+   */
+  canCheckBarriers(boss, barriers) {
+    return Boolean(boss && boss.active && barriers && barriers.length > 0);
+  }
+  /**
    * Universal rule: Boss breaks barriers progressively whether armored (no HP loss) or unarmored (takes self-damage).
    * @param {FinalBoss} boss - Active FinalBoss instance.
    * @param {Array<Barrier>} barriers - World barrier list.
@@ -97,7 +106,7 @@ class BossBarrierDestruction {
    * @returns {number} Count of barrier stages destroyed on this tick.
    */
   checkArmoredBossVsBarriers(boss, barriers, engine) {
-    if (!boss || !boss.active) { return 0; }
+    if (!this.canCheckBarriers(boss, barriers)) { return 0; }
     const hasBubble = boss.armor > 0 && boss.bubbleVisible;
     let hits = 0;
     for (let i = 0; i < barriers.length; i++) {
@@ -192,9 +201,7 @@ class BossBarrierDestruction {
    * @returns {void}
    */
   triggerShatterFeedback(engine, isCollapse = false) {
-    if (typeof isHapticsAllowed === "function" && isHapticsAllowed() && typeof runDeviceVibrationDom === "function") {
-      runDeviceVibrationDom(65);
-    }
+    if (isHapticsAllowed()) { runDeviceVibrationDom(65); }
     if (!engine) { return; }
     if (engine.hapticManager) { engine.hapticManager.triggerEvent("barrier", -1, 1); }
     let sfxKey = "barrierCrack";

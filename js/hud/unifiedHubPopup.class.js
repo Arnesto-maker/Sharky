@@ -30,7 +30,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
     super.pauseAndShow();
     this.syncOpenFlags(true);
     this.syncHubUi();
-    if (typeof focusElementDom === "function") { focusElementDom("hub-continue-btn"); }
+    focusElementDom("hub-continue-btn");
   }
 
   /**
@@ -51,7 +51,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
   closePopup() {
     super.resumeAndHide();
     this.syncOpenFlags(false);
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
+    focusElementDom("game-canvas");
   }
 
   /**
@@ -115,9 +115,7 @@ class UnifiedHubPopup extends BaseOverlayPopup {
     if (!char) { return; }
     if (this.marketPopup) { this.marketPopup.syncMarketUi(); }
     if (this.skillPopup) { this.skillPopup.syncSkillUi(); }
-    if (typeof renderHubHeaderDom === "function") {
-      renderHubHeaderDom(char, this.activeTab, PlayerHud.toRomanLevel(char.level));
-    }
-    if (typeof syncHubKeyLabelsDom === "function") { syncHubKeyLabelsDom(); }
+    renderHubHeaderDom(char, this.activeTab, PlayerHud.toRomanLevel(char.level));
+    syncHubKeyLabelsDom();
   }
 }

@@ -148,15 +148,22 @@ class FloraStealthSystem {
   }
 
   /**
+   * Central &&-gate verifying living Character and World references before stepping stealth.
+   * @param {World} world - Active game world.
+   * @returns {boolean} True when flora stealth simulation may run.
+   */
+  canStepStealth(world) {
+    return Boolean(this.character && !this.character.isDead && world);
+  }
+
+  /**
    * Clears stealth state immediately when Sharky is dead and notifies BossHud.
    * @param {BossHud|null} bossHud - Active BossHud instance or null.
    * @returns {void}
    */
   applyDeadOrInactiveState(bossHud) {
     this.reset();
-    if (bossHud && typeof bossHud.setTargetGone === "function") {
-      bossHud.setTargetGone(false);
-    }
+    if (bossHud && bossHud.setTargetGone) { bossHud.setTargetGone(false); }
   }
 
   /**
@@ -182,17 +189,15 @@ class FloraStealthSystem {
    * @returns {void}
    */
   update(dtSec, world, bossHud = null) {
+    if (!this.canStepStealth(world)) { this.applyDeadOrInactiveState(bossHud); return; }
     const char = this.character;
-    if (!char || char.isDead) { this.applyDeadOrInactiveState(bossHud); return; }
     this.revealTimerSec = Math.max(0, this.revealTimerSec - dtSec);
     this.detectFreshAttackAction(char);
     const c = char.getCollisionCenter();
     this.isOverlappingFlora = this.isCenterInsideStealthFlora(c.cx, c.cy, this.ensureStealthBoxes(world));
     this.isHiddenInFlora = this.isOverlappingFlora && this.revealTimerSec <= 0;
     this.stepStealthBlend(dtSec);
-    if (bossHud && typeof bossHud.setTargetGone === "function") {
-      bossHud.setTargetGone(this.isHiddenInFlora);
-    }
+    if (bossHud && bossHud.setTargetGone) { bossHud.setTargetGone(this.isHiddenInFlora); }
   }
 
   /**
@@ -217,7 +222,7 @@ class FloraStealthSystem {
    * @returns {OffscreenCanvas|null} Cached 1:1 shadow silhouette surface or null.
    */
   getOrBakeShadowSurface(char, destW, destH) {
-    if (typeof OffscreenCanvas !== "function" || !char.isImageLoaded() || destW <= 0 || destH <= 0) {
+    if (!DrawableObject.hasOffscreenCanvas() || !char.isImageLoaded() || destW <= 0 || destH <= 0) {
       return null;
     }
     const id = char.img.assetKey || char.img.src || "raw";

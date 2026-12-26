@@ -147,7 +147,7 @@ class MarketPopup extends BaseOverlayPopup {
    * @returns {void}
    */
   playBuySound() {
-    if (this.engine && this.engine.audioManager && typeof this.engine.audioManager.playSynthTone === "function") {
+    if (this.engine && this.engine.audioManager) {
       this.engine.audioManager.playSynthTone("buy");
     }
   }
@@ -163,7 +163,7 @@ class MarketPopup extends BaseOverlayPopup {
     this.engine.hud.setPoison(char.poisonBottles);
     this.engine.hud.setArmourVisible(char.hasBubbleArmor);
     if (this.engine.collisionManager) { this.engine.collisionManager.syncBuyHintState(char.coins); }
-    if (typeof this.engine.hud.syncCombatState === "function") { this.engine.hud.syncCombatState(char); }
+    this.engine.hud.syncCombatState(char);
   }
 
   /**
@@ -172,7 +172,7 @@ class MarketPopup extends BaseOverlayPopup {
    */
   syncMarketUi() {
     const char = this.getPlayer();
-    if (!char || typeof renderMarketModalDom !== "function") { return; }
+    if (!char) { return; }
     const rows = [];
     for (let i = 0; i < this.items.length; i++) {
       rows.push(this.buildRowViewModel(char, this.items[i]));

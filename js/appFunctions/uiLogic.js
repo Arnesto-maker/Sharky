@@ -113,7 +113,6 @@ const spendSkillUpgrade = (upgradeId) => {
  */
 const isMarketActionKey = (code) => {
   if (!code || code === "Escape") { return false; }
-  if (typeof getKeyBindingCode !== "function") { return code === "KeyB"; }
   const mainCode = getKeyBindingCode("market", "main") || "KeyB";
   const altCode = getKeyBindingCode("market", "alt") || "";
   return code === mainCode || (altCode.length > 0 && code === altCode);
@@ -124,16 +123,11 @@ const isMarketActionKey = (code) => {
  * @returns {void}
  */
 const syncHubKeyLabelsDom = () => {
-  let mainLabel = "B";
-  let altLabel = "";
-  if (typeof getKeyBindingCode === "function" && typeof formatKeyCodeLabel === "function") {
-    mainLabel = formatKeyCodeLabel(getKeyBindingCode("market", "main") || "KeyB");
-    const altCode = getKeyBindingCode("market", "alt");
-    if (altCode) { altLabel = formatKeyCodeLabel(altCode); }
-  }
-  renderTextById("hud-key-hub", mainLabel);
+  const mainLabel = formatKeyCodeLabel(getKeyBindingCode("market", "main") || "KeyB");
+  const altCode = getKeyBindingCode("market", "alt");
   let btnKeys = mainLabel;
-  if (altLabel) { btnKeys = mainLabel + " / " + altLabel; }
+  if (altCode) { btnKeys = mainLabel + " / " + formatKeyCodeLabel(altCode); }
+  renderTextById("hud-key-hub", mainLabel);
   renderTextById("hub-continue-btn", "CONTINUE [" + btnKeys + "]");
   syncBossKeyLabelDom();
 };
@@ -143,10 +137,7 @@ const syncHubKeyLabelsDom = () => {
  * @returns {void}
  */
 const syncBossKeyLabelDom = () => {
-  let label = "F";
-  if (typeof getKeyBindingCode === "function" && typeof formatKeyCodeLabel === "function") {
-    label = formatKeyCodeLabel(getKeyBindingCode("bossStats", "main") || "KeyF");
-  }
+  const label = formatKeyCodeLabel(getKeyBindingCode("bossStats", "main") || "KeyF");
   renderTextById("hud-key-boss", label);
 };
 
@@ -158,14 +149,10 @@ const syncBossKeyLabelDom = () => {
 const setBossPeekHoldDom = (isHeld) => {
   const eng = window.gameEngine;
   const canShow = Boolean(isHeld && eng && eng.bossHud && eng.bossHud.active);
-  if (typeof setElementVisibilityDom === "function") {
-    setElementVisibilityDom("hud-boss-peek-card", canShow);
-    setElementVisibilityDom("mob-boss-peek-card", canShow);
-  }
-  if (typeof setElementClassStateDom === "function") {
-    setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--held", canShow);
-    setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--held", canShow);
-  }
+  setElementVisibilityDom("hud-boss-peek-card", canShow);
+  setElementVisibilityDom("mob-boss-peek-card", canShow);
+  setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--held", canShow);
+  setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--held", canShow);
 };
 
 /**
@@ -174,7 +161,7 @@ const setBossPeekHoldDom = (isHeld) => {
  * @returns {void}
  */
 const holdBossPeekDom = (event) => {
-  if (event && typeof event.preventDefault === "function") { event.preventDefault(); }
+  if (event && event.preventDefault) { event.preventDefault(); }
   setBossPeekHoldDom(true);
 };
 
@@ -283,7 +270,7 @@ const renderPortraitLockFrameDom = (src) => {
   const frameEl = document.getElementById("portrait-anim-frame");
   if (!frameEl) { return; }
   let current = frameEl.src;
-  if (typeof frameEl.getAttribute === "function") { current = frameEl.getAttribute("src"); }
+  if (frameEl.getAttribute) { current = frameEl.getAttribute("src"); }
   if (current !== src) { frameEl.setAttribute("src", src); }
   if (frameEl.style) {
     frameEl.style.opacity = "1";

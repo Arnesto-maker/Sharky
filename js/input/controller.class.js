@@ -76,7 +76,7 @@ class Controller {
     this.touchDx = 0; this.touchDy = 0; this.touchStrength = 0; this.touchActive = false;
     this.actionPulses = { dash: false, finSlap: false, range: false, cycleMode: false };
     if (this.virtualJoystick) { this.virtualJoystick.activePointerId = null; }
-    if (typeof releaseBossPeekDom === "function") { releaseBossPeekDom(); }
+    releaseBossPeekDom();
     this.syncMoveSource();
   }
 
@@ -150,7 +150,7 @@ class Controller {
    * @returns {void}
    */
   handlePointerDown(event) {
-    if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
+    unlockBackgroundMusic();
     if (!this.isPointerInputAllowed(event)) { return; }
     this.pointerActive = true;
     this.updatePointerPosition(event);
@@ -184,7 +184,7 @@ class Controller {
    * @returns {void}
    */
   updatePointerPosition(event) {
-    if (!this.canvasElement || typeof this.canvasElement.getBoundingClientRect !== "function") { return; }
+    if (!this.canvasElement || !this.canvasElement.getBoundingClientRect) { return; }
     const rect = this.canvasElement.getBoundingClientRect();
     if (!rect || rect.width <= 0 || rect.height <= 0) { return; }
     this.pointerX = ((event.clientX - rect.left) / rect.width) * this.canvasElement.width;
@@ -210,8 +210,7 @@ class Controller {
    * @returns {number} Smooth throttle strength in [0, 1].
    */
   computeArrivalStrength(dist) {
-    let sens = 1;
-    if (typeof getMouseSensitivityRatio === "function") { sens = getMouseSensitivityRatio(); }
+    const sens = getMouseSensitivityRatio();
     const span = (this.arrivalRadius - this.deadzoneRadius) / Math.max(0.25, sens);
     const u = Math.max(0, Math.min(1, (dist - this.deadzoneRadius) / span));
     return u * u * (3 - 2 * u);
@@ -284,8 +283,7 @@ class Controller {
   dispatchOverlayKey(event) {
     if (typeof window !== "undefined" && window.gameEngine && window.gameEngine.assetLoader && window.gameEngine.assetLoader.handleKeyDown(event)) { return true; }
     if (typeof window !== "undefined" && window.gameEngine && window.gameEngine.bossDossier && window.gameEngine.bossDossier.handleKeyDown(event)) { return true; }
-    if (typeof handlePauseOverlayKey === "function") { return handlePauseOverlayKey(event); }
-    return false;
+    return handlePauseOverlayKey(event);
   }
 
   /**
@@ -294,7 +292,7 @@ class Controller {
    * @returns {void}
    */
   handleKeyDown(event) {
-    if (typeof unlockBackgroundMusic === "function") { unlockBackgroundMusic(); }
+    unlockBackgroundMusic();
     if (this.dispatchOverlayKey(event)) { return; }
     this.setDirectionKey(event.code, true);
     this.setCombatKey(event, true);
@@ -317,7 +315,6 @@ class Controller {
    * @returns {boolean} True when the code triggers this action.
    */
   matchesActionKey(action, code) {
-    if (typeof getKeyBindingCode !== "function") { return false; }
     return getKeyBindingCode(action, "main") === code || getKeyBindingCode(action, "alt") === code;
   }
 
@@ -332,7 +329,7 @@ class Controller {
     if (this.matchesActionKey("dash", code)) { this.dash = pressed; }
     if (this.matchesActionKey("cycleMode", code)) { this.cycleMode = pressed; }
     if (this.matchesActionKey("finSlap", code)) {
-      if (pressed && typeof event.preventDefault === "function") { event.preventDefault(); }
+      if (pressed && event.preventDefault) { event.preventDefault(); }
       this.finSlap = pressed;
     }
     if (this.matchesActionKey("range", code)) { this.range = pressed; }
@@ -347,7 +344,7 @@ class Controller {
    */
   setBossPeekKey(pressed) {
     this.bossPeek = Boolean(pressed);
-    if (typeof setBossPeekHoldDom === "function") { setBossPeekHoldDom(this.bossPeek); }
+    setBossPeekHoldDom(this.bossPeek);
   }
 
   /**

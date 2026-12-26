@@ -153,7 +153,7 @@ class SharkyEvolution {
     this.applyScaledOffsets(ws, hs);
     this.owner.x = cx - this.owner.width * 0.5;
     this.owner.y = cy - this.owner.height * 0.5;
-    if (typeof this.owner.clampWorldBounds === "function") { this.owner.clampWorldBounds(); }
+    if (this.owner.clampWorldBounds) { this.owner.clampWorldBounds(); }
   }
 
   /**
@@ -181,6 +181,14 @@ class SharkyEvolution {
   }
 
   /**
+   * Central &&-gate verifying owner sprite cache and evolved stage (>= 2) before override.
+   * @returns {boolean} True when evolution sprite override should run.
+   */
+  canApplyEvolvedSprite() {
+    return Boolean(this.owner && this.owner.imageCache && this.stage > 1);
+  }
+
+  /**
    * Synchronizes level and overrides owner.img from stage 2 onward in lockstep with CharacterAnimations.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {number} speed - Current swim speed in px/s.
@@ -189,7 +197,7 @@ class SharkyEvolution {
   stepAndApplySprite(dtSec, speed) {
     this.animSec += dtSec + speed * 0;
     this.syncToLevel(this.owner.level);
-    if (this.stage <= 1) { return; }
+    if (!this.canApplyEvolvedSprite()) { return; }
     const cat = this.stageSprites[this.stage];
     const state = this.owner.getActiveAnimationState();
     const list = this.resolveStateFrames(cat, state);

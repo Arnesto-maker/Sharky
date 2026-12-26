@@ -53,7 +53,7 @@ class CustomElectroPoisonVfx {
    * @returns {OffscreenCanvas|null} Pooled scratch OffscreenCanvas or null.
    */
   static getScratchSurface(w, h) {
-    if (typeof OffscreenCanvas !== "function" || w <= 0 || h <= 0) { return null; }
+    if (!DrawableObject.hasOffscreenCanvas() || w <= 0 || h <= 0) { return null; }
     const key = w + "x" + h;
     if (!CustomElectroPoisonVfx.TINT_POOL[key]) {
       CustomElectroPoisonVfx.TINT_POOL[key] = new OffscreenCanvas(w, h);
@@ -86,6 +86,16 @@ class CustomElectroPoisonVfx {
   }
 
   /**
+   * Central &&-gate verifying loaded sprite and valid scratch 2D context before silhouette tinting.
+   * @param {Enemy|Character} entity - Target entity.
+   * @param {OffscreenCanvasRenderingContext2D|null} tCtx - Scratch 2D context.
+   * @returns {boolean} True when tinted silhouette blit may execute.
+   */
+  static canDrawTinted(entity, tCtx) {
+    return Boolean(entity && entity.isImageLoaded && entity.isImageLoaded() && tCtx && tCtx.clearRect);
+  }
+
+  /**
    * Draws an entity's full-body tinted silhouette via 1:1 GPU blit without expensive shadowBlur passes.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {Enemy|Character} entity - Target entity.
@@ -94,11 +104,10 @@ class CustomElectroPoisonVfx {
    * @returns {boolean} True when the tinted silhouette was drawn.
    */
   static drawTintedEntity(ctx, entity, alpha, spec) {
-    if (typeof entity.isImageLoaded !== "function" || !entity.isImageLoaded()) { return false; }
     const w = Math.round(entity.width); const h = Math.round(entity.height);
     const surf = CustomElectroPoisonVfx.getScratchSurface(w, h);
     const tCtx = surf && surf.getContext("2d");
-    if (!tCtx || typeof tCtx.clearRect !== "function") { return false; }
+    if (!CustomElectroPoisonVfx.canDrawTinted(entity, tCtx)) { return false; }
     CustomElectroPoisonVfx.paintSilhouetteTint(tCtx, entity, w, h, spec);
     ctx.drawImage(surf, entity.prevX + (entity.x - entity.prevX) * alpha, entity.prevY + (entity.y - entity.prevY) * alpha, w, h);
     return true;
@@ -176,7 +185,7 @@ class CustomElectroPoisonVfx {
    * @returns {void}
    */
   drawRisingPoisonMicroBubbles(ctx, box, t) {
-    if (typeof ctx.ellipse !== "function") { return; }
+    if (!ctx.ellipse) { return; }
     ctx.save();
     for (let i = 0; i < 3; i++) {
       const cycle = (t * 0.85 + i * 0.34) % 1;
@@ -216,7 +225,7 @@ class CustomElectroPoisonVfx {
    * @returns {void}
    */
   drawPoisonSplash(ctx, item, fade) {
-    if (typeof ctx.ellipse !== "function") { return; }
+    if (!ctx.ellipse) { return; }
     const p = Math.min(1, item.ageSec / item.maxAgeSec);
     ctx.save();
     for (let i = 0; i < 4; i++) {

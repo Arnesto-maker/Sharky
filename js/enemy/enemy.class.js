@@ -320,7 +320,6 @@ class Enemy extends MovableObject {
    * @returns {void}
    */
   drawAfflictedSprite(ctx, alpha) {
-    if (typeof CustomElectroPoisonVfx !== "function") { super.drawInterpolated(ctx, alpha); return; }
     const dtRem = (1 - alpha) / 60;
     let spec = CustomElectroPoisonVfx.resolvePoisonSpec(this.poisonTimerSec + dtRem, 0.56);
     if (this.isElectroShocked()) { spec = CustomElectroPoisonVfx.resolveElectroSpec(this.stunTimerSec + dtRem); }

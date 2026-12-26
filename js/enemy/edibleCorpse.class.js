@@ -78,9 +78,9 @@ class EdibleCorpse extends DrawableObject {
    * @returns {void}
    */
   capturePreyVisual(enemy) {
-    if (typeof JellyFish === "function" && enemy instanceof JellyFish) { this.preyKind = "jelly"; }
+    if (enemy instanceof JellyFish) { this.preyKind = "jelly"; }
     let list = enemy.IMAGES_SWIM;
-    if (typeof enemy.getFramesForMode === "function") { list = enemy.getFramesForMode("floating"); }
+    if (enemy.getFramesForMode) { list = enemy.getFramesForMode("floating"); }
     if (list && list.length > 0 && enemy.imageCache && enemy.imageCache[list[0]]) {
       this.preyImage = enemy.imageCache[list[0]]; return;
     }

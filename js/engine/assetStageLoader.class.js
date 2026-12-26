@@ -20,6 +20,8 @@ class AssetStageLoader {
    */
   constructor(engine) {
     this.engine = engine;
+    this.hasPerfNow = typeof performance === "object" && Boolean(performance && typeof performance.now === "function");
+    this.hasTimers = typeof setTimeout === "function" && typeof clearTimeout === "function";
     this.boundPoll = this.pollStages.bind(this);
     this.stages = this.createEmptyStages();
   }
@@ -43,7 +45,7 @@ class AssetStageLoader {
    * @returns {number} Current timestamp in milliseconds.
    */
   nowMs() {
-    if (typeof performance === "object" && performance && typeof performance.now === "function") { return performance.now(); }
+    if (this.hasPerfNow) { return performance.now(); }
     return Date.now();
   }
 
@@ -82,7 +84,7 @@ class AssetStageLoader {
    */
   collectAudioStage() {
     const am = this.engine && this.engine.audioManager;
-    if (!am || typeof am.getStageAudioEntries !== "function") { return; }
+    if (!am || !am.getStageAudioEntries) { return; }
     this.stages[4].entries = am.getStageAudioEntries();
   }
 
@@ -171,25 +173,33 @@ class AssetStageLoader {
   startPreloadGate() {
     this.clearPollTimer();
     this.isReady = false; this.awaitingStart = false; this.gateState = "LOADING";
-    if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("stage-gate-start-btn", false); }
-    if (typeof renderTextById === "function") { renderTextById("stage-gate-title", "LOADING ASSETS"); }
-    this.startedAtMs = this.nowMs();
-    this.collectAllStages();
-    this.pollStages();
+    setElementVisibilityDom("stage-gate-start-btn", false);
+    renderTextById("stage-gate-title", "LOADING ASSETS");
+    this.startedAtMs = this.nowMs(); this.collectAllStages(); this.pollStages();
   }
 
   /**
-   * Evaluates all stages and either releases GameEngine or keeps it paused while polling again.
+   * Evaluates all stages and either releases GameEngine, reports total failure, or polls again.
    * @returns {void}
    */
   pollStages() {
     const elapsed = Math.max(0, this.nowMs() - this.startedAtMs);
     const totals = this.evaluateAllStages(elapsed);
-    this.syncOverlayUi(totals);
-    this.syncDebugStageUi();
+    this.syncOverlayUi(totals); this.syncDebugStageUi();
+    if (totals.pending === 0 && totals.loaded === 0 && totals.failed > 0) { this.handleTotalLoadFailure(elapsed); return; }
     if (totals.pending === 0) { this.releaseEngineGate(totals.failed, elapsed); return; }
     this.setOverlayVisible(true);
-    if (typeof setTimeout === "function") { this.pollTimerId = setTimeout(this.boundPoll, 50); }
+    if (this.hasTimers) { this.pollTimerId = setTimeout(this.boundPoll, 50); }
+  }
+
+  /**
+   * Redirects to the standalone default catcher page if all boot assets fail to load.
+   * @param {number} elapsed - Total elapsed load time in milliseconds.
+   * @returns {void}
+   */
+  handleTotalLoadFailure(elapsed) {
+    this.clearPollTimer(); this.gateState = "WARN"; this.elapsedMs = Math.round(elapsed);
+    showDefaultCatcher("asset", "engine");
   }
 
   /**
@@ -197,7 +207,7 @@ class AssetStageLoader {
    * @returns {void}
    */
   clearPollTimer() {
-    if (this.pollTimerId !== null && typeof clearTimeout === "function") { clearTimeout(this.pollTimerId); }
+    if (this.pollTimerId !== null && this.hasTimers) { clearTimeout(this.pollTimerId); }
     this.pollTimerId = null;
   }
 
@@ -237,13 +247,9 @@ class AssetStageLoader {
     this.setOverlayVisible(true);
     let statusMsg = "Assets & Audio buffered — ready to play";
     if (this.gateState === "WARN") { statusMsg = "Loaded with partial assets (check Debug F9)"; }
-    if (typeof renderTextById === "function") {
-      renderTextById("stage-gate-title", "READY TO DIVE");
-      renderTextById("stage-gate-status", statusMsg);
-      renderTextById("stage-gate-start-btn", this.resolveStartLabel());
-    }
-    if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("stage-gate-start-btn", true); }
-    if (typeof focusElementDom === "function") { focusElementDom("stage-gate-start-btn"); }
+    renderTextById("stage-gate-title", "READY TO DIVE"); renderTextById("stage-gate-status", statusMsg);
+    renderTextById("stage-gate-start-btn", this.resolveStartLabel());
+    setElementVisibilityDom("stage-gate-start-btn", true); focusElementDom("stage-gate-start-btn");
   }
 
   /**
@@ -282,12 +288,10 @@ class AssetStageLoader {
    */
   confirmStart() {
     if (!this.awaitingStart) { return false; }
-    this.awaitingStart = false;
-    this.setOverlayVisible(false);
+    this.awaitingStart = false; this.setOverlayVisible(false);
     if (this.engine && this.engine.audioManager) { this.engine.audioManager.unlockMusic(); }
-    if (this.engine && typeof this.engine.startEngineLoop === "function") { this.engine.startEngineLoop(); }
-    if (typeof focusElementDom === "function") { focusElementDom("game-canvas"); }
-    return true;
+    if (this.engine) { this.engine.startEngineLoop(); }
+    focusElementDom("game-canvas"); return true;
   }
 
   /**
@@ -298,7 +302,7 @@ class AssetStageLoader {
   handleKeyDown(event) {
     if (!this.isGateBlocking() || !event || event.code === "Escape" || event.code === "F9") { return false; }
     if (this.awaitingStart && (event.code === "Enter" || event.code === "Space")) {
-      if (typeof event.preventDefault === "function") { event.preventDefault(); }
+      if (event.preventDefault) { event.preventDefault(); }
       this.confirmStart();
     }
     return true;
@@ -310,7 +314,7 @@ class AssetStageLoader {
    * @returns {void}
    */
   setOverlayVisible(visible) {
-    if (typeof setElementVisibilityDom === "function") { setElementVisibilityDom("asset-stage-overlay", Boolean(visible)); }
+    setElementVisibilityDom("asset-stage-overlay", Boolean(visible));
   }
 
   /**
@@ -322,13 +326,9 @@ class AssetStageLoader {
     const done = totals.loaded;
     let pct = 100;
     if (totals.total > 0) { pct = Math.min(100, Math.round((done / totals.total) * 100)); }
-    if (typeof renderTextById === "function") {
-      renderTextById("stage-gate-percent", pct + "%");
-      renderTextById("stage-gate-status", "Assets loaded: " + done + " / " + totals.total);
-    }
-    if (typeof renderBarFillDom === "function") {
-      renderBarFillDom("stage-gate-bar", "stage-gate-fill", pct);
-    }
+    renderTextById("stage-gate-percent", pct + "%");
+    renderTextById("stage-gate-status", "Assets loaded: " + done + " / " + totals.total);
+    renderBarFillDom("stage-gate-bar", "stage-gate-fill", pct);
   }
 
   /**
@@ -336,9 +336,7 @@ class AssetStageLoader {
    * @returns {void}
    */
   syncDebugStageUi() {
-    if (typeof renderTextById === "function") {
-      renderTextById("dbg-stage-gate", "GATE: " + this.gateState + " | " + this.elapsedMs + "ms");
-    }
+    renderTextById("dbg-stage-gate", "GATE: " + this.gateState + " | " + this.elapsedMs + "ms");
     this.applyGateStateClasses("dbg-stage-gate", this.gateState);
     for (let i = 0; i < this.stages.length; i++) {
       this.syncSingleStagePill(this.stages[i]);
@@ -351,9 +349,7 @@ class AssetStageLoader {
    * @returns {void}
    */
   syncSingleStagePill(stage) {
-    if (typeof renderTextById === "function") {
-      renderTextById(stage.domId, stage.label + " " + stage.loaded + "/" + stage.total + " [" + stage.status + "]");
-    }
+    renderTextById(stage.domId, stage.label + " " + stage.loaded + "/" + stage.total + " [" + stage.status + "]");
     this.applyGateStateClasses(stage.domId, stage.status);
   }
 
@@ -364,7 +360,6 @@ class AssetStageLoader {
    * @returns {void}
    */
   applyGateStateClasses(id, state) {
-    if (typeof setElementClassStateDom !== "function") { return; }
     setElementClassStateDom(id, "debug-stage--ready", state === "READY");
     setElementClassStateDom(id, "debug-stage--loading", state === "LOADING" || state === "PENDING");
     setElementClassStateDom(id, "debug-stage--warn", state === "WARN");
