@@ -7,6 +7,14 @@ class BossAttackPhases {
   aimDirX = -1; aimDirY = 0; dashSpeed = 880; telegraphClock = 0;
   projectiles = []; maxBossDrops = 32; evolvedRage = false;
   /**
+   * Preloads all Boss orb sprites into DrawableObject.assetRegistry during Boss boot initialization.
+   */
+  constructor() {
+    if (typeof BossProjectile === "function" && typeof BossProjectile.preloadSprites === "function") {
+      BossProjectile.preloadSprites();
+    }
+  }
+  /**
    * Resets all attack state timers, burst flags, and active Boss projectiles.
    * @returns {void}
    */

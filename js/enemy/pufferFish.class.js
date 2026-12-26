@@ -90,6 +90,7 @@ class PufferFish extends Enemy {
     this.loadImages(this.IMAGES_SWIM);
     this.loadImages(this.IMAGES_INFLATE);
     this.loadImages(this.IMAGES_PUFFED);
+    this.loadImages(this.getDeathSpritePaths());
     this.img = this.imageCache[this.IMAGES_SWIM[0]];
   }
 

@@ -45,9 +45,22 @@ class CreatureVfxRenderer {
   preloadFrameList(paths) {
     if (typeof Image !== "function") { return; }
     for (let i = 0; i < paths.length; i++) {
-      const img = new Image();
-      img.src = paths[i];
+      let img;
+      if (typeof DrawableObject === "function" && typeof DrawableObject.getOrCreateImage === "function") { img = DrawableObject.getOrCreateImage(paths[i]); }
+      else { img = new Image(); img.src = paths[i]; }
       this.vfxImageCache[paths[i]] = img;
+    }
+  }
+
+  /**
+   * Pre-bakes stun-halo VFX frames at exact 132x132 render size before gameplay starts.
+   * @returns {void}
+   */
+  warmupVfxBakes() {
+    for (let i = 0; i < this.STUN_FRAMES.length; i++) {
+      const path = this.STUN_FRAMES[i];
+      const img = this.vfxImageCache[path];
+      if (img && img.complete && img.naturalWidth > 0) { this.getBakedVfxSurface(path, img, 132); }
     }
   }
 

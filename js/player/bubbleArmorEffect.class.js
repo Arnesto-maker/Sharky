@@ -111,6 +111,18 @@ class BubbleArmorEffect extends DrawableObject {
   }
 
   /**
+   * Pre-bakes all eight bubble armor frames (idle, hit, pop) at Sharky's render size before gameplay.
+   * @param {number} width - Sharky draw width in pixels.
+   * @param {number} height - Sharky draw height in pixels.
+   * @returns {void}
+   */
+  warmupBakes(width, height) {
+    DrawableObject.prebakePathList(this.IDLE_FRAMES, width, height);
+    DrawableObject.prebakePathList(this.HIT_FRAMES, width, height);
+    DrawableObject.prebakePathList(this.POP_FRAMES, width, height);
+  }
+
+  /**
    * Draws the 1:1 pre-baked bubble armor aligned over Sharky's body via DrawableObject.draw.
    * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
    * @param {number} x - Interpolated Sharky X position.

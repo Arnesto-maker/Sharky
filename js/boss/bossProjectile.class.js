@@ -2,6 +2,13 @@
  * Boss projectile extending MovableObject with flying -> lingering hazard -> drop conversion lifecycle.
  */
 class BossProjectile extends MovableObject {
+  static ORB_PATHS = [
+    "assets/vfx/boss/lightning-orb-1.png",
+    "assets/vfx/boss/lightning-orb-2.png",
+    "assets/vfx/boss/poison-orb-1.png",
+    "assets/vfx/boss/poison-orb-2.png",
+  ];
+  static ORB_SIZES = [72, 86, 88, 94];
   affinity = "ELECTRO";
   stage = "flying";
   active = true;
@@ -43,6 +50,47 @@ class BossProjectile extends MovableObject {
     if (affinity === "POISON") { base = 35; }
     if (isEnraged) { return Math.round(base * 112) / 100; }
     return base;
+  }
+
+  /**
+   * Registers all four Boss orb sprites in DrawableObject.assetRegistry during boot initialization.
+   * @returns {void}
+   */
+  static preloadSprites() {
+    if (typeof Image !== "function") { return; }
+    for (let i = 0; i < BossProjectile.ORB_PATHS.length; i++) {
+      DrawableObject.getOrCreateImage(BossProjectile.ORB_PATHS[i]);
+    }
+  }
+
+  /**
+   * Pre-bakes all four Boss orb sprites across every combat and hunt size (72, 86, 88, 94 px).
+   * @returns {void}
+   */
+  static warmupOrbBakes() {
+    for (let i = 0; i < BossProjectile.ORB_SIZES.length; i++) {
+      const sz = BossProjectile.ORB_SIZES[i];
+      DrawableObject.prebakePathList(BossProjectile.ORB_PATHS, sz, sz);
+    }
+  }
+
+  /**
+   * Warms up Boss orb bakes, all eight Boss bubble armor frames, and entrance keyframes before Start.
+   * @param {FinalBoss|null} boss - Owning FinalBoss instance.
+   * @returns {void}
+   */
+  static warmupBossVisuals(boss) {
+    BossProjectile.warmupOrbBakes();
+    if (!boss) { return; }
+    if (boss.bubbleEffect && typeof boss.bubbleEffect.warmupBakes === "function") {
+      boss.bubbleEffect.warmupBakes(boss.bubbleDrawW, boss.bubbleDrawH);
+    }
+    if (typeof boss.getFramesForMode === "function") {
+      const intro = boss.getFramesForMode("introduce");
+      const flt = boss.getFramesForMode("floating");
+      if (intro && intro[0]) { DrawableObject.prebakePath(intro[0], boss.width, boss.height); }
+      if (flt && flt[0]) { DrawableObject.prebakePath(flt[0], boss.width, boss.height); }
+    }
   }
 
   /**

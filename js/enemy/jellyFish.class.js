@@ -71,6 +71,7 @@ class JellyFish extends Enemy {
     const base = "assets/enemies/jelly-fish/" + this.variant + "/" + this.color + "/";
     this.IMAGES_SWIM = this.loadSpriteRange(base, 1, 4);
     this.loadImages(this.IMAGES_SWIM);
+    this.loadImages(this.getDeathSpritePaths());
     this.img = this.imageCache[this.IMAGES_SWIM[0]];
   }
 

@@ -376,10 +376,10 @@ class FinalBoss extends Enemy {
   drawBossBubbleSphere(ctx) {
     if (!this.bubbleEffect) { return; }
     const pulse = this.bubblePulseSec / 0.26; const scale = this.bubbleScale * (1 + 0.08 * Math.sin(pulse * Math.PI));
-    const bw = this.bubbleDrawW * scale; const bh = this.bubbleDrawH * scale;
     const midX = this.x + this.width * 0.486; const midY = this.y + this.height * 0.58;
-    ctx.save(); ctx.globalAlpha = 0.86; this.bubbleEffect.drawAt(ctx, midX - bw * 0.5, midY - bh * 0.5, bw, bh); ctx.restore();
-    if (pulse > 0) { this.drawBubbleImpactRing(ctx, midX, midY, bw * 0.45, bh * 0.43, pulse); }
+    ctx.save(); ctx.globalAlpha = 0.86; ctx.translate(midX, midY); ctx.scale(scale, scale);
+    this.bubbleEffect.drawAt(ctx, -this.bubbleDrawW * 0.5, -this.bubbleDrawH * 0.5, this.bubbleDrawW, this.bubbleDrawH); ctx.restore();
+    if (pulse > 0) { this.drawBubbleImpactRing(ctx, midX, midY, this.bubbleDrawW * scale * 0.45, this.bubbleDrawH * scale * 0.43, pulse); }
   }
   /**
    * Draws an expanding electric-cyan destruction shock ellipse around the Boss Bubble Armor.

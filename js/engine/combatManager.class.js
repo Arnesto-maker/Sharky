@@ -31,6 +31,7 @@ class CombatManager {
     this.corpseSystem = new CorpseLevelingSystem(world, audioManager, hapticManager);
     this.corpses = this.corpseSystem.corpses;
     this.shockwaves = this.corpseSystem.shockwaves;
+    if (typeof Projectile === "function" && typeof Projectile.preloadSprites === "function") { Projectile.preloadSprites(); }
   }
 
   /**

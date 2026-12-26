@@ -2,6 +2,10 @@
  * Flying player projectile (STUN, POISON, or DEATHLY) extending MovableObject.
  */
 class Projectile extends MovableObject {
+  static SPRITE_PATHS = [
+    "assets/sharkie/attack/bubble-trap/bubble.png",
+    "assets/sharkie/attack/bubble-trap/poisoned-bubble.png",
+  ];
   mode = "STUN";
   dirX = 1;
   maxRangePx = 696;
@@ -29,6 +33,25 @@ class Projectile extends MovableObject {
     this.maxRangePx = maxRangePx || 696;
     this.initModeSprite();
     this.saveRenderSnapshot();
+  }
+
+  /**
+   * Registers both player bubble projectile sprites in DrawableObject.assetRegistry at boot.
+   * @returns {void}
+   */
+  static preloadSprites() {
+    if (typeof Image !== "function") { return; }
+    for (let i = 0; i < Projectile.SPRITE_PATHS.length; i++) {
+      DrawableObject.getOrCreateImage(Projectile.SPRITE_PATHS[i]);
+    }
+  }
+
+  /**
+   * Pre-bakes both player bubble projectile sprites at exact projectile render size.
+   * @returns {void}
+   */
+  static warmupBakes() {
+    DrawableObject.prebakePathList(Projectile.SPRITE_PATHS, CombatConfig.PROJECTILE_SIZE_PX, CombatConfig.PROJECTILE_SIZE_PX);
   }
 
   /**

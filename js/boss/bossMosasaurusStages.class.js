@@ -15,6 +15,30 @@ class BossMosasaurusStages {
     if (boss) {
       this.registerAllStages(boss);
       this.registerEvolution1(boss);
+      this.preloadEmblems(boss);
+    }
+  }
+
+  /**
+   * Safely ignores rejected image decode promises without unhandled console warnings.
+   * @returns {void}
+   */
+  static ignoreDecodeError() {}
+
+  /**
+   * Preloads and decodes all four Boss stealth emblem icons (Mosasaurus & Orca VISIBLE/GONE) at boot.
+   * @param {FinalBoss} boss - Owning FinalBoss instance providing loadImages.
+   * @returns {void}
+   */
+  preloadEmblems(boss) {
+    const paths = [this.visibleEmblem, this.goneEmblem, "assets/hud/icons/menu/boss-emblem.png", "assets/hud/icons/menu/boss-emblem-gone.png"];
+    boss.loadImages(paths);
+    for (let i = 0; i < paths.length; i++) {
+      const img = boss.imageCache[paths[i]];
+      if (img && typeof img.decode === "function") {
+        const p = img.decode();
+        if (p && typeof p.catch === "function") { p.catch(BossMosasaurusStages.ignoreDecodeError); }
+      }
     }
   }
 

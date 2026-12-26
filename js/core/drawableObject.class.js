@@ -53,29 +53,86 @@ class DrawableObject {
   }
 
   /**
-   * Loads a single image and tags its source path for shared pre-scaled baking.
+   * Returns a shared Image instance from assetRegistry or creates and registers one once.
+   * @param {string} path - Relative image asset path.
+   * @returns {HTMLImageElement} Shared registered image element.
+   */
+  static getOrCreateImage(path) {
+    if (path && DrawableObject.assetRegistry[path]) { return DrawableObject.assetRegistry[path]; }
+    const img = new Image();
+    img.src = path;
+    img.assetKey = path;
+    DrawableObject.registerAssetImage(path, img);
+    return img;
+  }
+
+  /**
+   * Loads a single shared image tagged with its source path for pre-scaled baking.
    * @param {string} path - Image asset path.
    * @returns {void}
    */
   loadImage(path) {
-    this.img.src = path;
-    this.img.assetKey = path;
-    DrawableObject.registerAssetImage(path, this.img);
+    if (!path) { return; }
+    this.img = DrawableObject.getOrCreateImage(path);
   }
 
   /**
-   * Preloads an array of sprite image paths into the internal cache with asset keys.
+   * Preloads an array of sprite paths reusing shared registered Image instances.
    * @param {Array<string>} pathsArray - List of sprite asset paths.
    * @returns {void}
    */
   loadImages(pathsArray) {
     for (let i = 0; i < pathsArray.length; i++) {
       const path = pathsArray[i];
-      const img = new Image();
-      img.src = path;
-      img.assetKey = path;
-      this.imageCache[path] = img;
-      DrawableObject.registerAssetImage(path, img);
+      this.imageCache[path] = DrawableObject.getOrCreateImage(path);
+    }
+  }
+
+  /**
+   * Pre-bakes a single loaded image into bakedCache at exact 1:1 target size (crop 0-1).
+   * @param {string} path - Registered relative image path.
+   * @param {number} destW - Target pixel width on canvas.
+   * @param {number} destH - Target pixel height on canvas.
+   * @returns {void}
+   */
+  static prebakePath(path, destW, destH) {
+    if (typeof OffscreenCanvas !== "function" || !path || destW <= 0 || destH <= 0) { return; }
+    const img = DrawableObject.assetRegistry[path];
+    if (!img || !img.complete || img.naturalWidth <= 0) { return; }
+    const w = Math.round(destW); const h = Math.round(destH);
+    const key = path + "|" + w + "x" + h + "|0-1";
+    if (DrawableObject.bakedCache[key]) { return; }
+    const surf = new OffscreenCanvas(w, h);
+    surf.getContext("2d").drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, w, h);
+    DrawableObject.bakedCache[key] = surf;
+  }
+
+  /**
+   * Pre-bakes every sprite path in a list at exact 1:1 target dimensions.
+   * @param {Array<string>} paths - Registered relative image paths.
+   * @param {number} destW - Target pixel width on canvas.
+   * @param {number} destH - Target pixel height on canvas.
+   * @returns {void}
+   */
+  static prebakePathList(paths, destW, destH) {
+    for (let i = 0; i < paths.length; i++) {
+      DrawableObject.prebakePath(paths[i], destW, destH);
+    }
+  }
+
+  /**
+   * Pre-bakes corpse death sprites for all active enemies at exact EdibleCorpse scale (0.92).
+   * @param {WorldSpawner|null} spawner - Active world enemy spawner.
+   * @returns {void}
+   */
+  static warmupEnemyCorpses(spawner) {
+    if (!spawner || typeof spawner.getAllEnemies !== "function") { return; }
+    const enemies = spawner.getAllEnemies();
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (e && typeof e.getDeathSpritePaths === "function") {
+        DrawableObject.prebakePathList(e.getDeathSpritePaths(), e.width * 0.92, e.height * 0.92);
+      }
     }
   }
 

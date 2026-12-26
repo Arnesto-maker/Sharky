@@ -247,6 +247,20 @@ class AssetStageLoader {
   }
 
   /**
+   * Warms up bubble armor, projectiles, enemy corpses, and combat VFX surfaces before gameplay starts.
+   * @returns {void}
+   */
+  warmupTransitionSurfaces() {
+    if (!this.engine || !this.engine.world) { return; }
+    const ch = this.engine.world.character;
+    if (ch && ch.bubbleEffect && typeof ch.bubbleEffect.warmupBakes === "function") { ch.bubbleEffect.warmupBakes(ch.width, ch.height); }
+    if (typeof Projectile === "function" && typeof Projectile.warmupBakes === "function") { Projectile.warmupBakes(); }
+    if (typeof DrawableObject === "function" && typeof DrawableObject.warmupEnemyCorpses === "function") { DrawableObject.warmupEnemyCorpses(this.engine.world.spawner); }
+    if (this.engine.creatureStatus && this.engine.creatureStatus.vfxRenderer && typeof this.engine.creatureStatus.vfxRenderer.warmupVfxBakes === "function") { this.engine.creatureStatus.vfxRenderer.warmupVfxBakes(); }
+    if (typeof BossProjectile === "function" && typeof BossProjectile.warmupBossVisuals === "function") { BossProjectile.warmupBossVisuals(this.engine.bossCutscene && this.engine.bossCutscene.boss); }
+  }
+
+  /**
    * Marks stages ready and switches the overlay to awaiting a Start click/tap/Enter gesture.
    * @param {number} failedCount - Total failed or warned asset entries.
    * @param {number} elapsed - Total load time in milliseconds.
@@ -257,6 +271,7 @@ class AssetStageLoader {
     this.isReady = true; this.awaitingStart = true; this.elapsedMs = Math.round(elapsed);
     this.gateState = "READY";
     if (failedCount > 0) { this.gateState = "WARN"; }
+    this.warmupTransitionSurfaces();
     this.syncReadyStartUi();
     this.syncDebugStageUi();
   }
