@@ -193,7 +193,7 @@ const renderBossHudDom = (state) => {
   if (ghost && ghost.style) { ghost.style.width = state.ghostPct + "%"; }
   renderTextById("boss-timer-text", state.timerText);
   renderTextById("hud-boss-bonus-val", "+" + formatScoreNumber(state.bonus));
-  applyBossStatusIconsDom(state.poisonActive, state.stunActive, state.hasArmor);
+  applyBossStatusIconsDom(state.poisonActive, state.stunActive, state.hasArmor, state.woundActive);
 };
 /**
  * Toggles the boss HUD section, 30% menu dimming, and debug button state.
@@ -214,11 +214,13 @@ const toggleBossHudVisibilityDom = (active) => {
  * @param {boolean} poisonActive - True while poison DoT is active on the boss.
  * @param {boolean} stunActive - True while the boss is stunned.
  * @param {boolean} [hasArmor=false] - True while boss bubble armor is > 0.
+ * @param {boolean} [woundActive=false] - True while Head critical wound bleed badge is shown.
  * @returns {void}
  */
-const applyBossStatusIconsDom = (poisonActive, stunActive, hasArmor = false) => {
+const applyBossStatusIconsDom = (poisonActive, stunActive, hasArmor = false, woundActive = false) => {
   setElementClassStateDom("boss-icon-poison", "boss-status--active", poisonActive);
   setElementClassStateDom("boss-icon-stun", "boss-status--active", stunActive);
+  setElementClassStateDom("boss-icon-wound", "boss-status--active", Boolean(woundActive));
   setElementClassStateDom("boss-hp-track", "boss-hp-track--shielded", Boolean(hasArmor));
 };
 /**

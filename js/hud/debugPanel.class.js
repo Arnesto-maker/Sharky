@@ -43,7 +43,7 @@ class DebugPanel {
     this.syncVitalsTelemetry(ch);
     this.syncWorldTelemetry(ch);
     this.syncToggleButtons(ch);
-    if (this.engine.assetLoader) { this.engine.assetLoader.syncDebugStageUi(); }
+    if (this.engine.assetLoader) { this.engine.assetLoader.syncDebugStageUi(); } if (this.engine.plotSection) { this.engine.plotSection.syncSectionBarUi(); }
   }
 
   /**
@@ -226,6 +226,7 @@ class DebugPanel {
    * @returns {void}
    */
   applyCombatAndSystemAction(ch, action) {
+    if (this.engine.plotSection && this.engine.plotSection.runDebugAction(action)) { return; }
     if (this.engine.bossHud && this.engine.bossHud.runDebugAction(action)) { return; }
     if (this.engine.assetLoader && this.engine.assetLoader.runDebugAction(action)) { return; }
     if (action === "stunNear") { this.stunNearestEnemy(ch); return; }

@@ -6,7 +6,7 @@ window.gameEngine = null;
  * @returns {boolean} True when the boot contract is satisfied.
  */
 function assertGameBootContract(canvas) {
-  const hasCore = typeof AudioManager === "function" && typeof Controller === "function" && typeof World === "function" && typeof GameEngine === "function";
+  const hasCore = typeof AudioManager === "function" && typeof Controller === "function" && typeof World === "function" && typeof GameEngine === "function" && typeof Stage2AbyssBuilder === "function" && typeof PlotSectionController === "function";
   const hasDom = typeof renderTextById === "function" && typeof setElementVisibilityDom === "function" && typeof setElementClassStateDom === "function";
   return Boolean(canvas && canvas.getContext && hasCore && hasDom);
 }
@@ -21,6 +21,7 @@ function initGame() {
   const canvas = document.getElementById("game-canvas");
   if (!assertGameBootContract(canvas)) { showDefaultCatcher("boot", "engine"); return; }
   const audioManager = new AudioManager();
+  Stage2AbyssBuilder.preloadAllStage2Assets();
   const controller = new Controller(canvas);
   const world = new World({ width: 2048, height: 1280 });
   window.gameEngine = new GameEngine(canvas, controller, world, audioManager);

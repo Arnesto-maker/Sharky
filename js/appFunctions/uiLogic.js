@@ -232,6 +232,13 @@ const toggleBloodVfxControl = () => {
   if (window.gameEngine && window.gameEngine.pausePopup) { window.gameEngine.pausePopup.toggleBloodVfx(); }
 };
 /**
+ * Toggles Boss critical hit-zone feedback and wound badge via PausePopup.
+ * @returns {void}
+ */
+const toggleHitZoneFeedbackControl = () => {
+  if (window.gameEngine && window.gameEngine.pausePopup) { window.gameEngine.pausePopup.toggleHitZoneFeedback(); }
+};
+/**
  * Navigates from the Pause Main Menu into the Settings sub-menu via PausePopup.
  * @returns {void}
  */
@@ -258,7 +265,7 @@ const getActivePauseFocusOrder = () => {
   if (popup.activeTab === "controls") {
     return ["pause-back-btn", "pause-tab-audio", "pause-tab-controls", "mouse-mode-toggle-btn", "mouse-cursor-toggle-btn", "pause-keybind-reset", "mouse-sensitivity-slider"];
   }
-  return ["pause-back-btn", "pause-tab-audio", "pause-tab-controls", "music-toggle-btn", "music-volume-slider", "sfx-toggle-btn", "sfx-volume-slider", "fullscreen-toggle-btn", "blood-vfx-toggle-btn"];
+  return ["pause-back-btn", "pause-tab-audio", "pause-tab-controls", "music-toggle-btn", "music-volume-slider", "sfx-toggle-btn", "sfx-volume-slider", "fullscreen-toggle-btn", "blood-vfx-toggle-btn", "hitzone-feedback-toggle-btn"];
 };
 
 /**

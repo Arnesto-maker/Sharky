@@ -217,8 +217,7 @@ class BossPredatorCombat {
     char.triggerAttackState("eat"); engine.combatManager.playTone("eat");
     this.emitCombatBlood(engine, contact.midX, contact.midY, contact.nx, 13, 1.28);
     const z = BossCriticalZones.resolveHitZone(boss, contact.midX, contact.midY);
-    if (z === "head") { BossCriticalZones.applyHeadWoundDot(boss, 25); }
-    boss.applyBossDamage(Math.round(25 * BossCriticalZones.computeZoneMultiplier(z, true)), engine);
+    boss.applyBossDamage(BossCriticalZones.recordZoneHit(boss, z, true, contact.midX, contact.midY, 25), engine);
   }
   /**
    * Evaluates Sharky projectile hits and Fin Slap strikes against the armored or unarmored Boss.
@@ -265,8 +264,9 @@ class BossPredatorCombat {
     }
     if (proj.mode === "STUN") { this.applyElectroStunToBoss(char, boss, engine); return; }
     if (proj.mode === "POISON") { this.applyPoisonToUnarmoredBoss(char, boss, engine); return; }
-    const z = BossCriticalZones.resolveHitZone(boss, proj.x + proj.width * 0.5, proj.y + proj.height * 0.5);
-    boss.applyBossDamage(Math.round(85 * BossCriticalZones.computeZoneMultiplier(z, false)), engine);
+    const px = proj.x + proj.width * 0.5; const py = proj.y + proj.height * 0.5;
+    const z = BossCriticalZones.resolveHitZone(boss, px, py);
+    boss.applyBossDamage(BossCriticalZones.recordZoneHit(boss, z, false, px, py, 85), engine);
   }
   /**
    * Paralyzes an unarmored Boss with the same lightning-blue ELECTRO stun effect as Sharky.
@@ -357,7 +357,7 @@ class BossPredatorCombat {
     if (!char || char.getActiveAnimationState() !== "finSlap" || !boss.isStunned()) { return; }
     if (boss.armor > 0 || boss.hurtTimerSec > 0) { return; }
     const box = engine.combatManager.computeFinSlapBox(char);
-    if (!engine.combatManager.isBoxOverlap(box, boss.getCollisionBox())) { return; }
+    if (!BossCriticalZones.overlapsBossBody(boss, box)) { return; }
     this.applyFinSlapHitToBoss(char, boss, engine);
   }
   /**
@@ -376,8 +376,8 @@ class BossPredatorCombat {
     if (engine.creatureStatus) { engine.creatureStatus.spawnVfx("FIN_SLAP_HIT", bc.cx, bc.cy, dirX); }
     this.emitCombatBlood(engine, bc.cx - dirX * 36, bc.cy + 16, dirX, 6, 1.35);
     const base = CombatConfig.getFinSlapBossDamage(char.finSlapBossTier || 0);
-    const z = BossCriticalZones.resolveHitZone(boss, char.getMouthPosition().x, char.getMouthPosition().y);
-    if (z === "head") { BossCriticalZones.applyHeadWoundDot(boss, base); }
-    boss.applyBossDamage(Math.round(base * BossCriticalZones.computeZoneMultiplier(z, true)), engine);
+    const hit = BossCriticalZones.resolveBoxOverlapPoint(engine.combatManager.computeFinSlapBox(char), boss);
+    const z = BossCriticalZones.resolveHitZone(boss, hit.x, hit.y);
+    boss.applyBossDamage(BossCriticalZones.recordZoneHit(boss, z, true, hit.x, hit.y, base), engine);
   }
 }

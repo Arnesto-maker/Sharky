@@ -39,6 +39,7 @@ const applyStoredSettings = (parsed) => {
   if (typeof parsed.hapticsEnabled === "boolean") { appSettings.hapticsEnabled = parsed.hapticsEnabled; }
   if (typeof parsed.cameraKickEnabled === "boolean") { appSettings.cameraKickEnabled = parsed.cameraKickEnabled; }
   if (typeof parsed.bloodVfxEnabled === "boolean") { appSettings.bloodVfxEnabled = parsed.bloodVfxEnabled; }
+  if (typeof parsed.hitZoneFeedbackEnabled === "boolean") { appSettings.hitZoneFeedbackEnabled = parsed.hitZoneFeedbackEnabled; }
   if (typeof parsed.mouseModeEnabled === "boolean") { appSettings.mouseModeEnabled = parsed.mouseModeEnabled; }
   if (typeof parsed.mouseCursorEnabled === "boolean") { appSettings.mouseCursorEnabled = parsed.mouseCursorEnabled; }
   if (typeof parsed.mouseSensitivity === "number") { appSettings.mouseSensitivity = clampMouseSensitivity(parsed.mouseSensitivity); }
@@ -268,6 +269,25 @@ const setBloodVfxSetting = (enabled) => {
   appSettings.bloodVfxEnabled = Boolean(enabled);
   saveAppSettings();
   return appSettings.bloodVfxEnabled;
+};
+
+/**
+ * Returns whether visual Boss critical hit-zone feedback and wound badges are enabled.
+ * @returns {boolean} True when hit-zone feedback is enabled (default false).
+ */
+const isHitZoneFeedbackEnabled = () => {
+  return Boolean(appSettings.hitZoneFeedbackEnabled);
+};
+
+/**
+ * Updates and persists the Boss critical hit-zone feedback toggle state (default OFF).
+ * @param {boolean} enabled - True to show floating hit-zone callouts and wound badge.
+ * @returns {boolean} Updated hitZoneFeedbackEnabled flag.
+ */
+const setHitZoneFeedbackSetting = (enabled) => {
+  appSettings.hitZoneFeedbackEnabled = Boolean(enabled);
+  saveAppSettings();
+  return appSettings.hitZoneFeedbackEnabled;
 };
 
 /**

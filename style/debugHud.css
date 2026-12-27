@@ -142,6 +142,15 @@
   gap: 0.35rem;
 }
 
+.debug-sections {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
 .debug-stage--ready {
   border-color: #38c96b;
   background-color: #0b3c29;

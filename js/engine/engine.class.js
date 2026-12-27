@@ -50,7 +50,7 @@ class GameEngine {
     this.bossCutscene = new BossIntroCutscene(this); this.bossHud.cutscene = this.bossCutscene;
     this.bossDossier = new BossDossierPopup(this);
     this.targetArrowRenderer = new TargetArrowRenderer();
-    this.debugPanel = new DebugPanel(this);
+    this.debugPanel = new DebugPanel(this); this.plotSection = new PlotSectionController(this);
     this.wasInSunbeam = false;
   }
 
@@ -212,7 +212,7 @@ class GameEngine {
     this.updateEnemiesAndParticles(dtSec);
     char.updateCameraControl(this.designCanvas.width, dtSec);
     this.hapticManager.updateKick(dtSec);
-    if (this.debugPanel) { this.debugPanel.syncTelemetry(); }
+    if (this.plotSection) { this.plotSection.update(dtSec); } if (this.debugPanel) { this.debugPanel.syncTelemetry(); }
   }
 
   /**
@@ -222,7 +222,7 @@ class GameEngine {
    */
   updateEnemiesAndParticles(dtSec) {
     const enemies = this.world.spawner.getAllEnemies();
-    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced());
+    this.world.spawner.updateEnemies(this.world.flowField, this.world.barriers, dtSec, this.isMotionReduced(), this.world.character);
     this.creatureStatus.stepAll(enemies, dtSec, this.world.barriers, this.simTimeMs, this.world.character.cameraX);
     if (this.creatureStatus.stepSharkyCollisions(this.world.character, enemies, dtSec) > 0) {
       this.resolveBarrierCollisions(this.world.character);
@@ -339,7 +339,7 @@ class GameEngine {
     this.world.sunbeamLayer.drawWithCamera(this.ctx, camX, alpha);
     this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());
     this.drawForegroundWorld(char, camX, alpha);
-    this.ctx.restore();
+    this.ctx.restore(); if (this.plotSection) { this.plotSection.drawSectionBanner(this.ctx); }
     this.targetArrowRenderer.drawTargetArrows(this.ctx, char, this.world.spawner, this.combatManager.corpses, camX, alpha, this.simTimeMs, this.isMotionReduced());
   }
 

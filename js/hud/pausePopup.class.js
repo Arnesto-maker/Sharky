@@ -142,6 +142,7 @@ class PausePopup extends BaseOverlayPopup {
   syncAllControls() {
     setSwitchVisualDom("music-toggle-btn", appSettings.musicEnabled); setSwitchVisualDom("sfx-toggle-btn", appSettings.sfxEnabled);
     setSwitchVisualDom("blood-vfx-toggle-btn", Boolean(appSettings.bloodVfxEnabled));
+    setSwitchVisualDom("hitzone-feedback-toggle-btn", Boolean(appSettings.hitZoneFeedbackEnabled));
     setSwitchVisualDom("mouse-mode-toggle-btn", Boolean(appSettings.mouseModeEnabled)); setSwitchVisualDom("mouse-cursor-toggle-btn", Boolean(appSettings.mouseCursorEnabled));
     renderSliderValueDom("music-volume-slider", "music-volume-percent", appSettings.musicVolume);
     renderSliderValueDom("sfx-volume-slider", "sfx-volume-percent", appSettings.sfxVolume);
@@ -179,6 +180,18 @@ class PausePopup extends BaseOverlayPopup {
     if (!next && this.engine && this.engine.world && this.engine.world.character && this.engine.world.character.eatMouthRenderer) {
       this.engine.world.character.eatMouthRenderer.clearBloodClouds();
     }
+    this.syncAllControls();
+  }
+
+  /**
+   * Toggles Boss critical hit-zone callout feedback and wound badge (default OFF).
+   * @returns {void}
+   */
+  toggleHitZoneFeedback() {
+    const next = !appSettings.hitZoneFeedbackEnabled;
+    setHitZoneFeedbackSetting(next);
+    if (!next) { BossCriticalZones.clearHitFeedback(); }
+    if (this.engine && this.engine.bossHud && this.engine.bossHud.active) { this.engine.bossHud.syncDom(); }
     this.syncAllControls();
   }
 

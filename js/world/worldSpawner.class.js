@@ -13,6 +13,7 @@ class WorldSpawner {
   respawnTimerSec = 0;
   respawnCursor = 0;
   reinforcementSpawnedCount = 0;
+  isStage2 = false;
   soloEnemies = [];
   colony = [];
   items = [];
@@ -144,11 +145,12 @@ class WorldSpawner {
    * @param {Array<Barrier>} barriers - Active level barriers.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @param {boolean} [reducedMotion=false] - True when prefers-reduced-motion freezes motion.
+   * @param {Character|null} [sharky=null] - Playable Sharky target passed to Stage-2 hunters.
    * @returns {void}
    */
-  updateEnemies(flowField, barriers, dtSec, reducedMotion = false) {
+  updateEnemies(flowField, barriers, dtSec, reducedMotion = false, sharky = null) {
     for (let i = 0; i < this.soloEnemies.length; i++) {
-      this.soloEnemies[i].updateEnemy(flowField, barriers, dtSec);
+      this.soloEnemies[i].updateEnemy(flowField, barriers, dtSec, sharky);
     }
     this.stepColonyGroup(flowField, barriers, dtSec);
     this.updateItems(flowField, barriers, dtSec, reducedMotion);
@@ -244,7 +246,7 @@ class WorldSpawner {
   spawnCombatDrop(x, y, isBottle) {
     let item = null;
     if (isBottle) {
-      item = new Bottle(this.canvas, { x: x - 44, y: y - 60, isOnFloor: false, isLightBackground: true });
+      item = new Bottle(this.canvas, { x: x - 44, y: y - 60, isOnFloor: false, isLightBackground: !this.isStage2 });
     } else {
       item = new Coin(this.canvas, x - 34, y - 32, 0);
     }
@@ -293,6 +295,7 @@ class WorldSpawner {
    * @returns {boolean} True when a reinforcement enemy was spawned on this tick.
    */
   stepLightModeRespawn(char, corpses, dtSec) {
+    if (this.isStage2) { return Stage2AbyssBuilder.stepStage2Respawn(this, char, corpses, dtSec); }
     if (!char || char.isDead) { return false; }
     const deficit = CombatConfig.getLightModeExpCap() - this.computeReachableExp(char, corpses || []);
     if (deficit <= 0 || this.getAllEnemies().length >= this.maxConcurrentEnemies) {

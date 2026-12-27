@@ -3,6 +3,7 @@
  */
 class SunbeamLayer extends DrawableObject {
   parallaxFactor = 0.55;
+  isDarkAbyss = false;
   phaseTime = 0;
   prevPhaseTime = 0;
   worldWidth = 8192;
@@ -73,22 +74,26 @@ class SunbeamLayer extends DrawableObject {
   }
 
   /**
+   * Switches sunbeam opacity between sunlit reef rays and muted deep-abyss shafts.
+   * @param {boolean} enabled - True when Dark Abyss Stage 2 is active.
+   * @returns {void}
+   */
+  setDarkAbyssMode(enabled) {
+    this.isDarkAbyss = Boolean(enabled);
+  }
+
+  /**
    * Computes 2048px-scaled counter-phase horizontal drift and pulsing alpha in [0.35, 0.75].
    * @param {number} groupIndex - Ray layer group index (0 or 1).
    * @param {number} phase - Oscillation time in seconds.
    * @returns {{offsetX: number, alpha: number}} Oscillation offset and alpha.
    */
   getBeamMotionAt(groupIndex, phase) {
+    let scale = 1.0; if (this.isDarkAbyss) { scale = 0.32; }
     if (groupIndex === 0) {
-      return {
-        offsetX: Math.sin(phase * 0.95) * 115,
-        alpha: 0.55 + Math.sin(phase * 1.25) * 0.2,
-      };
+      return { offsetX: Math.sin(phase * 0.95) * 115, alpha: (0.55 + Math.sin(phase * 1.25) * 0.2) * scale };
     }
-    return {
-      offsetX: Math.sin(-phase * 0.82 + 1.4) * 105,
-      alpha: 0.55 + Math.sin(-phase * 1.08 + 1.1) * 0.2,
-    };
+    return { offsetX: Math.sin(-phase * 0.82 + 1.4) * 105, alpha: (0.55 + Math.sin(-phase * 1.08 + 1.1) * 0.2) * scale };
   }
 
   /**

@@ -215,8 +215,7 @@ class FinalBoss extends Enemy {
       const bc = this.getBubbleArmorBounds();
       return Math.hypot((pb.left + pb.right) * 0.5 - bc.cx, (pb.top + pb.bottom) * 0.5 - bc.cy) <= bc.radius + 18;
     }
-    const bb = this.getCollisionBox();
-    return pb.left < bb.right && pb.right > bb.left && pb.top < bb.bottom && pb.bottom > bb.top;
+    return BossCriticalZones.overlapsBossBody(this, pb);
   }
   /**
    * Advances post-cutscene Boss AI, normal status timers, prey eating, player attacks, and barrier smashing.
@@ -353,6 +352,7 @@ class FinalBoss extends Enemy {
    */
   drawBossOverlays(ctx) {
     if (this.predatorCombat) { this.predatorCombat.drawMouthPrey(ctx, this); }
+    BossCriticalZones.drawHitFeedback(ctx, this);
     if (this.attackPhases) { this.attackPhases.drawTelegraph(ctx, this); }
     if (this.bubbleVisible && (this.armor > 0 || (this.bubbleEffect && this.bubbleEffect.state === "pop"))) { this.drawBossBubbleSphere(ctx); }
   }

@@ -33,6 +33,9 @@
               <span id="boss-icon-stun" class="boss-status-badge boss-status-badge--stun" aria-label="Stun active">
                 <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
               </span>
+              <span id="boss-icon-wound" class="boss-status-badge boss-status-badge--wound" aria-label="Wounded bleed active">
+                <svg class="boss-sub-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4.2 5.4-7 9.1-7 13a7 7 0 0 0 14 0c0-3.9-2.8-7.6-7-13z"/></svg>
+              </span>
             </div>
           </div>
           <div class="boss-capsule-wrap">
@@ -381,6 +384,17 @@
               <span id="dbg-stage-4" class="debug-pill debug-stage--loading">S4 BOSS 0/0</span>
               <span id="dbg-stage-5" class="debug-pill debug-stage--loading">S5 AUDIO 0/0</span>
             </div>
+            <div class="debug-sections" aria-label="Plot section controller">
+              <span id="dbg-active-section" class="debug-pill debug-pill--accent">PLOT: STAGE 1</span>
+              <button type="button" id="dbg-sec-STAGE_1" class="debug-btn debug-btn--active" onclick="runDebugAction('sec:STAGE_1')">STAGE 1</button>
+              <button type="button" id="dbg-sec-C1" class="debug-btn" onclick="runDebugAction('sec:C1')">C1</button>
+              <button type="button" id="dbg-sec-BF1" class="debug-btn" onclick="runDebugAction('sec:BF1')">BF1</button>
+              <button type="button" id="dbg-sec-C2" class="debug-btn" onclick="runDebugAction('sec:C2')">C2</button>
+              <button type="button" id="dbg-sec-STAGE_2" class="debug-btn" onclick="runDebugAction('sec:STAGE_2')">STAGE 2</button>
+              <button type="button" id="dbg-sec-C3" class="debug-btn" onclick="runDebugAction('sec:C3')">C3</button>
+              <button type="button" id="dbg-sec-BF2" class="debug-btn" onclick="runDebugAction('sec:BF2')">BF2</button>
+              <button type="button" id="dbg-sec-C4" class="debug-btn" onclick="runDebugAction('sec:C4')">C4</button>
+            </div>
             <div class="debug-actions">
               <button type="button" class="debug-btn" onclick="runDebugAction('armorFull')">ARMOR 50</button>
               <button type="button" class="debug-btn debug-btn--danger" onclick="runDebugAction('armorZero')">ARMOR 0</button>
@@ -549,6 +563,12 @@
                     <span class="audio-switch-knob" aria-hidden="true"></span>
                   </button>
                 </div>
+                <div class="audio-row settings-row-card settings-row-card--toggle">
+                  <span id="hitzone-feedback-toggle-label" class="audio-label settings-row-label">Hit-Zone Feedback</span>
+                  <button type="button" id="hitzone-feedback-toggle-btn" class="audio-toggle audio-toggle--off" role="switch" aria-checked="false" aria-labelledby="hitzone-feedback-toggle-label" onclick="toggleHitZoneFeedbackControl()">
+                    <span class="audio-switch-knob" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
               <div id="pause-panel-controls" class="pause-controls-frame d-none" aria-label="Controller key bindings" onscroll="handleSharkyScrollDom(this)">
                 <div class="mouse-mode-row">
@@ -662,6 +682,10 @@
     <script src="js/enemy/edibleCorpse.class.js"></script>
     <script src="js/enemy/jellyFish.class.js"></script>
     <script src="js/enemy/pufferFish.class.js"></script>
+    <script src="js/enemy/ophthalmosaurus.class.js"></script>
+    <script src="js/enemy/hybodus.class.js"></script>
+    <script src="js/enemy/vampyronassa.class.js"></script>
+    <script src="js/enemy/belemnite.class.js"></script>
     <script src="js/boss/bossBarrierDestruction.class.js"></script>
     <script src="js/boss/bossFrame5Scenery.class.js"></script>
     <script src="js/boss/bossDevourMotion.class.js"></script>
@@ -688,6 +712,7 @@
     <script src="js/hud/debugPanel.class.js"></script>
     <script src="js/input/virtualJoystick.class.js"></script>
     <script src="js/input/controller.class.js"></script>
+    <script src="js/world/stage2AbyssBuilder.class.js"></script>
     <script src="js/world/worldSpawner.class.js"></script>
     <script src="js/world/world.class.js"></script>
     <script src="js/engine/audioCatalog.class.js"></script>
@@ -703,6 +728,7 @@
     <script src="js/engine/combatManager.class.js"></script>
     <script src="js/engine/viewportManager.class.js"></script>
     <script src="js/engine/assetStageLoader.class.js"></script>
+    <script src="js/engine/plotSectionController.class.js"></script>
     <script src="js/engine/engine.class.js"></script>
     <script src="js/appFunctions/template.js"></script>
     <script src="js/appFunctions/data.js"></script>

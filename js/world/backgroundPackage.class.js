@@ -11,10 +11,27 @@ class BackgroundPackage {
     this.canvas = canvas;
     this.worldWidth = worldWidth;
     this.tileWidth = canvas.width;
+    this.theme = "light";
     this.waterTiles = this.createWaterTiles();
     this.layer3Tiles = this.createTiledLayer("layer3", 0.2, this.getLayer3Paths());
     this.layer2Tiles = this.createTiledLayer("layer2", 0.45, this.getLayer2Paths());
     this.floorFlora = new FloorFloraLayer(canvas, worldWidth);
+  }
+
+  /**
+   * Switches parallax water, midgrounds, and floor flora theme between "light" and "dark".
+   * @param {string} themeName - Target background theme ("light" or "dark").
+   * @returns {void}
+   */
+  setTheme(themeName) {
+    let next = "light";
+    if (themeName === "dark") { next = "dark"; }
+    if (this.theme === next) { return; }
+    this.theme = next;
+    this.waterTiles = this.createWaterTiles();
+    this.layer3Tiles = this.createTiledLayer("layer3", 0.2, this.getLayer3Paths());
+    this.layer2Tiles = this.createTiledLayer("layer2", 0.45, this.getLayer2Paths());
+    if (this.floorFlora) { this.floorFlora.isDarkTheme = next === "dark"; }
   }
 
   /**
@@ -23,8 +40,8 @@ class BackgroundPackage {
    */
   getLayer3Paths() {
     return [
-      "assets/background/layers/midground-2/light-1.png",
-      "assets/background/layers/midground-2/light-2.png",
+      "assets/background/layers/midground-2/" + this.theme + "-1.png",
+      "assets/background/layers/midground-2/" + this.theme + "-2.png",
     ];
   }
 
@@ -34,8 +51,8 @@ class BackgroundPackage {
    */
   getLayer2Paths() {
     return [
-      "assets/background/layers/midground-1/light-1.png",
-      "assets/background/layers/midground-1/light-2.png",
+      "assets/background/layers/midground-1/" + this.theme + "-1.png",
+      "assets/background/layers/midground-1/" + this.theme + "-2.png",
     ];
   }
 
@@ -44,7 +61,10 @@ class BackgroundPackage {
    * @returns {Array<Background>} Water tile instances at parallax 0.00.
    */
   createWaterTiles() {
-    const paths = ["assets/background/layers/water/light-1.png", "assets/background/layers/water/light-2.png"];
+    const paths = [
+      "assets/background/layers/water/" + this.theme + "-1.png",
+      "assets/background/layers/water/" + this.theme + "-2.png",
+    ];
     const tiles = [];
     for (let i = 0; i < 6; i++) {
       const x = (i - 2) * this.tileWidth;

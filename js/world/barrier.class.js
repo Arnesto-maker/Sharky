@@ -11,6 +11,7 @@ class Barrier extends DrawableObject {
   damageStage = 0;
   maxDamageStage = 3;
   isFullyDestroyed = false;
+  isDarkTheme = false;
   hitCooldownSec = 0;
 
   /**
@@ -257,7 +258,11 @@ class Barrier extends DrawableObject {
    */
   draw(ctx) {
     if (this.isFullyDestroyed) { return; }
-    if (!this.canDrawHalfDestroyed(ctx)) { super.draw(ctx); return; }
-    BossBarrierDestruction.drawHalfBarrier(ctx, this);
+    if (this.canDrawHalfDestroyed(ctx)) { BossBarrierDestruction.drawHalfBarrier(ctx, this); return; }
+    if (this.isDarkTheme && this.isImageLoaded()) {
+      const surf = Stage2AbyssBuilder.getOrBakeAbyssSurface(this.img, "barrier|" + this.variant + "|" + this.width, Math.round(this.width), Math.round(this.height), 0, 0, this.img.naturalWidth, this.img.naturalHeight);
+      ctx.drawImage(surf, this.x, this.y, this.width, this.height); return;
+    }
+    super.draw(ctx);
   }
 }

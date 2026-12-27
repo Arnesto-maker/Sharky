@@ -284,6 +284,15 @@ class BossHud {
     if (this.active) { this.syncDom(); }
   }
   /**
+   * Returns whether the Boss wounded-bleed badge should be visible (toggle ON and bleed active).
+   * @returns {boolean} True when the wound badge is shown.
+   */
+  isWoundBadgeVisible() {
+    const b = this.cutscene && this.cutscene.boss;
+    return Boolean(b && b.woundDotSec > 0 && BossCriticalZones.isFeedbackEnabled());
+  }
+
+  /**
    * Builds the normalized view model including armorPct for renderBossHudDom.
    * @returns {Object} Current display state of the boss HUD.
    */
@@ -296,7 +305,7 @@ class BossHud {
       armorPct: armorPct, hasArmor: this.armor > 0, armorState: this.armorState,
       isHit: this.hitTimerSec > 0, targetGone: this.targetGone,
       timerText: this.formatTimeMs(this.elapsedMs),
-      poisonActive: this.poisonSec > 0, stunActive: this.stunSec > 0, bonus: this.getCurrentBonus(),
+      poisonActive: this.poisonSec > 0, stunActive: this.stunSec > 0, woundActive: this.isWoundBadgeVisible(), bonus: this.getCurrentBonus(),
     };
   }
   /**

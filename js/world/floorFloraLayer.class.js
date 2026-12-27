@@ -3,6 +3,7 @@
  */
 class FloorFloraLayer extends DrawableObject {
   static surfaceCache = {};
+  isDarkTheme = false;
   worldWidth = 8192;
   tileWidth = 2048;
   floorCropY = 704;
@@ -70,6 +71,9 @@ class FloorFloraLayer extends DrawableObject {
    */
   getStaticFloorSurface(path) {
     const img = this.imageCache[path];
+    if (this.isDarkTheme) {
+      return Stage2AbyssBuilder.getOrBakeAbyssSurface(img, "floor|" + path, this.tileWidth + 2, this.floorCropH, 0, 0, img.naturalWidth, img.naturalHeight);
+    }
     if (!DrawableObject.hasOffscreenCanvas()) { return img; }
     if (!FloorFloraLayer.surfaceCache[path]) {
       const surf = new OffscreenCanvas(this.tileWidth + 2, this.floorCropH);
@@ -86,11 +90,15 @@ class FloorFloraLayer extends DrawableObject {
    * @returns {OffscreenCanvas|null} Isolated frame-4 surface or null when unavailable.
    */
   getClusterBaseSurface(c) {
+    const img = this.imageCache[c.path];
+    if (this.isDarkTheme) {
+      return Stage2AbyssBuilder.getOrBakeAbyssSurface(img, "cluster|" + c.path, c.w, c.h, this.reducedMotionFrame * c.w, 0, c.w, c.h);
+    }
     if (!DrawableObject.hasOffscreenCanvas()) { return null; }
     if (!FloorFloraLayer.surfaceCache[c.path]) {
       const surf = new OffscreenCanvas(c.w, c.h);
       surf.assetKey = c.path;
-      surf.getContext("2d").drawImage(this.imageCache[c.path], this.reducedMotionFrame * c.w, 0, c.w, c.h, 0, 0, c.w, c.h);
+      surf.getContext("2d").drawImage(img, this.reducedMotionFrame * c.w, 0, c.w, c.h, 0, 0, c.w, c.h);
       FloorFloraLayer.surfaceCache[c.path] = surf;
     }
     return FloorFloraLayer.surfaceCache[c.path];
@@ -341,7 +349,9 @@ class FloorFloraLayer extends DrawableObject {
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
       if (this.isSpanVisible(tileX + o.x, o.w, cameraX) && this.isCachedReady(o.path)) {
-        ctx.drawImage(this.imageCache[o.path], tileX + o.x, o.y, o.w, o.h);
+        let img = this.imageCache[o.path];
+        if (this.isDarkTheme) { img = Stage2AbyssBuilder.getOrBakeAbyssSurface(img, "occ|" + o.path, o.w, o.h, 0, 0, img.naturalWidth, img.naturalHeight); }
+        ctx.drawImage(img, tileX + o.x, o.y, o.w, o.h);
       }
     }
   }
