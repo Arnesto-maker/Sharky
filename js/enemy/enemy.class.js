@@ -83,6 +83,20 @@ class Enemy extends MovableObject {
   }
 
   /**
+   * Reverses horizontal patrol direction at world edges (100px / worldWidth - 100px) or span bounds.
+   * @param {number} dirX - Current horizontal patrol sign (+1 or -1).
+   * @param {number} patrolSpanX - Maximum horizontal offset from homeX.
+   * @returns {number} Updated patrol direction sign (+1 or -1).
+   */
+  resolvePatrolDirX(dirX, patrolSpanX) {
+    const leftEdge = 100;
+    const rightEdge = this.worldWidth - 100;
+    if (this.x <= leftEdge || this.x <= this.homeX - patrolSpanX) { return 1; }
+    if (this.x + this.width >= rightEdge || this.x >= this.homeX + patrolSpanX) { return -1; }
+    return dirX;
+  }
+
+  /**
    * Clamps enemy position inside safe underwater bounds and zeroes boundary velocity.
    * @returns {void}
    */

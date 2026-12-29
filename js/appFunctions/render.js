@@ -316,9 +316,6 @@ const renderSkillRowListDom = (listId, rows) => {
  */
 const renderRangeModeVisualDom = (mode, poisonAmmo, canCycle = false) => {
   const isPoison = mode === "POISON";
-  let icon = "assets/sharkie/attack/bubble-trap/bubble.png";
-  if (isPoison) { icon = "assets/sharkie/attack/bubble-trap/poisoned-bubble.png"; }
-  renderAttrById("hud-mode-icon", "src", icon); renderAttrById("hud-touch-mode-icon", "src", icon);
   renderAttrById("hud-skill-range", "aria-label", "Projectile attack: " + mode);
   renderAttrById("hud-touch-range", "aria-label", "Projectile attack: " + mode);
   renderTextById("hud-ammo-badge", String(poisonAmmo)); renderTextById("mob-ammo-badge", String(poisonAmmo));

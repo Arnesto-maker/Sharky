@@ -56,6 +56,7 @@ class AssetStageLoader {
    */
   classifyImageStageIndex(path) {
     const p = String(path || "").toLowerCase();
+    if (p.indexOf("emblem") >= 0) { return 1; }
     if (p.indexOf("final-boss") >= 0 || p.indexOf("mosasaurus") >= 0 || p.indexOf("boss_wounded") >= 0 || p.indexOf("vfx/boss") >= 0) { return 3; }
     if (p.indexOf("jelly-fish") >= 0 || p.indexOf("puffer-fish") >= 0 || p.indexOf("enemies/stage2") >= 0 || p.indexOf("/items/") >= 0 || p.indexOf("/coin") >= 0 || p.indexOf("/bottle") >= 0 || p.indexOf("coins") >= 0 || p.indexOf("poison") >= 0) { return 2; }
     if (p.indexOf("sharkie") >= 0 || p.indexOf("/hud/") >= 0 || p.indexOf("/ui/") >= 0) { return 1; }

@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sharky</title>
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon/favicon.png" />
+    <link rel="preload" as="image" href="assets/hud/icons/menu/mosasaurus-emblem.png" />
+    <link rel="preload" as="image" href="assets/hud/icons/menu/mosasaurus-emblem-gone.png" />
+    <link rel="preload" as="image" href="assets/sharkie/attack/bubble-trap/bubble.png" />
+    <link rel="preload" as="image" href="assets/sharkie/attack/bubble-trap/poisoned-bubble.png" />
     <link rel="stylesheet" href="style/style.css" />
     <link rel="stylesheet" href="style/portraitLock.css" />
     <link rel="stylesheet" href="style/overlay.css" />
@@ -150,7 +154,8 @@
             <div id="hud-boss-emblem-row" class="boss-emblem-row d-none">
               <div class="boss-emblem-trigger">
                 <button type="button" id="hud-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score, time, and stealth status (F)" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
-                  <img id="hud-boss-emblem-img" class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+                  <img id="hud-boss-emblem-img" class="boss-emblem-img boss-emblem-img--visible" src="assets/hud/icons/menu/mosasaurus-emblem.png" alt="" />
+                  <img id="hud-boss-emblem-gone-img" class="boss-emblem-img boss-emblem-img--gone" src="assets/hud/icons/menu/mosasaurus-emblem-gone.png" alt="" />
                 </button>
                 <span id="hud-boss-sight-badge" class="boss-sight-badge" aria-hidden="true">!</span>
                 <span id="hud-key-boss" class="boss-emblem-key" aria-hidden="true">F</span>
@@ -221,7 +226,8 @@
                 </svg>
               </button>
               <button type="button" id="hud-skill-range" class="hud-skill-tile hud-skill-tile--mode-stun" aria-label="Projectile attack: STUN" onclick="triggerHudSkillAction('range')">
-                <img id="hud-mode-icon" class="hud-skill-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+                <img id="hud-mode-icon" class="hud-skill-icon hud-mode-icon--stun" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+                <img id="hud-mode-icon-poison" class="hud-skill-icon hud-mode-icon--poison" src="assets/sharkie/attack/bubble-trap/poisoned-bubble.png" alt="" />
                 <span id="hud-veil-range" class="hud-skill-veil" aria-hidden="true"></span>
                 <span id="hud-fill-range" class="hud-skill-fill" aria-hidden="true"></span>
               </button>
@@ -297,7 +303,8 @@
           <div id="mob-boss-emblem-row" class="boss-emblem-row boss-emblem-row--mobile d-none">
             <div class="boss-emblem-trigger">
               <button type="button" id="mob-boss-peek-btn" class="boss-emblem-btn" aria-label="Hold to view boss score, time, and stealth status" onpointerdown="holdBossPeekDom(event)" onpointerup="releaseBossPeekDom()" onpointercancel="releaseBossPeekDom()" onpointerleave="releaseBossPeekDom()" onblur="releaseBossPeekDom()">
-                <img id="mob-boss-emblem-img" class="boss-emblem-img" src="assets/hud/icons/menu/boss-emblem.png" alt="" />
+                <img id="mob-boss-emblem-img" class="boss-emblem-img boss-emblem-img--visible" src="assets/hud/icons/menu/mosasaurus-emblem.png" alt="" />
+                <img id="mob-boss-emblem-gone-img" class="boss-emblem-img boss-emblem-img--gone" src="assets/hud/icons/menu/mosasaurus-emblem-gone.png" alt="" />
               </button>
               <span id="mob-boss-sight-badge" class="boss-sight-badge" aria-hidden="true">!</span>
             </div>
@@ -356,7 +363,8 @@
           </button>
           <button type="button" id="hud-touch-range" class="hud-touch-btn hud-touch-btn--range hud-skill-tile--mode-stun" aria-label="Projectile attack: STUN" onclick="triggerHudSkillAction('range')">
             <span class="hud-btn-clip" aria-hidden="true"><span id="hud-touch-veil-range" class="hud-skill-veil"></span><span id="hud-touch-fill-range" class="hud-skill-fill"></span></span>
-            <img id="hud-touch-mode-icon" class="hud-touch-icon" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+            <img id="hud-touch-mode-icon" class="hud-touch-icon hud-mode-icon--stun" src="assets/sharkie/attack/bubble-trap/bubble.png" alt="" />
+            <img id="hud-touch-mode-icon-poison" class="hud-touch-icon hud-mode-icon--poison" src="assets/sharkie/attack/bubble-trap/poisoned-bubble.png" alt="" />
             <span id="mob-ammo-badge" class="hud-ammo-pill d-none" aria-hidden="true">0</span>
           </button>
         </div>
@@ -703,7 +711,6 @@
     <script src="js/boss/bossIntroCutscene.class.js"></script>
     <script src="js/hud/playerHud.class.js"></script>
     <script src="js/hud/bossHud.class.js"></script>
-    <script src="js/hud/targetArrowRenderer.class.js"></script>
     <script src="js/hud/pausePopup.class.js"></script>
     <script src="js/hud/portraitLockController.class.js"></script>
     <script src="js/hud/marketPopup.class.js"></script>

@@ -100,8 +100,7 @@ class Hybodus extends Enemy {
    */
   computeSharkAccel(sharky) {
     if (this.isStunned()) { return { ax: 0, ay: 0 }; }
-    if (this.x <= this.homeX - this.patrolSpanX) { this.patrolDirX = 1; }
-    if (this.x >= this.homeX + this.patrolSpanX) { this.patrolDirX = -1; }
+    this.patrolDirX = this.resolvePatrolDirX(this.patrolDirX, this.patrolSpanX);
     if (this.chompCooldownSec <= 0 && this.isPreyInJawZone(sharky)) {
       this.chompTimerSec = 0.58;
       this.chompCooldownSec = 2.6;

@@ -5,6 +5,7 @@ class PlotSectionController {
   static SECTIONS = ["STAGE_1", "C1", "BF1", "C2", "STAGE_2", "C3", "BF2", "C4"];
   engine = null;
   activeSection = "STAGE_1";
+  c3TriggeredOnce = false;
   bannerText = "";
   bannerTimerSec = 0;
 
@@ -77,10 +78,34 @@ class PlotSectionController {
       if (cs.isOpen) { cs.resumeCutsceneWatch(); }
       cs.isPlaying = false; cs.hudActivated = false; cs.setCutsceneHudMode(false);
       if (cs.boss) { cs.boss.active = false; cs.boss.bubbleVisible = false; cs.boss.woundDotSec = 0; }
+      if (cs.boss && cs.boss.predatorCombat) { cs.boss.predatorCombat.resetBossForCutscene(cs.boss); }
       if (cs.boss && cs.boss.attackPhases) { cs.boss.attackPhases.reset(); }
     }
     if (this.engine.bossDossier && this.engine.bossDossier.isOpen) { this.engine.bossDossier.confirmContinue(); }
     if (this.engine.bossHud) { this.engine.bossHud.deactivate(); }
+  }
+
+  /**
+   * Switches AudioManager to the matching 4-channel music track for the target plot section.
+   * @param {string} id - Target plot section ID.
+   * @returns {void}
+   */
+  syncSectionMusic(id) {
+    if (!this.engine || !this.engine.audioManager) { return; }
+    let track = "stage1";
+    if (id === "C1" || id === "BF1") { track = "boss1"; }
+    else if (id === "C3" || id === "BF2") { track = "boss2"; }
+    else if (id === "C2" || id === "STAGE_2" || id === "C4") { track = "stage2"; }
+    this.engine.audioManager.setMusicTrack(track);
+  }
+
+  /**
+   * Checks whether Stage 2 should auto-trigger C3 strictly once Sharky reaches Level 9.
+   * @param {Character|null} char - Playable Sharky instance.
+   * @returns {boolean} True when C3 should launch automatically.
+   */
+  shouldAutoTriggerC3(char) {
+    return this.activeSection === "STAGE_2" && !this.c3TriggeredOnce && Boolean(char && !char.isDead && char.level >= 9);
   }
 
   /**
@@ -92,7 +117,8 @@ class PlotSectionController {
   configureSectionState(id, char) {
     const cs = this.engine.bossCutscene;
     if (cs) { cs.hasTriggeredOnce = id !== "STAGE_1"; }
-    if (this.engine.audioManager) { this.engine.audioManager.setBossMusicActive(id === "C1" || id === "BF1" || id === "BF2"); }
+    this.c3TriggeredOnce = id === "C3" || id === "BF2" || id === "C4";
+    this.syncSectionMusic(id);
     if (id === "STAGE_1") { this.enterSpot(char, 1, 0, 240, 430, "STAGE 1 · SUNLIT REEF"); return; }
     if (id === "C1" && cs) { this.applySharkyLevelPreset(char, 6, 3); cs.startCutscene(true); this.showBanner("C1 · BOSS INTRO CUTSCENE"); return; }
     if (id === "BF1") { this.enterBossFight1(char); return; }
@@ -200,12 +226,17 @@ class PlotSectionController {
   }
 
   /**
-   * Linearly counts down the temporary canvas section banner timer.
+   * Linearly counts down the temporary canvas section banner timer and checks C3 Level 9 auto-trigger.
    * @param {number} dtSec - Fixed simulation step in seconds.
    * @returns {void}
    */
   update(dtSec) {
     if (this.bannerTimerSec > 0) { this.bannerTimerSec = Math.max(0, this.bannerTimerSec - dtSec); }
+    const char = this.engine && this.engine.world && this.engine.world.character;
+    if (this.shouldAutoTriggerC3(char)) {
+      this.c3TriggeredOnce = true;
+      this.jumpToSection("C3");
+    }
   }
 
   /**

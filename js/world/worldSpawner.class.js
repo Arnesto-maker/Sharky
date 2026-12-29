@@ -181,8 +181,8 @@ class WorldSpawner {
     if (this.colony.length === 0) { return; }
     this.colonyTime += dtSec;
     const leadX = this.colony[0].x;
-    if (leadX < 2200) { this.colonyDirX = 1; }
-    if (leadX > 2980) { this.colonyDirX = -1; }
+    if (leadX <= 100 || leadX < 2200) { this.colonyDirX = 1; }
+    if (leadX + this.colony[0].width >= this.worldWidth - 100 || leadX > 2980) { this.colonyDirX = -1; }
     const steerX = this.colonyDirX * this.colony[0].baseAccel;
     const steerY = Math.sin(this.colonyTime * 1.1) * 140;
     MovableObject.stepColony(this.colony, flowField, barriers, dtSec, steerX, steerY);
@@ -288,7 +288,7 @@ class WorldSpawner {
   }
 
   /**
-   * Spawns offscreen reinforcements until total reachable EXP reaches Level 6.5 (1400 EXP).
+   * Continuously spawns offscreen reinforcements up to maxConcurrentEnemies across the entire stage.
    * @param {Character} char - Playable Sharky instance.
    * @param {Array<EdibleCorpse>} corpses - Active edible corpses.
    * @param {number} dtSec - Fixed simulation step in seconds.
@@ -297,15 +297,14 @@ class WorldSpawner {
   stepLightModeRespawn(char, corpses, dtSec) {
     if (this.isStage2) { return Stage2AbyssBuilder.stepStage2Respawn(this, char, corpses, dtSec); }
     if (!char || char.isDead) { return false; }
-    const deficit = CombatConfig.getLightModeExpCap() - this.computeReachableExp(char, corpses || []);
-    if (deficit <= 0 || this.getAllEnemies().length >= this.maxConcurrentEnemies) {
+    if (this.getAllEnemies().length >= this.maxConcurrentEnemies) {
       this.respawnTimerSec = 0;
       return false;
     }
     this.respawnTimerSec += dtSec;
     if (this.respawnTimerSec < this.respawnIntervalSec) { return false; }
     this.respawnTimerSec = 0;
-    return this.spawnReinforcementEnemy(char, deficit);
+    return this.spawnReinforcementEnemy(char, 100);
   }
 
   /**

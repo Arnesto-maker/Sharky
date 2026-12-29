@@ -57,6 +57,21 @@ class BossPredatorCombat {
     if (engine && engine.bossHud) { engine.bossHud.clearStatus("poison"); }
   }
   /**
+   * Resets all Boss vitals, status timers, velocities, shield, attacks, and meal state for a clean cutscene start.
+   * @param {FinalBoss|null} boss - FinalBoss instance to reset.
+   * @returns {void}
+   */
+  resetBossForCutscene(boss) {
+    if (!boss) { return; }
+    boss.hp = boss.maxHp; boss.armor = boss.maxArmor; boss.woundDotSec = 0; boss.vx = 0; boss.vy = 0;
+    boss.hurtTimerSec = 0; boss.eatAnimSec = 0; boss.bubblePulseSec = 0; boss.pitchAngleDeg = 0; boss.patrolDirX = -1; boss.otherDirection = false;
+    boss.clearPoisonStatus(); boss.stunTimerSec = 0; boss.stunSource = "NONE";
+    if (boss.bubbleEffect) { boss.bubbleEffect.state = "idle"; boss.bubbleEffect.hitTimerSec = 0; boss.bubbleEffect.popTimerSec = 0; }
+    if (boss.attackPhases) { boss.attackPhases.reset(); }
+    this.preyImg = null; this.eatTimerSec = 0; if (this.devourMotion) { this.devourMotion.reset(); }
+    if (this.sonarHunt) { this.sonarHunt.resetCutsceneHunt(); } BossCriticalZones.clearHitFeedback();
+  }
+  /**
    * Central &&-gate verifying active living Boss and GameEngine before combat evaluation.
    * @param {FinalBoss|null} boss - Active FinalBoss instance.
    * @param {GameEngine|null} engine - Active GameEngine instance.

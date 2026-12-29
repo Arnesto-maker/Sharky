@@ -1,9 +1,17 @@
 /**
- * Central catalog of Sharky's music track, 23 pooled SFX asset paths, cooldowns, and synth fallbacks.
+ * Central catalog of Sharky's 4 music tracks, 31 pooled SFX asset paths, cooldowns, and synth fallbacks.
  */
 class AudioCatalog {
   static LIGHT_MUSIC_PATH = "assets/sounds/coral-reef-light-loop.mp3";
-  static BOSS_MUSIC_PATH = "assets/sounds/mosasaurus-boss-fight-loop.wav";
+  static BOSS_MUSIC_PATH = "assets/sounds/mosasaurus-boss-fight-loop.mp3";
+  static STAGE2_MUSIC_PATH = "assets/sounds/dark-abyss-stage2-loop.mp3";
+  static BOSS2_MUSIC_PATH = "assets/sounds/stage2-boss-fight-loop.mp3";
+  static MUSIC_PATHS = {
+    stage1: AudioCatalog.LIGHT_MUSIC_PATH,
+    boss1: AudioCatalog.BOSS_MUSIC_PATH,
+    stage2: AudioCatalog.STAGE2_MUSIC_PATH,
+    boss2: AudioCatalog.BOSS2_MUSIC_PATH,
+  };
   static COOLDOWNS = {
     barrier: 240,
     sand: 320,
@@ -45,7 +53,29 @@ class AudioCatalog {
   };
 
   /**
-   * Returns a shallow copy of all 23 registered SFX asset paths for AudioManager preloading.
+   * Returns all four unique looping music track paths for preloading and Stage 5 tracking.
+   * @returns {Array<string>} Ordered list of music track asset paths.
+   */
+  static getAllMusicPaths() {
+    return [
+      AudioCatalog.LIGHT_MUSIC_PATH,
+      AudioCatalog.BOSS_MUSIC_PATH,
+      AudioCatalog.STAGE2_MUSIC_PATH,
+      AudioCatalog.BOSS2_MUSIC_PATH,
+    ];
+  }
+
+  /**
+   * Resolves a music channel key ("stage1", "boss1", "stage2", "boss2") to its asset path.
+   * @param {string} key - Named music channel key.
+   * @returns {string} Relative audio asset path defaulting to Stage 1 reef music.
+   */
+  static resolveMusicPath(key) {
+    return AudioCatalog.MUSIC_PATHS[key] || AudioCatalog.LIGHT_MUSIC_PATH;
+  }
+
+  /**
+   * Returns a shallow copy of all 31 registered SFX asset paths for AudioManager preloading.
    * @returns {Object<string, string>} Sound key to relative audio asset path map.
    */
   static createSoundPaths() {

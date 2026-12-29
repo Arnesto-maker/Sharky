@@ -103,6 +103,10 @@
   display: flex;
 }
 
+.hud-skill-icon.hud-mode-icon--poison, .hud-touch-icon.hud-mode-icon--poison { display: none; }
+.hud-skill-tile--mode-poison .hud-mode-icon--stun { display: none; }
+.hud-skill-tile--mode-poison .hud-mode-icon--poison { display: flex; }
+
 .hud-skill-veil,
 .hud-skill-fill,
 .hud-orb-veil,

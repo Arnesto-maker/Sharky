@@ -5,7 +5,7 @@ class Stage2AbyssBuilder {
   static abyssCache = {};
   static respawnCursor = 0;
   static respawnCount = 0;
-  static STAGE2_EXP_CAP = 2600;
+  static STAGE2_MAX_ENEMIES = 33;
 
   /**
    * Registers dark background planes, dark floor bottles, and all 58 Stage-2 creature sprites.
@@ -108,7 +108,7 @@ class Stage2AbyssBuilder {
   }
 
   /**
-   * Builds 22 barrier-safe Jurassic deep-sea creatures distributed across Stage 2 (Dark Abyss).
+   * Builds 33 barrier-safe Jurassic deep-sea creatures distributed across Stage 2 (Dark Abyss).
    * @param {WorldSpawner} spawner - Active WorldSpawner instance.
    * @returns {Array<Enemy>} Stage-2 creature roster (Ophthalmosaurus, Hybodus, Vampyronassa, Belemnite).
    */
@@ -120,14 +120,14 @@ class Stage2AbyssBuilder {
   }
 
   /**
-   * Appends 5 Ophthalmosaurus and 5 Hybodus patrols safely spaced around rock barriers.
+   * Appends 8 Ophthalmosaurus and 8 Hybodus patrols safely spaced around rock barriers.
    * @param {WorldSpawner} spawner - Active WorldSpawner instance.
    * @param {Array<Enemy>} list - Target enemy list.
    * @returns {void}
    */
   static appendSwimmers(spawner, list) {
-    const oph = [[1020, 340, 0.0], [2680, 320, 0.7], [4300, 560, 1.4], [6120, 360, 2.1], [7480, 310, 2.8]];
-    const hyb = [[1760, 420, 0.3], [3580, 620, 1.1], [5060, 380, 1.9], [6480, 610, 2.6], [7760, 470, 3.3]];
+    const oph = [[960, 320, 0.0], [1920, 290, 0.5], [2720, 340, 1.0], [3620, 560, 1.5], [4340, 580, 2.0], [5060, 310, 2.5], [6120, 360, 3.0], [7440, 300, 3.5]];
+    const hyb = [[1120, 480, 0.3], [2180, 430, 0.8], [2920, 520, 1.3], [3860, 620, 1.8], [4620, 540, 2.3], [5960, 600, 2.8], [6420, 610, 3.3], [7720, 430, 3.8]];
     for (let i = 0; i < oph.length; i++) {
       list.push(new Ophthalmosaurus(spawner.canvas, spawner.createConfig(oph[i][0], oph[i][1], { cycleTime: oph[i][2] })));
     }
@@ -137,14 +137,14 @@ class Stage2AbyssBuilder {
   }
 
   /**
-   * Appends 6 Vampyronassa (ELECTRO) and 6 Belemnite (POISON) patrols across Stage 2.
+   * Appends 9 Vampyronassa (ELECTRO) and 8 Belemnite (POISON) patrols across Stage 2.
    * @param {WorldSpawner} spawner - Active WorldSpawner instance.
    * @param {Array<Enemy>} list - Target enemy list.
    * @returns {void}
    */
   static appendCephalopods(spawner, list) {
-    const vamp = [[880, 540, 0.2], [2380, 290, 1.2], [3820, 600, 2.1], [4880, 520, 3.0], [6000, 640, 4.1], [7220, 290, 4.8]];
-    const bele = [[1240, 260, 0.4], [2980, 440, 1.5], [4080, 540, 2.6], [5160, 280, 3.5], [6340, 300, 4.2], [7820, 340, 5.0]];
+    const vamp = [[880, 540, 0.2], [1640, 360, 0.8], [2420, 290, 1.4], [3440, 580, 2.0], [4120, 610, 2.6], [4920, 520, 3.2], [6000, 640, 3.8], [6880, 330, 4.4], [7260, 290, 5.0]];
+    const bele = [[1220, 250, 0.4], [2040, 240, 1.0], [2980, 410, 1.6], [3980, 540, 2.2], [4780, 320, 2.8], [5160, 260, 3.4], [6340, 300, 4.0], [7700, 280, 4.6]];
     for (let i = 0; i < vamp.length; i++) {
       list.push(new Vampyronassa(spawner.canvas, spawner.createConfig(vamp[i][0], vamp[i][1], { cycleTime: vamp[i][2] })));
     }
@@ -154,7 +154,7 @@ class Stage2AbyssBuilder {
   }
 
   /**
-   * Spawns Stage-2 offscreen reinforcements up to Level 9.5 (2600 EXP) cycling all 4 species.
+   * Continuously spawns Stage-2 offscreen reinforcements up to 33 active creatures cycling all 4 species.
    * @param {WorldSpawner} spawner - Active WorldSpawner instance.
    * @param {Character} char - Playable Sharky instance.
    * @param {Array<EdibleCorpse>} corpses - Active edible corpses.
@@ -163,8 +163,7 @@ class Stage2AbyssBuilder {
    */
   static stepStage2Respawn(spawner, char, corpses, dtSec) {
     if (!char || char.isDead) { return false; }
-    const deficit = Stage2AbyssBuilder.STAGE2_EXP_CAP - spawner.computeReachableExp(char, corpses || []);
-    if (deficit <= 0 || spawner.getAllEnemies().length >= spawner.maxConcurrentEnemies) {
+    if (spawner.getAllEnemies().length >= Stage2AbyssBuilder.STAGE2_MAX_ENEMIES) {
       spawner.respawnTimerSec = 0; return false;
     }
     spawner.respawnTimerSec += dtSec;
@@ -217,11 +216,11 @@ class Stage2AbyssBuilder {
    */
   static rebuildSpawnerRoster(spawner, barriers, floorFlora, isDark) {
     if (isDark) {
-      spawner.soloEnemies = Stage2AbyssBuilder.buildStage2Enemies(spawner);
-      spawner.colony = [];
+      spawner.maxConcurrentEnemies = Stage2AbyssBuilder.STAGE2_MAX_ENEMIES;
+      spawner.soloEnemies = Stage2AbyssBuilder.buildStage2Enemies(spawner); spawner.colony = [];
     } else {
-      spawner.soloEnemies = spawner.buildJellyFishList().concat(spawner.buildSoloPufferList());
-      spawner.colony = spawner.buildPufferColony();
+      spawner.maxConcurrentEnemies = 25;
+      spawner.soloEnemies = spawner.buildJellyFishList().concat(spawner.buildSoloPufferList()); spawner.colony = spawner.buildPufferColony();
     }
     const floraBoxes = floorFlora.getWorldFloraBoxes(barriers);
     const builder = new ItemLayoutBuilder(spawner.canvas, spawner.worldWidth, spawner.surfaceY, spawner.sandLineY);

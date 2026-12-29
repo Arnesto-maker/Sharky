@@ -154,8 +154,7 @@ class PufferFish extends Enemy {
    * @returns {void}
    */
   updatePatrolDirectionX() {
-    if (this.x <= this.homeX - this.patrolSpanX) { this.patrolDirX = 1; }
-    if (this.x >= this.homeX + this.patrolSpanX) { this.patrolDirX = -1; }
+    this.patrolDirX = this.resolvePatrolDirX(this.patrolDirX, this.patrolSpanX);
   }
 
   /**

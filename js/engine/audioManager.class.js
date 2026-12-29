@@ -8,7 +8,7 @@ class AudioManager {
   lastBarrierAtMs = -9999; lastSandAtMs = -9999; lastSurfaceAtMs = -9999;
   lastCreatureSfxAtMs = { creatureBump: -9999, creatureElectro: -9999, creaturePoison: -9999 };
   lightMusicPath = AudioCatalog.LIGHT_MUSIC_PATH; bossMusicPath = AudioCatalog.BOSS_MUSIC_PATH; bossMusicActive = false;
-  lightMusicTrack = null; bossMusicTrack = null; musicTrack = null;
+  musicTracks = {}; activeMusicKey = "stage1"; musicTrack = null;
   soundPaths = AudioCatalog.createSoundPaths();
   soundTrackPool = {}; soundPoolCursor = {};
   musicUnlocked = false; audioCtx = null; webDeck = null; boundIgnoreError = null;
@@ -118,53 +118,46 @@ class AudioManager {
    * @returns {Array<{path: string, asset: Object}>} Ordered Stage 5 asset descriptors.
    */
   getStageAudioEntries() {
-    if (this.isWebDeckActive()) { return this.webDeck.getStageEntries(this.lightMusicPath, this.bossMusicPath, this.soundPaths); }
-    const entries = [];
-    if (this.musicTrack) { entries.push({ path: "musicTrack", asset: this.musicTrack }); }
-    if (this.bossMusicTrack && this.bossMusicTrack !== this.musicTrack) { entries.push({ path: "bossMusic", asset: this.bossMusicTrack }); }
-    const keys = Object.keys(AudioCatalog.SOUND_PATHS);
-    for (let i = 0; i < keys.length; i++) {
-      const path = AudioCatalog.SOUND_PATHS[keys[i]];
-      const pool = this.soundTrackPool && this.soundTrackPool[path];
-      if (pool && pool[0]) { entries.push({ path: path, asset: pool[0] }); }
+    const mp = AudioCatalog.getAllMusicPaths();
+    if (this.isWebDeckActive()) { return this.webDeck.getStageEntries(mp, this.soundPaths); }
+    const entries = []; const keys = Object.keys(AudioCatalog.SOUND_PATHS);
+    for (let i = 0; i < mp.length; i++) { if (this.musicTracks[mp[i]]) { entries.push({ path: mp[i], asset: this.musicTracks[mp[i]] }); } }
+    for (let j = 0; j < keys.length; j++) {
+      const p = AudioCatalog.SOUND_PATHS[keys[j]]; const pool = this.soundTrackPool && this.soundTrackPool[p];
+      if (pool && pool[0]) { entries.push({ path: p, asset: pool[0] }); }
     }
     return entries;
   }
 
   /**
-   * Preloads Reef music first, Boss music second, and SFX via WebAudioDeck or HTMLAudio fallback.
+   * Preloads all four music tracks and SFX via WebAudioDeck or HTMLAudio fallback.
    * @returns {void}
    */
   preloadAll() {
-    if (this.isWebDeckActive()) {
-      this.webDeck.setMusicVolume(this.getEffectiveMusicVolume()); this.webDeck.setSfxVolume(this.getEffectiveSfxVolume());
-      this.webDeck.preloadAll(this.lightMusicPath, this.bossMusicPath, this.soundPaths); return;
-    }
-    if (!this.lightMusicTrack) { this.lightMusicTrack = this.createMusicAudio(this.lightMusicPath); }
-    if (!this.bossMusicTrack) { this.bossMusicTrack = this.createMusicAudio(this.bossMusicPath); }
-    this.ensureMusicTrack();
-    const keys = Object.keys(this.soundPaths);
+    const mp = AudioCatalog.getAllMusicPaths();
+    if (this.isWebDeckActive()) { this.webDeck.setMusicVolume(this.getEffectiveMusicVolume()); this.webDeck.setSfxVolume(this.getEffectiveSfxVolume()); this.webDeck.preloadAll(mp, this.soundPaths); return; }
+    for (let m = 0; m < mp.length; m++) { if (!this.musicTracks[mp[m]]) { this.musicTracks[mp[m]] = this.createMusicAudio(mp[m]); } }
+    this.ensureMusicTrack(); const keys = Object.keys(this.soundPaths);
     for (let i = 0; i < keys.length; i++) { this.ensureAudioPool(this.soundPaths[keys[i]]); }
   }
 
   /**
-   * Returns the active looping background music path (Boss Fight theme or calm Reef loop).
+   * Returns the active looping background music path for the current channel key.
    * @returns {string} Relative audio path for the active music track.
    */
   resolveActiveMusicPath() {
-    if (this.bossMusicActive && this.bossMusicPath) { return this.bossMusicPath; }
-    return this.lightMusicPath;
+    return AudioCatalog.resolveMusicPath(this.activeMusicKey);
   }
 
   /**
-   * Switches looping background music seamlessly between Boss Fight music and calm Reef music.
-   * @param {boolean} active - True to play Boss Fight music, false to restore Reef music.
+   * Switches looping background music seamlessly to one of the four named channels.
+   * @param {string} key - Music channel key ("stage1", "boss1", "stage2", or "boss2").
    * @returns {void}
    */
-  setBossMusicActive(active) {
-    const next = Boolean(active);
-    if (this.bossMusicActive === next) { return; }
-    this.bossMusicActive = next;
+  setMusicTrack(key) {
+    let nextKey = "stage1"; if (AudioCatalog.MUSIC_PATHS[key]) { nextKey = key; }
+    if (this.activeMusicKey === nextKey && this.musicTrack) { return; }
+    this.activeMusicKey = nextKey; this.bossMusicActive = nextKey === "boss1" || nextKey === "boss2";
     if (this.isWebDeckActive()) { this.webDeck.switchMusic(this.resolveActiveMusicPath(), this.musicUnlocked && this.getEffectiveMusicVolume() > 0); return; }
     if (this.musicTrack && this.musicTrack.pause) { this.musicTrack.pause(); }
     this.musicTrack = null; this.ensureMusicTrack();
@@ -173,18 +166,28 @@ class AudioManager {
   }
 
   /**
+   * Switches between calm and Boss Fight music while preserving the active stage pair.
+   * @param {boolean} active - True to play Boss Fight music, false to restore stage music.
+   * @returns {void}
+   */
+  setBossMusicActive(active) {
+    const isStage2 = this.activeMusicKey === "stage2" || this.activeMusicKey === "boss2";
+    let nextKey = "stage1";
+    if (isStage2 && active) { nextKey = "boss2"; }
+    else if (isStage2) { nextKey = "stage2"; }
+    else if (active) { nextKey = "boss1"; }
+    this.setMusicTrack(nextKey);
+  }
+
+  /**
    * Returns the cached looping background music HTMLAudioElement for the active track.
    * @returns {HTMLAudioElement|null} Configured looping music element or null.
    */
   ensureMusicTrack() {
-    if (typeof Audio !== "function") { return null; }
-    if (this.bossMusicActive && this.bossMusicPath) {
-      if (!this.bossMusicTrack) { this.bossMusicTrack = this.createMusicAudio(this.bossMusicPath); }
-      this.musicTrack = this.bossMusicTrack;
-      return this.musicTrack;
-    }
-    if (!this.lightMusicTrack) { this.lightMusicTrack = this.createMusicAudio(this.lightMusicPath); }
-    this.musicTrack = this.lightMusicTrack;
+    if (!this.hasAudioApi) { return null; }
+    const path = this.resolveActiveMusicPath();
+    if (!this.musicTracks[path]) { this.musicTracks[path] = this.createMusicAudio(path); }
+    this.musicTrack = this.musicTracks[path];
     return this.musicTrack;
   }
 

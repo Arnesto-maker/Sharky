@@ -2,6 +2,12 @@
  * Manages Mosasaurus Stage 1-3 wound sprites, Rage Evolution 1 (< 40% HP), stealth emblems, and species SFX routing.
  */
 class BossMosasaurusStages {
+  static EMBLEM_PATHS = [
+    "assets/hud/icons/menu/mosasaurus-emblem.png",
+    "assets/hud/icons/menu/mosasaurus-emblem-gone.png",
+    "assets/hud/icons/menu/boss-emblem.png",
+    "assets/hud/icons/menu/boss-emblem-gone.png",
+  ];
   woundedCatalogs = {};
   evolution1 = null;
   visibleEmblem = "assets/hud/icons/menu/mosasaurus-emblem.png";
@@ -26,20 +32,28 @@ class BossMosasaurusStages {
   static ignoreDecodeError() {}
 
   /**
-   * Preloads and decodes all four Boss stealth emblem icons (Mosasaurus & Orca VISIBLE/GONE) at boot.
+   * Registers and decodes all four Boss stealth emblem icons at queue positions 0-3 during boot.
+   * @returns {void}
+   */
+  static preloadBossEmblemsEarly() {
+    const paths = BossMosasaurusStages.EMBLEM_PATHS;
+    for (let i = 0; i < paths.length; i++) {
+      const img = DrawableObject.getOrCreateImage(paths[i]);
+      if (img && img.decode) {
+        const p = img.decode();
+        if (p && p.catch) { p.catch(BossMosasaurusStages.ignoreDecodeError); }
+      }
+    }
+  }
+
+  /**
+   * Binds all four pre-registered Boss stealth emblem icons into the Boss imageCache.
    * @param {FinalBoss} boss - Owning FinalBoss instance providing loadImages.
    * @returns {void}
    */
   preloadEmblems(boss) {
-    const paths = [this.visibleEmblem, this.goneEmblem, "assets/hud/icons/menu/boss-emblem.png", "assets/hud/icons/menu/boss-emblem-gone.png"];
-    boss.loadImages(paths);
-    for (let i = 0; i < paths.length; i++) {
-      const img = boss.imageCache[paths[i]];
-      if (img && typeof img.decode === "function") {
-        const p = img.decode();
-        if (p && typeof p.catch === "function") { p.catch(BossMosasaurusStages.ignoreDecodeError); }
-      }
-    }
+    boss.loadImages(BossMosasaurusStages.EMBLEM_PATHS);
+    BossMosasaurusStages.preloadBossEmblemsEarly();
   }
 
   /**

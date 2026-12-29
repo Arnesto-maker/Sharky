@@ -36,13 +36,22 @@ class Projectile extends MovableObject {
   }
 
   /**
-   * Registers both player bubble projectile sprites in DrawableObject.assetRegistry at boot.
+   * Safely ignores rejected image decode promises without unhandled console warnings.
+   * @returns {void}
+   */
+  static ignoreDecodeError() {}
+
+  /**
+   * Registers and decodes both player bubble projectile sprites in DrawableObject.assetRegistry at boot.
    * @returns {void}
    */
   static preloadSprites() {
-    if (typeof Image !== "function") { return; }
     for (let i = 0; i < Projectile.SPRITE_PATHS.length; i++) {
-      DrawableObject.getOrCreateImage(Projectile.SPRITE_PATHS[i]);
+      const img = DrawableObject.getOrCreateImage(Projectile.SPRITE_PATHS[i]);
+      if (img && img.decode) {
+        const p = img.decode();
+        if (p && p.catch) { p.catch(Projectile.ignoreDecodeError); }
+      }
     }
   }
 

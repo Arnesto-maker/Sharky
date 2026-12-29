@@ -90,8 +90,7 @@ class Ophthalmosaurus extends Enemy {
   computeHuntAccel(sharky) {
     if (this.isStunned()) { return { ax: 0, ay: 0 }; }
     if (!this.canSpotSharky(sharky)) {
-      if (this.x <= this.homeX - this.patrolSpanX) { this.patrolDirX = 1; }
-      if (this.x >= this.homeX + this.patrolSpanX) { this.patrolDirX = -1; }
+      this.patrolDirX = this.resolvePatrolDirX(this.patrolDirX, this.patrolSpanX);
       return { ax: this.patrolDirX * this.baseAccel, ay: Math.max(-220, Math.min(220, (this.homeY - this.y) * 4.0)) };
     }
     return this.computeSnapLungeAccel(sharky);

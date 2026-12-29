@@ -49,7 +49,6 @@ class GameEngine {
     this.bossHud = new BossHud();
     this.bossCutscene = new BossIntroCutscene(this); this.bossHud.cutscene = this.bossCutscene;
     this.bossDossier = new BossDossierPopup(this);
-    this.targetArrowRenderer = new TargetArrowRenderer();
     this.debugPanel = new DebugPanel(this); this.plotSection = new PlotSectionController(this);
     this.wasInSunbeam = false;
   }
@@ -340,7 +339,6 @@ class GameEngine {
     this.world.backgroundPackage.drawFloorLayer(this.ctx, camX, this.world.flowField, this.world.barriers, alpha, this.isMotionReduced());
     this.drawForegroundWorld(char, camX, alpha);
     this.ctx.restore(); if (this.plotSection) { this.plotSection.drawSectionBanner(this.ctx); }
-    this.targetArrowRenderer.drawTargetArrows(this.ctx, char, this.world.spawner, this.combatManager.corpses, camX, alpha, this.simTimeMs, this.isMotionReduced());
   }
 
   /**

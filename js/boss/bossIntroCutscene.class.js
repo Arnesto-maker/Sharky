@@ -33,7 +33,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
    * @param {Character} char - Playable Sharky instance.
    * @returns {boolean} True when the Boss Introduction Cutscene should auto-start.
    */
-  shouldAutoTrigger(char) { if (this.hasTriggeredOnce || this.isPlaying || !char || char.isDead) { return false; } return char.level >= 6; }
+  shouldAutoTrigger(char) { if (this.hasTriggeredOnce || this.isPlaying || !char || char.isDead || this.engine.world.spawner.isStage2) { return false; } return char.level >= 6; }
   /**
    * Starts or replays the 5-phase Boss Introduction Cutscene and switches HUD into Cutscene Mode.
    * @param {boolean} [isDebugReplay=false] - True when launched manually from the Debug UI button.
@@ -71,7 +71,7 @@ class BossIntroCutscene extends BaseOverlayPopup {
     this.cutsceneCamX = this.arenaCamX; this.prevCutsceneCamX = this.arenaCamX;
     char.cameraX = this.arenaCamX; char.prevCameraX = this.arenaCamX;
     this.boss.active = false; this.boss.bubbleVisible = false;
-    if (this.boss.predatorCombat && this.boss.predatorCombat.sonarHunt) { this.boss.predatorCombat.sonarHunt.resetCutsceneHunt(); }
+    if (this.boss.predatorCombat) { this.boss.predatorCombat.resetBossForCutscene(this.boss); }
   }
   /**
    * Toggles the stage cutscene--active CSS class (hides all Desktop HUD; keeps only Mobile Pause icon).

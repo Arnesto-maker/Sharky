@@ -335,17 +335,16 @@ class BossHud {
   }
 
   /**
-   * Syncs the dual-use boss emblem icon (boss-emblem vs boss-emblem-gone) and calm gone state.
+   * Syncs dual-image Boss emblem sources by species and toggles calm gone state via CSS without src swaps.
    * @param {boolean} gone - True when the Boss perceives Sharky as "gone".
    * @returns {void}
    */
   syncTargetEmblemDom(gone) {
     const mosa = this.cutscene && this.cutscene.boss && this.cutscene.boss.woundOverlay && this.cutscene.boss.woundOverlay.mosasaurus;
-    let iconSrc = "assets/hud/icons/menu/boss-emblem.png";
-    if (gone) { iconSrc = "assets/hud/icons/menu/boss-emblem-gone.png"; }
-    if (mosa) { iconSrc = mosa.resolveEmblemSrc(gone); }
-    renderAttrById("hud-boss-emblem-img", "src", iconSrc);
-    renderAttrById("mob-boss-emblem-img", "src", iconSrc);
+    let visSrc = "assets/hud/icons/menu/mosasaurus-emblem.png"; let goneSrc = "assets/hud/icons/menu/mosasaurus-emblem-gone.png";
+    if (mosa && !mosa.enabled) { visSrc = "assets/hud/icons/menu/boss-emblem.png"; goneSrc = "assets/hud/icons/menu/boss-emblem-gone.png"; }
+    renderAttrById("hud-boss-emblem-img", "src", visSrc); renderAttrById("mob-boss-emblem-img", "src", visSrc);
+    renderAttrById("hud-boss-emblem-gone-img", "src", goneSrc); renderAttrById("mob-boss-emblem-gone-img", "src", goneSrc);
     setElementClassStateDom("hud-boss-peek-btn", "boss-emblem-btn--gone", gone);
     setElementClassStateDom("mob-boss-peek-btn", "boss-emblem-btn--gone", gone);
   }

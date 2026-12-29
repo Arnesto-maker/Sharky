@@ -91,8 +91,7 @@ class Belemnite extends Enemy {
    */
   computeJetDrive() {
     if (this.isStunned()) { return { ax: 0, ay: 0 }; }
-    if (this.x <= this.homeX - this.patrolSpanX) { this.patrolDirX = 1; }
-    if (this.x >= this.homeX + this.patrolSpanX) { this.patrolDirX = -1; }
+    this.patrolDirX = this.resolvePatrolDirX(this.patrolDirX, this.patrolSpanX);
     return { ax: this.patrolDirX * this.baseAccel, ay: Math.max(-180, Math.min(180, (this.homeY - this.y) * 3.8)) };
   }
 

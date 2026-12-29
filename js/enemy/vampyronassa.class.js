@@ -82,6 +82,8 @@ class Vampyronassa extends Enemy {
     let ax = 0;
     if (this.x - this.homeX > this.leashSpanX) { ax = -this.baseAccel * 0.7; }
     if (this.x - this.homeX < -this.leashSpanX) { ax = this.baseAccel * 0.7; }
+    if (this.x <= 100) { ax = this.baseAccel * 0.7; }
+    if (this.x + this.width >= this.worldWidth - 100) { ax = -this.baseAccel * 0.7; }
     let pulseScale = 1 - Math.cos(this.cycleTime * Math.PI * 2.2);
     if (this.isPulsing) { pulseScale = pulseScale * 1.45; }
     return { ax: ax, ay: this.patrolDirY * this.baseAccel * pulseScale };

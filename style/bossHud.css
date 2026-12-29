@@ -237,6 +237,10 @@
   display: flex;
 }
 
+.boss-emblem-img--gone { display: none; }
+.boss-emblem-btn--gone .boss-emblem-img--visible { display: none; }
+.boss-emblem-btn--gone .boss-emblem-img--gone { display: flex; }
+
 .boss-emblem-key {
   padding: 0.04rem 0.46rem;
   border-radius: 7px;

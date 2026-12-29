@@ -99,10 +99,10 @@ class FinalBoss extends Enemy {
    * @returns {void}
    */
   activateGameplayBoss(spawnX, spawnY) {
-    this.active = true; this.hp = this.maxHp; this.armor = this.maxArmor;
-    this.bubbleVisible = true; this.bubbleScale = 1;
+    this.active = true; this.hp = this.maxHp; this.armor = this.maxArmor; this.woundDotSec = 0;
+    this.bubbleVisible = true; this.bubbleScale = 1; this.vx = 0; this.vy = 0;
     this.pitchAngleDeg = 0; this.hurtTimerSec = 0; this.eatAnimSec = 0;
-    this.clearPoisonStatus(); this.stunTimerSec = 0;
+    this.clearPoisonStatus(); this.stunTimerSec = 0; this.stunSource = "NONE";
     this.patrolDirX = -1; this.otherDirection = false;
     if (this.bubbleEffect) { this.bubbleEffect.state = "idle"; this.bubbleEffect.hitTimerSec = 0; this.bubbleEffect.popTimerSec = 0; }
     if (this.attackPhases) { this.attackPhases.reset(); }

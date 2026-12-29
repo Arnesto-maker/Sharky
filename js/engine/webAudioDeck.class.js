@@ -75,15 +75,15 @@ class WebAudioDeck {
   }
 
   /**
-   * Preloads Reef music first, Boss music second, and every registered SFX file once each (33 total).
-   * @param {string} lightPath - Relative Reef background music path.
-   * @param {string} bossPath - Relative Boss Fight music path.
+   * Preloads all looping music tracks and every registered SFX file once each (35 total).
+   * @param {Array<string>} musicPaths - Ordered list of looping music track paths.
    * @param {Object<string, string>} soundPaths - Map of registered SFX keys to relative paths.
    * @returns {void}
    */
-  preloadAll(lightPath, bossPath, soundPaths) {
-    this.preloadPath(lightPath);
-    this.preloadPath(bossPath);
+  preloadAll(musicPaths, soundPaths) {
+    for (let m = 0; m < musicPaths.length; m++) {
+      this.preloadPath(musicPaths[m]);
+    }
     const keys = Object.keys(soundPaths || {});
     for (let i = 0; i < keys.length; i++) {
       this.preloadPath(soundPaths[keys[i]]);
@@ -144,16 +144,17 @@ class WebAudioDeck {
   }
 
   /**
-   * Builds AssetStageLoader Stage 5 entries covering Reef music, Boss music, and all SFX buffers.
-   * @param {string} lightPath - Relative Reef background music path.
-   * @param {string} bossPath - Relative Boss Fight music path.
+   * Builds AssetStageLoader Stage 5 entries covering all unique music tracks and SFX buffers.
+   * @param {Array<string>} musicPaths - Ordered list of looping music track paths.
    * @param {Object<string, string>} soundPaths - Registered SFX key-to-path map.
    * @returns {Array<{path: string, asset: Object}>} Ordered Stage 5 descriptor entries.
    */
-  getStageEntries(lightPath, bossPath, soundPaths) {
-    const entries = [];
-    if (lightPath) { entries.push({ path: lightPath, asset: { webDeck: this, path: lightPath } }); }
-    if (bossPath && bossPath !== lightPath) { entries.push({ path: bossPath, asset: { webDeck: this, path: bossPath } }); }
+  getStageEntries(musicPaths, soundPaths) {
+    const entries = []; const seen = {};
+    for (let m = 0; m < musicPaths.length; m++) {
+      const mp = musicPaths[m];
+      if (mp && !seen[mp]) { seen[mp] = true; entries.push({ path: mp, asset: { webDeck: this, path: mp } }); }
+    }
     const keys = Object.keys(soundPaths || {});
     for (let i = 0; i < keys.length; i++) {
       const p = soundPaths[keys[i]];
