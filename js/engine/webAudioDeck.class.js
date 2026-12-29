@@ -11,6 +11,9 @@ class WebAudioDeck {
   musicSource = null;
   activeMusicPath = "";
   musicPlaying = false;
+  musicPaused = false;
+  musicStartedAtSec = 0;
+  musicPausedOffsetSec = 0;
   musicVolume = 0.5;
   sfxVolume = 0.65;
   boundIgnoreError = null;
@@ -198,7 +201,7 @@ class WebAudioDeck {
     this.musicVolume = Math.max(0, Math.min(1, Number(vol) || 0));
     if (this.musicGain) { this.musicGain.gain.value = this.musicVolume; }
     if (this.musicVolume <= 0) { this.stopMusicLoop(); return; }
-    if (this.musicPlaying && this.activeMusicPath && !this.musicSource) { this.startMusicLoop(this.activeMusicPath); }
+    if (this.musicPlaying && !this.musicPaused && this.activeMusicPath && !this.musicSource) { this.startMusicLoop(this.activeMusicPath, this.musicPausedOffsetSec); }
   }
 
   /**
@@ -227,35 +230,56 @@ class WebAudioDeck {
   }
 
   /**
-   * Starts seamless RAM-buffered looping playback on the real-time audio thread with zero stall.
-   * @param {string} path - Relative music asset path.
-   * @returns {boolean} True when a new looping AudioBufferSourceNode started immediately.
+   * Pauses active looping music preserving playback offset, or resumes seamlessly at that offset.
+   * @param {boolean} paused - True to pause background music, false to resume.
+   * @returns {void}
    */
-  startMusicLoop(path) {
-    if (!this.enabled || !this.audioCtx || !this.musicGain || !path) { return false; }
-    this.activeMusicPath = path; this.musicPlaying = true;
-    if (this.musicVolume <= 0) { return false; }
-    const buf = this.buffers[path];
-    if (!buf) { this.preloadPath(path); return false; }
-    this.stopMusicLoop();
-    const src = this.audioCtx.createBufferSource();
-    src.buffer = buf; src.loop = true; src.connect(this.musicGain); src.start(0);
-    this.musicSource = src;
-    return true;
+  setMusicPaused(paused) {
+    const next = Boolean(paused); if (this.musicPaused === next) { return; }
+    this.musicPaused = next;
+    if (next) {
+      const buf = this.buffers[this.activeMusicPath];
+      if (this.musicSource && this.audioCtx && buf) {
+        const dur = buf.duration || 1;
+        this.musicPausedOffsetSec = (((this.audioCtx.currentTime - this.musicStartedAtSec) % dur) + dur) % dur;
+      }
+      this.stopMusicLoop(); return;
+    }
+    if (this.musicPlaying && this.musicVolume > 0 && this.activeMusicPath) { this.startMusicLoop(this.activeMusicPath, this.musicPausedOffsetSec); }
   }
 
   /**
-   * Switches active music path cleanly between Reef and Boss loops without overlapping nodes.
+   * Starts seamless RAM-buffered looping playback on the real-time audio thread with optional offset.
+   * @param {string} path - Relative music asset path.
+   * @param {number} [offsetSec=0] - Start offset in seconds for exact resume after pause.
+   * @returns {boolean} True when a new looping AudioBufferSourceNode started immediately.
+   */
+  startMusicLoop(path, offsetSec = 0) {
+    if (!this.enabled || !this.audioCtx || !this.musicGain || !path) { return false; }
+    this.activeMusicPath = path; this.musicPlaying = true;
+    const offReq = Math.max(0, Number(offsetSec) || 0);
+    if (this.musicPaused) { return false; }
+    if (this.musicVolume <= 0) { return false; }
+    const buf = this.buffers[path]; if (!buf) { this.preloadPath(path); return false; }
+    const dur = buf.duration || 1; const off = ((offReq % dur) + dur) % dur;
+    this.stopMusicLoop(); const src = this.audioCtx.createBufferSource();
+    src.buffer = buf; src.loop = true; src.connect(this.musicGain); src.start(0, off);
+    this.musicSource = src; this.musicStartedAtSec = this.audioCtx.currentTime - off;
+    this.musicPausedOffsetSec = off; return true;
+  }
+
+  /**
+   * Switches active music path cleanly between stage and boss loops without overlapping nodes.
    * @param {string} path - Target music asset path.
    * @param {boolean} shouldPlay - True when unlocked and music volume is positive.
    * @returns {boolean} True when the target music loop is now playing.
    */
   switchMusic(path, shouldPlay) {
     if (this.activeMusicPath === path && this.musicSource && shouldPlay) { return true; }
-    this.stopMusicLoop();
-    this.activeMusicPath = path;
-    this.musicPlaying = Boolean(shouldPlay);
-    if (this.musicPlaying && this.musicVolume > 0) { return this.startMusicLoop(path); }
+    if (this.activeMusicPath !== path) { this.musicPausedOffsetSec = 0; }
+    this.stopMusicLoop(); this.activeMusicPath = path; this.musicPlaying = Boolean(shouldPlay);
+    if (this.musicPaused) { return false; }
+    if (this.musicPlaying && this.musicVolume > 0) { return this.startMusicLoop(path, this.musicPausedOffsetSec); }
     return false;
   }
 

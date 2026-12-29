@@ -83,6 +83,7 @@ class GameEngine {
     this.isPaused = Boolean(paused); this.pausedFrameDrawn = false;
     this.lastFrameTime = 0; this.accumulatorSec = 0;
     if (this.isPaused) { this.controller.resetStates(); }
+    if (this.audioManager && this.audioManager.setMusicPaused) { this.audioManager.setMusicPaused(this.isPaused); }
   }
 
   /**

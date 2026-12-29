@@ -368,6 +368,7 @@
   .boss-hp-track { height: 12px; }
   .hub-desktop-title { display: none; }
   .hub-tab-strip { display: flex; }
+  .hub-tab-key { display: none; }
   .hub-col--skills { display: none; }
   .hub-columns--skills .hub-col--market { display: none; }
   .hub-columns--skills .hub-col--skills { display: flex; }

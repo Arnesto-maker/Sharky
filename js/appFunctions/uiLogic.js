@@ -125,11 +125,9 @@ const isMarketActionKey = (code) => {
 const syncHubKeyLabelsDom = () => {
   const mainLabel = formatKeyCodeLabel(getKeyBindingCode("market", "main") || "KeyB");
   const altCode = getKeyBindingCode("market", "alt");
-  let btnKeys = mainLabel;
-  if (altCode) { btnKeys = mainLabel + " / " + formatKeyCodeLabel(altCode); }
-  renderTextById("hud-key-hub", mainLabel);
-  renderTextById("hub-continue-btn", "CONTINUE [" + btnKeys + "]");
-  syncBossKeyLabelDom();
+  let btnKeys = mainLabel; if (altCode) { btnKeys = mainLabel + " / " + formatKeyCodeLabel(altCode); }
+  let cta = "CONTINUE [" + btnKeys + "]"; if (isMobileControlsHiddenDom()) { cta = "CONTINUE"; }
+  renderTextById("hud-key-hub", mainLabel); renderTextById("hub-continue-btn", cta); syncBossKeyLabelDom();
 };
 
 /**

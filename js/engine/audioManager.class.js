@@ -11,7 +11,7 @@ class AudioManager {
   musicTracks = {}; activeMusicKey = "stage1"; musicTrack = null;
   soundPaths = AudioCatalog.createSoundPaths();
   soundTrackPool = {}; soundPoolCursor = {};
-  musicUnlocked = false; audioCtx = null; webDeck = null; boundIgnoreError = null;
+  musicUnlocked = false; musicPaused = false; audioCtx = null; webDeck = null; boundIgnoreError = null;
 
   /**
    * Initializes WebAudioDeck when available, rejection handler, and preloads all audio channels.
@@ -273,12 +273,8 @@ class AudioManager {
    * @returns {boolean} True when at least one creature collision SFX fired.
    */
   playCreatureCollisionSfx(vfxKind, nowMs) {
-    if (vfxKind === "ELECTRO_SPARK" || vfxKind === "SHORT_CIRCUIT") {
-      return this.playCooldownedCreatureSfx("creatureElectro", nowMs);
-    }
-    if (vfxKind === "POISON_BUBBLE" || vfxKind === "ACID_BUBBLE") {
-      return this.playCooldownedCreatureSfx("creaturePoison", nowMs);
-    }
+    if (vfxKind === "ELECTRO_SPARK" || vfxKind === "SHORT_CIRCUIT") { return this.playCooldownedCreatureSfx("creatureElectro", nowMs); }
+    if (vfxKind === "POISON_BUBBLE" || vfxKind === "ACID_BUBBLE") { return this.playCooldownedCreatureSfx("creaturePoison", nowMs); }
     if (vfxKind === "DUAL_CLASH") {
       const eFired = this.playCooldownedCreatureSfx("creatureElectro", nowMs);
       const pFired = this.playCooldownedCreatureSfx("creaturePoison", nowMs);
@@ -286,7 +282,18 @@ class AudioManager {
     }
     return this.playCooldownedCreatureSfx("creatureBump", nowMs);
   }
-
+  /**
+   * Pauses background music during Pause/Blur/Portrait-Lock while keeping Settings SFX audible.
+   * @param {boolean} paused - True to pause background music, false to resume.
+   * @returns {void}
+   */
+  setMusicPaused(paused) {
+    const next = Boolean(paused); if (this.musicPaused === next) { return; } this.musicPaused = next;
+    if (this.isWebDeckActive()) { this.webDeck.setMusicPaused(next); return; }
+    const track = this.ensureMusicTrack();
+    if (next && track && track.pause) { track.pause(); return; }
+    if (!next && track) { this.syncMusicVolume(); }
+  }
   /**
    * Synchronizes live volume across every pooled SFX voice.
    * @returns {void}
@@ -300,49 +307,42 @@ class AudioManager {
       for (let j = 0; j < pool.length; j++) { pool[j].volume = vol; }
     }
   }
-
   /**
-   * Synchronizes live background music volume and pauses or resumes based on mute state.
+   * Synchronizes live background music volume and pauses or resumes based on mute/pause state.
    * @returns {void}
    */
   syncMusicVolume() {
     const vol = this.getEffectiveMusicVolume();
     if (this.isWebDeckActive()) {
       this.webDeck.setMusicVolume(vol);
-      if (vol > 0 && this.musicUnlocked && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath()); }
+      if (vol > 0 && this.musicUnlocked && !this.musicPaused && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath(), this.webDeck.musicPausedOffsetSec); }
       return;
     }
-    const track = this.ensureMusicTrack(); if (!track) { return; }
-    track.volume = vol;
-    if (vol <= 0) { if (track.pause) { track.pause(); } return; }
+    const track = this.ensureMusicTrack(); if (!track) { return; } track.volume = vol;
+    if (vol <= 0 || this.musicPaused) { if (track.pause) { track.pause(); } return; }
     if (this.musicUnlocked && track.paused !== false) { this.playAudioSafely(track); }
   }
-
   /**
    * Synchronizes both pooled SFX voices and looping background music volume.
    * @returns {void}
    */
-  syncAllVolumes() {
-    this.syncSfxPoolVolumes();
-    this.syncMusicVolume();
-  }
-
+  syncAllVolumes() { this.syncSfxPoolVolumes(); this.syncMusicVolume(); }
   /**
-   * Marks user gesture unlock and starts looping Light Mode music when Music gain is positive.
+   * Marks user gesture unlock and starts looping music when Music gain is positive and unpaused.
    * @returns {void}
    */
   unlockMusic() {
     this.musicUnlocked = true; const vol = this.getEffectiveMusicVolume();
     if (this.isWebDeckActive()) {
       this.webDeck.unlockContext(); this.webDeck.setMusicVolume(vol);
-      if (vol > 0 && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath()); }
+      if (vol > 0 && !this.musicPaused && !this.webDeck.musicSource) { this.webDeck.startMusicLoop(this.resolveActiveMusicPath(), this.webDeck.musicPausedOffsetSec); }
       return;
     }
     if (this.audioCtx && this.audioCtx.state === "suspended" && this.audioCtx.resume) {
       const p = this.audioCtx.resume(); if (p && p.catch) { p.catch(this.boundIgnoreError); }
     }
     const track = this.ensureMusicTrack(); if (!track) { return; }
-    track.volume = vol; if (vol > 0 && track.paused !== false) { this.playAudioSafely(track); }
+    track.volume = vol; if (vol > 0 && !this.musicPaused && track.paused !== false) { this.playAudioSafely(track); }
   }
 
   /**
