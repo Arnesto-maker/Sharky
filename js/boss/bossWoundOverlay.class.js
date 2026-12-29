@@ -6,19 +6,31 @@ class BossWoundOverlay {
   catalogs = {};
   evolution1 = null;
   mosasaurus = null;
+  orcaPreloaded = false;
   trailTimerSec = 0;
 
   /**
-   * Registers wounded stages, Evolution 1, and optional Mosasaurus Boss skin into imageCache.
+   * Registers Mosasaurus Boss skin and loads legacy Orca wounds only when Orca is active.
    * @param {FinalBoss|null} [boss=null] - Owning FinalBoss instance.
    */
   constructor(boss = null) {
     this.owner = boss;
     if (boss) {
-      this.registerAllStages(boss);
-      this.registerEvolution1(boss);
       this.mosasaurus = new BossMosasaurusSkin(boss);
+      if (!this.mosasaurus.enabled) { this.ensureOrcaWoundsLoaded(); }
     }
+  }
+
+  /**
+   * Lazily registers and promotes legacy Orca wound and Rage Evolution 1 sprites on demand.
+   * @returns {void}
+   */
+  ensureOrcaWoundsLoaded() {
+    if (this.orcaPreloaded || !this.owner) { return; }
+    this.orcaPreloaded = true;
+    this.registerAllStages(this.owner);
+    this.registerEvolution1(this.owner);
+    if (DrawableObject.hasBatchLoader()) { AssetBatchLoader.promotePrefix("assets/enemies/boss_"); }
   }
 
   /**
@@ -134,6 +146,7 @@ class BossWoundOverlay {
    */
   toggleMosasaurusSkin(bossHud) {
     if (!this.mosasaurus) { return false; }
+    if (this.mosasaurus.enabled) { this.ensureOrcaWoundsLoaded(); }
     this.mosasaurus.toggle(this.owner);
     if (bossHud) {
       bossHud.bossName = this.mosasaurus.getDisplayName();

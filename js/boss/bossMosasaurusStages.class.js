@@ -38,7 +38,7 @@ class BossMosasaurusStages {
   static preloadBossEmblemsEarly() {
     const paths = BossMosasaurusStages.EMBLEM_PATHS;
     for (let i = 0; i < paths.length; i++) {
-      const img = DrawableObject.getOrCreateImage(paths[i]);
+      const img = DrawableObject.getOrCreateImage(paths[i], 0);
       if (img && img.decode) {
         const p = img.decode();
         if (p && p.catch) { p.catch(BossMosasaurusStages.ignoreDecodeError); }
@@ -78,10 +78,10 @@ class BossMosasaurusStages {
    * @returns {void}
    */
   preloadCatalog(boss, cat) {
-    boss.loadImages(cat.floating);
-    boss.loadImages(cat.attack);
-    boss.loadImages(cat.hurt);
-    boss.loadImages(cat.dead);
+    boss.loadImages(cat.floating, 2);
+    boss.loadImages(cat.attack, 2);
+    boss.loadImages(cat.hurt, 2);
+    boss.loadImages(cat.dead, 2);
   }
 
   /**

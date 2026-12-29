@@ -53,7 +53,7 @@ class FinalBoss extends Enemy {
    */
   preloadBossCache() {
     const lists = [this.FRAMES_INTRO, this.FRAMES_FLOAT, this.FRAMES_ATTACK, this.FRAMES_HURT, this.FRAMES_DEAD];
-    for (let i = 0; i < lists.length; i++) { this.loadImages(lists[i]); }
+    for (let i = 0; i < lists.length; i++) { this.loadImages(lists[i], 2); }
     this.img = this.imageCache[this.FRAMES_FLOAT[0]];
   }
   /**

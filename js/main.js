@@ -6,7 +6,7 @@ window.gameEngine = null;
  * @returns {boolean} True when the boot contract is satisfied.
  */
 function assertGameBootContract(canvas) {
-  const hasCore = typeof AudioManager === "function" && typeof Controller === "function" && typeof World === "function" && typeof GameEngine === "function" && typeof Stage2AbyssBuilder === "function" && typeof PlotSectionController === "function" && typeof BossMosasaurusStages === "function" && typeof Projectile === "function";
+  const hasCore = typeof AudioManager === "function" && typeof Controller === "function" && typeof World === "function" && typeof GameEngine === "function" && typeof Stage2AbyssBuilder === "function" && typeof PlotSectionController === "function" && typeof BossMosasaurusStages === "function" && typeof Projectile === "function" && typeof AssetBatchLoader === "function";
   const hasDom = typeof renderTextById === "function" && typeof setElementVisibilityDom === "function" && typeof setElementClassStateDom === "function";
   return Boolean(canvas && canvas.getContext && hasCore && hasDom);
 }

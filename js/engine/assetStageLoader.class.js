@@ -9,7 +9,7 @@ class AssetStageLoader {
   awaitingStart = false;
   startedAtMs = 0;
   elapsedMs = 0;
-  maxWaitMs = 20000;
+  maxWaitMs = 45000;
   audioTimeoutMs = 10000;
   pollTimerId = null;
   boundPoll = null;
@@ -69,12 +69,10 @@ class AssetStageLoader {
    */
   collectAllStages() {
     this.stages = this.createEmptyStages();
-    const reg = DrawableObject.assetRegistry || {};
-    const keys = Object.keys(reg);
+    const reg = DrawableObject.assetRegistry || {}; const keys = Object.keys(reg);
     for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      const idx = this.classifyImageStageIndex(k);
-      this.stages[idx].entries.push({ path: k, asset: reg[k] });
+      const k = keys[i]; const img = reg[k];
+      if (img && img.assetPriority !== 2) { this.stages[this.classifyImageStageIndex(k)].entries.push({ path: k, asset: img }); }
     }
     this.collectAudioStage();
   }
@@ -95,10 +93,10 @@ class AssetStageLoader {
    * @returns {string} One of "loaded", "pending", or "failed".
    */
   static evaluateImageState(img) {
-    if (!img) { return "failed"; }
-    if (!img.complete) { return "pending"; }
-    if (img.naturalWidth > 0) { return "loaded"; }
-    return "failed";
+    if (!img || img.assetState === "failed") { return "failed"; }
+    if (img.assetState === "ready") { return "loaded"; }
+    if (!img.assetState && img.complete && img.naturalWidth > 0) { return "loaded"; }
+    return "pending";
   }
 
   /**
@@ -279,6 +277,7 @@ class AssetStageLoader {
     this.gateState = "READY";
     if (failedCount > 0) { this.gateState = "WARN"; }
     this.warmupTransitionSurfaces();
+    if (DrawableObject.hasBatchLoader()) { AssetBatchLoader.releaseBackgroundWave(); }
     this.syncReadyStartUi();
     this.syncDebugStageUi();
   }

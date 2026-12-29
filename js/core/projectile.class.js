@@ -47,7 +47,7 @@ class Projectile extends MovableObject {
    */
   static preloadSprites() {
     for (let i = 0; i < Projectile.SPRITE_PATHS.length; i++) {
-      const img = DrawableObject.getOrCreateImage(Projectile.SPRITE_PATHS[i]);
+      const img = DrawableObject.getOrCreateImage(Projectile.SPRITE_PATHS[i], 0);
       if (img && img.decode) {
         const p = img.decode();
         if (p && p.catch) { p.catch(Projectile.ignoreDecodeError); }

@@ -53,15 +53,28 @@ class DrawableObject {
   }
 
   /**
-   * Returns a shared Image instance from assetRegistry or creates and registers one once.
+   * Checks whether AssetBatchLoader is available for priority-queued image loading.
+   * @returns {boolean} True when AssetBatchLoader is loaded.
+   */
+  static hasBatchLoader() {
+    return typeof AssetBatchLoader === "function";
+  }
+
+  /**
+   * Returns a shared Image instance from assetRegistry or queues one via AssetBatchLoader.
    * @param {string} path - Relative image asset path.
+   * @param {number} [priority=1] - Wave priority (0: HUD, 1: Stage-1 core, 2: background lazy).
    * @returns {HTMLImageElement} Shared registered image element.
    */
-  static getOrCreateImage(path) {
-    if (path && DrawableObject.assetRegistry[path]) { return DrawableObject.assetRegistry[path]; }
-    const img = new Image();
-    img.src = path;
-    img.assetKey = path;
+  static getOrCreateImage(path, priority = 1) {
+    if (path && DrawableObject.assetRegistry[path]) {
+      const existing = DrawableObject.assetRegistry[path];
+      if (DrawableObject.hasBatchLoader() && priority < existing.assetPriority) { AssetBatchLoader.promotePath(path); }
+      return existing;
+    }
+    let img;
+    if (DrawableObject.hasBatchLoader()) { img = AssetBatchLoader.registerImage(path, priority); }
+    else { img = new Image(); img.src = path; img.assetKey = path; img.assetPriority = priority; }
     DrawableObject.registerAssetImage(path, img);
     return img;
   }
@@ -79,12 +92,13 @@ class DrawableObject {
   /**
    * Preloads an array of sprite paths reusing shared registered Image instances.
    * @param {Array<string>} pathsArray - List of sprite asset paths.
+   * @param {number} [priority=1] - Optional wave priority forwarded to AssetBatchLoader.
    * @returns {void}
    */
-  loadImages(pathsArray) {
+  loadImages(pathsArray, priority = 1) {
     for (let i = 0; i < pathsArray.length; i++) {
       const path = pathsArray[i];
-      this.imageCache[path] = DrawableObject.getOrCreateImage(path);
+      this.imageCache[path] = DrawableObject.getOrCreateImage(path, priority);
     }
   }
 

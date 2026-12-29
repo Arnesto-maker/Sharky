@@ -26,18 +26,19 @@ class Stage2AbyssBuilder {
   }
 
   /**
-   * Registers an ordered array of image paths in DrawableObject.assetRegistry once.
+   * Registers an ordered array of image paths in DrawableObject.assetRegistry with wave priority.
    * @param {Array<string>} paths - Relative asset paths to register.
+   * @param {number} [priority=2] - Wave priority (default 2: lazy background wave).
    * @returns {void}
    */
-  static registerPathList(paths) {
+  static registerPathList(paths, priority = 2) {
     for (let i = 0; i < paths.length; i++) {
-      DrawableObject.getOrCreateImage(paths[i]);
+      DrawableObject.getOrCreateImage(paths[i], priority);
     }
   }
 
   /**
-   * Registers swim, action, and dead PNG frames for one Stage-2 Jurassic species.
+   * Registers swim, action, and dead PNG frames for one Stage-2 Jurassic species in Wave 2.
    * @param {string} species - Folder name inside assets/enemies/stage2/.
    * @param {string} action - Action subfolder ("bite", "pulse", or "jet").
    * @param {number} swimCount - Swim frame count.
@@ -47,20 +48,21 @@ class Stage2AbyssBuilder {
    */
   static registerSpeciesSprites(species, action, swimCount, actCount, deadCount) {
     const base = "assets/enemies/stage2/" + species + "/";
-    Stage2AbyssBuilder.registerRange(base + "swim/", swimCount);
-    Stage2AbyssBuilder.registerRange(base + action + "/", actCount);
-    Stage2AbyssBuilder.registerRange(base + "dead/", deadCount);
+    Stage2AbyssBuilder.registerRange(base + "swim/", swimCount, 2);
+    Stage2AbyssBuilder.registerRange(base + action + "/", actCount, 2);
+    Stage2AbyssBuilder.registerRange(base + "dead/", deadCount, 2);
   }
 
   /**
-   * Registers numbered PNG frames 1..count inside a folder path.
+   * Registers numbered PNG frames 1..count inside a folder path with wave priority.
    * @param {string} prefix - Folder path ending with slash.
    * @param {number} count - Total frame count.
+   * @param {number} [priority=2] - Wave priority (default 2: lazy background wave).
    * @returns {void}
    */
-  static registerRange(prefix, count) {
+  static registerRange(prefix, count, priority = 2) {
     for (let i = 1; i <= count; i++) {
-      DrawableObject.getOrCreateImage(prefix + i + ".png");
+      DrawableObject.getOrCreateImage(prefix + i + ".png", priority);
     }
   }
 
@@ -198,6 +200,11 @@ class Stage2AbyssBuilder {
    * @returns {void}
    */
   static applyWorldTheme(world, isDark) {
+    if (isDark && DrawableObject.hasBatchLoader()) {
+      AssetBatchLoader.promotePrefix("assets/enemies/stage2/");
+      AssetBatchLoader.promotePrefix("assets/background/layers/");
+      AssetBatchLoader.promotePrefix("assets/hud/poison-bottles/");
+    }
     let mode = "light"; if (isDark) { mode = "dark"; }
     world.backgroundPackage.setTheme(mode);
     world.sunbeamLayer.setDarkAbyssMode(isDark);

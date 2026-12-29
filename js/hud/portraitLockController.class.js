@@ -19,19 +19,30 @@ class PortraitLockController {
     this.cycleSec = 0;
     this.currentFrame = 1;
     this.frameCache = [];
-    this.preloadFrames();
+    this.framesPreloaded = false;
+    if (this.isTouchViewport()) { this.preloadFrames(); }
   }
 
   /**
-   * Preloads all 58 isolated transparent Portrait-Lock frames to eliminate playback swap flicker.
+   * Detects touch or coarse-pointer devices so Desktop never downloads 58 Portrait-Lock frames.
+   * @returns {boolean} True on touch or coarse-pointer viewports.
+   */
+  isTouchViewport() {
+    if (typeof window === "undefined") { return false; }
+    const hasTouch = Boolean(window.navigator && window.navigator.maxTouchPoints > 0);
+    const coarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    return hasTouch || coarse;
+  }
+
+  /**
+   * Preloads all 58 isolated transparent Portrait-Lock frames lazily into Wave 2.
    * @returns {void}
    */
   preloadFrames() {
-    if (typeof Image !== "function") { return; }
+    if (this.framesPreloaded) { return; }
+    this.framesPreloaded = true;
     for (let i = 1; i <= PortraitLockController.FRAME_COUNT; i++) {
-      const img = new Image();
-      img.src = "assets/ui/portrait-lock/anim/" + i + ".png";
-      this.frameCache.push(img);
+      this.frameCache.push(DrawableObject.getOrCreateImage("assets/ui/portrait-lock/anim/" + i + ".png", 2));
     }
   }
 
@@ -61,6 +72,7 @@ class PortraitLockController {
     if (this.wasLocked) { return; }
     this.wasLocked = true;
     this.cycleSec = 0;
+    this.preloadFrames();
     if (this.engine) {
       this.engine.setPausedState(true);
     }

@@ -43,12 +43,8 @@ class CreatureVfxRenderer {
    * @returns {void}
    */
   preloadFrameList(paths) {
-    if (typeof Image !== "function") { return; }
     for (let i = 0; i < paths.length; i++) {
-      let img;
-      if (typeof DrawableObject === "function" && typeof DrawableObject.getOrCreateImage === "function") { img = DrawableObject.getOrCreateImage(paths[i]); }
-      else { img = new Image(); img.src = paths[i]; }
-      this.vfxImageCache[paths[i]] = img;
+      this.vfxImageCache[paths[i]] = DrawableObject.getOrCreateImage(paths[i], 1);
     }
   }
 

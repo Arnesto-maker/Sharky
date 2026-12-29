@@ -20,7 +20,7 @@ class BossBarrierDestruction {
     if (BossBarrierDestruction.spritesLoaded || typeof Image !== "function") { return; }
     BossBarrierDestruction.spritesLoaded = true;
     for (let i = 1; i <= 4; i++) {
-      const img = new Image(); img.src = "assets/vfx/boss/debris-" + i + ".png";
+      const img = DrawableObject.getOrCreateImage("assets/vfx/boss/debris-" + i + ".png", 1);
       BossBarrierDestruction.debrisSprites.push(img);
     }
   }

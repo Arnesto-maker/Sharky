@@ -18,13 +18,41 @@ class SharkyEvolution {
   stageSprites = {};
 
   /**
-   * Binds the evolution system to Character and preloads all stage sequences into imageCache.
+   * Binds the evolution system to Character, loading stages 2-3 in Wave 1 and 4-5 in Wave 2.
    * @param {Character} owner - Playable Sharky instance.
    */
   constructor(owner) {
     this.owner = owner;
     this.registerAllStageCatalogs();
-    this.owner.loadImages(this.getAllEvolutionPaths());
+    this.preloadStagesRange(2, 3, 1);
+    this.preloadStagesRange(4, 5, 2);
+  }
+
+  /**
+   * Registers sprite paths for a range of evolution stages into the specified wave priority.
+   * @param {number} fromStage - First evolution stage index (inclusive).
+   * @param {number} toStage - Last evolution stage index (inclusive).
+   * @param {number} priority - Wave priority forwarded to AssetBatchLoader.
+   * @returns {void}
+   */
+  preloadStagesRange(fromStage, toStage, priority) {
+    const paths = [];
+    for (let s = fromStage; s <= toStage; s++) {
+      this.appendCatalogPaths(paths, this.stageSprites[s]);
+    }
+    this.owner.loadImages(paths, priority);
+  }
+
+  /**
+   * Promotes Wave-2 evolution sprites immediately when Sharky advances to stage 4 or 5.
+   * @param {number} stageNum - Active evolution stage number (1 to 5).
+   * @returns {void}
+   */
+  ensureStageLoaded(stageNum) {
+    if (stageNum < 4 || !this.stageSprites[stageNum] || !DrawableObject.hasBatchLoader()) { return; }
+    const paths = [];
+    this.appendCatalogPaths(paths, this.stageSprites[stageNum]);
+    AssetBatchLoader.promoteList(paths);
   }
 
   /**
@@ -126,10 +154,9 @@ class SharkyEvolution {
   syncToLevel(level) {
     const clamped = Math.max(1, Math.min(10, Math.round(level || 1)));
     if (clamped === this.syncedLevel) { return false; }
-    const prevStage = this.stage;
-    this.syncedLevel = clamped;
+    const prevStage = this.stage; this.syncedLevel = clamped;
     this.stage = this.getStageForLevel(clamped);
-    this.applyScaledGeometry(clamped);
+    this.ensureStageLoaded(this.stage); this.applyScaledGeometry(clamped);
     if (this.stage !== prevStage) {
       this.morphPending = true;
       if (this.stage === 1) { this.owner.resetActionStates(); }
@@ -260,6 +287,7 @@ class SharkyEvolution {
     const targetLvl = SharkyEvolution.STAGE_LEVELS[nextIdx];
     this.applyDebugLevelState(targetLvl);
     this.syncToLevel(targetLvl);
+    this.ensureStageLoaded(this.stage);
     this.owner.resetActionStates();
     this.owner.animations.update(false, false, 0, 0);
     this.stepAndApplySprite(0, 0);

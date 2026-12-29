@@ -109,12 +109,27 @@ class PlotSectionController {
   }
 
   /**
+   * Promotes queued Wave-2 assets immediately when jumping into boss or Stage-2 sections.
+   * @param {string} id - Target plot section ID.
+   * @returns {void}
+   */
+  promoteSectionAssets(id) {
+    if (!DrawableObject.hasBatchLoader()) { return; }
+    if (id === "C1" || id === "BF1") { AssetBatchLoader.promotePrefix("assets/enemies/mosasaurus_"); return; }
+    if (id === "C2" || id === "STAGE_2" || id === "C3" || id === "BF2" || id === "C4") {
+      AssetBatchLoader.promotePrefix("assets/enemies/stage2/");
+      AssetBatchLoader.promotePrefix("assets/sharkie/evolution/stage-");
+    }
+  }
+
+  /**
    * Routes per-section presets, boss activation, and canvas banner captions.
    * @param {string} id - Target plot section ID.
    * @param {Character} char - Playable Sharky instance.
    * @returns {void}
    */
   configureSectionState(id, char) {
+    this.promoteSectionAssets(id);
     const cs = this.engine.bossCutscene;
     if (cs) { cs.hasTriggeredOnce = id !== "STAGE_1"; }
     this.c3TriggeredOnce = id === "C3" || id === "BF2" || id === "C4";

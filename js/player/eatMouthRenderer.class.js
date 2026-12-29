@@ -41,9 +41,7 @@ class EatMouthRenderer {
    * @returns {void}
    */
   loadOverlayPath(key, path) {
-    const img = new Image();
-    img.src = path;
-    this.jawCache[key] = img;
+    this.jawCache[key] = DrawableObject.getOrCreateImage(path, 1);
   }
 
   /**

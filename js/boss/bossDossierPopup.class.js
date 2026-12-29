@@ -53,7 +53,7 @@ class BossDossierPopup extends BaseOverlayPopup {
    * @returns {HTMLImageElement} Preloaded image reference.
    */
   loadImg(src) {
-    const im = new Image(); im.src = src; return im;
+    return DrawableObject.getOrCreateImage(src, 1);
   }
 
   /**
